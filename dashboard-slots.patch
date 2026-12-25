@@ -1,0 +1,40 @@
+diff --git a/src/shared/components/Header.js b/src/shared/components/Header.js
+index 181b3a15..dd0a9b47 100644
+--- a/src/shared/components/Header.js
++++ b/src/shared/components/Header.js
+@@ -14,6 +14,7 @@ import { OAUTH_PROVIDERS, APIKEY_PROVIDERS } from "@/shared/constants/config";
+ import { MEDIA_PROVIDER_KINDS, AI_PROVIDERS } from "@/shared/constants/providers";
+ import { getProviderIconSrc } from "@/shared/utils/providerIcon";
+ import { translate } from "@/i18n/runtime";
++import DashboardSlot from "@/shared/components/DashboardSlot";
+ 
+ const getPageInfo = (pathname) => {
+   if (!pathname) return { title: "", description: "", breadcrumbs: [] };
+@@ -329,6 +330,7 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
+         <ThemeToggle />
+         <HeaderLanguage />
+         <HeaderMenu onLogout={handleLogout} />
++        <DashboardSlot name="header.actions" />
+       </div>
+       <DonateModal isOpen={donateOpen} onClose={() => setDonateOpen(false)} />
+     </header>
+diff --git a/src/shared/components/Sidebar.js b/src/shared/components/Sidebar.js
+index 3b0018fb..b991c534 100644
+--- a/src/shared/components/Sidebar.js
++++ b/src/shared/components/Sidebar.js
+@@ -11,6 +11,7 @@ import { useCopyToClipboard } from "@/shared/hooks/useCopyToClipboard";
+ import useSettingsStore from "@/store/settingsStore";
+ import Button from "./Button";
+ import { ConfirmModal } from "./Modal";
++import DashboardSlot from "./DashboardSlot";
+ 
+ // const VISIBLE_MEDIA_KINDS = ["embedding", "image", "imageToText", "tts", "stt", "webSearch", "webFetch", "video", "music"];
+ const VISIBLE_MEDIA_KINDS = ["embedding", "image", "video", "tts", "stt", "systemone"];
+@@ -350,5 +351,7 @@ export default function Sidebar({ onClose }) {
+               </span>
+               <span className="text-[13px] font-medium">Settings</span>
+             </Link>
++
++            <DashboardSlot name="sidebar.navigation" onClose={onClose} />
+           </div>
+         </nav>
