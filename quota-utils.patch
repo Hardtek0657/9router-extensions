@@ -1,0 +1,240 @@
+diff --git a/src/app/(dashboard)/dashboard/usage/components/ProviderLimits/utils.js b/src/app/(dashboard)/dashboard/usage/components/ProviderLimits/utils.js
+index 849aa5e3..561d3ed9 100644
+--- a/src/app/(dashboard)/dashboard/usage/components/ProviderLimits/utils.js
++++ b/src/app/(dashboard)/dashboard/usage/components/ProviderLimits/utils.js
+@@ -294,27 +294,228 @@ export function calculatePercentage(used, total) {
+   return Math.round(((total - used) / total) * 100);
+ }
+ 
++function toFiniteNumber(value) {
++  if (typeof value === "number" && Number.isFinite(value)) return value;
++  if (typeof value === "string" && value.trim() !== "") {
++    const number = Number(value);
++    return Number.isFinite(number) ? number : null;
++  }
++  return null;
++}
++
+ /**
+  * Get remaining percentage from a normalized quota row
+  * @param {Object} quota - Normalized quota object
+  * @returns {number} Remaining percentage (0-100)
+  */
+ export function getRemainingPercentage(quota) {
+-  if (quota?.percentage !== undefined) {
++  const explicitPercentage = toFiniteNumber(quota?.remainingPercentage);
++  if (explicitPercentage !== null) {
++    return Math.max(0, Math.min(100, Math.round(explicitPercentage)));
++  }
++
++  const percentage = toFiniteNumber(quota?.percentage);
++  if (percentage !== null) {
+     // Providers may report the used share; the UI renders the remaining one.
+-    const value = quota.percentageIsUsed === true ? 100 - quota.percentage : quota.percentage;
++    const value = quota.percentageIsUsed === true ? 100 - percentage : percentage;
+     return Math.max(0, Math.round(value));
+   }
+ 
+-  if (quota?.remaining !== undefined) {
+-    return Math.max(0, Math.round(quota.remaining));
++  const remaining = toFiniteNumber(quota?.remaining);
++  if (remaining !== null) {
++    const total = toFiniteNumber(quota?.total);
++    if (total !== null && total > 0) {
++      // A positive total means remaining is an absolute amount, not a 0-100 share.
++      return Math.max(0, Math.min(100, Math.round((remaining / total) * 100)));
++    }
++    // Legacy percentage-only rows may omit total or report 0.
++    return Math.max(0, Math.round(remaining));
++  }
++
++  const total = toFiniteNumber(quota?.total);
++  const used = toFiniteNumber(quota?.used);
++  if (total !== null && total > 0 && used !== null) {
++    return calculatePercentage(used, total);
++  }
++
++  return 0;
++}
++
++/**
++ * Pool normalized quota rows into one remaining percentage.
++ * Rows with reported capacity use weighted remaining capacity. Percentage-only
++ * rows are averaged only when no capacity-backed rows exist.
++ * @param {Array<{accountId?: string|number, quota: Object}>} rows
++ * @returns {{percentage: number|null, mode: "weighted"|"average"|"unlimited"|"empty", approximate: boolean, rowCount: number, accountCount: number}}
++ */
++export function aggregateQuotaRows(rows = []) {
++  const weightedRows = [];
++  const percentageOnlyRows = [];
++  const accountIds = new Set();
++  let unlimitedCount = 0;
++
++  for (const row of Array.isArray(rows) ? rows : []) {
++    const quota = row?.quota || row;
++    if (!quota || typeof quota !== "object") continue;
++    if (row?.accountId !== undefined && row?.accountId !== null) {
++      accountIds.add(String(row.accountId));
++    }
++    if (quota.unlimited === true) {
++      unlimitedCount += 1;
++      continue;
++    }
++
++    const percentage = Number(getRemainingPercentage(quota));
++    if (!Number.isFinite(percentage)) continue;
++    const remaining = Math.max(0, Math.min(100, percentage));
++    const total = Number(quota.total);
++    if (Number.isFinite(total) && total > 0) {
++      weightedRows.push({ total, remaining });
++    } else if (Number.isFinite(Number(quota.remainingPercentage))) {
++      percentageOnlyRows.push(remaining);
++    }
++  }
++
++  if (weightedRows.length > 0) {
++    const total = weightedRows.reduce((sum, row) => sum + row.total, 0);
++    const remaining = weightedRows.reduce(
++      (sum, row) => sum + (row.total * row.remaining) / 100,
++      0,
++    );
++    return {
++      percentage: total > 0 ? Math.round((remaining / total) * 100) : null,
++      mode: "weighted",
++      approximate: false,
++      rowCount: weightedRows.length,
++      accountCount: accountIds.size,
++    };
++  }
++
++  if (percentageOnlyRows.length > 0) {
++    return {
++      percentage: Math.round(
++        percentageOnlyRows.reduce((sum, value) => sum + value, 0) / percentageOnlyRows.length,
++      ),
++      mode: "average",
++      approximate: true,
++      rowCount: percentageOnlyRows.length,
++      accountCount: accountIds.size,
++    };
+   }
+ 
+-  if (quota?.remainingPercentage !== undefined) {
+-    return Math.round(quota.remainingPercentage);
++  return {
++    percentage: null,
++    mode: unlimitedCount > 0 ? "unlimited" : "empty",
++    approximate: false,
++    rowCount: unlimitedCount,
++    accountCount: accountIds.size,
++  };
++}
++
++export function aggregateQuotaRowsByProvider(rows = []) {
++  const grouped = new Map();
++
++  for (const row of Array.isArray(rows) ? rows : []) {
++    const provider = String(row?.provider || "").trim();
++    if (!provider) continue;
++    if (!grouped.has(provider)) grouped.set(provider, []);
++    grouped.get(provider).push(row);
+   }
+ 
+-  return calculatePercentage(quota?.used, quota?.total);
++  return Array.from(grouped, ([provider, providerRows]) => ({
++    provider,
++    ...aggregateQuotaRows(providerRows),
++  })).sort((a, b) => a.provider.localeCompare(b.provider));
++}
++
++/**
++ * Group accounts into reset buckets from their normalized, visibility-filtered
++ * quota rows. Full accounts are reported separately; elapsed days are exact
++ * 24-hour periods from now to the earliest future recurring reset.
++ * @param {Array<{quotas?: Array<Object>}>} accounts - One entry per account, carrying its visible normalized quota rows
++ * @param {number} [now] - Current time in epoch milliseconds
++ * @returns {{byDay: Array<{days: number, total: number, unknown: number}>, fullAccounts: {total: number}, noUpcomingReset: {total: number, unknown: number}}}
++ */
++export function buildResetSchedule(accounts = [], now = Date.now()) {
++  const accountsByDay = new Map();
++  const fullAccounts = { total: 0 };
++  const noUpcomingReset = { total: 0, unknown: 0 };
++
++  for (const account of Array.isArray(accounts) ? accounts : []) {
++    const quotas = (Array.isArray(account?.quotas) ? account.quotas : []).filter(
++      (quota) => quota && typeof quota === "object",
++    );
++    if (quotas.length === 0) continue;
++
++    const remainingPercentages = quotas.map((quota) => {
++      if (quota.unlimited === true) return 100;
++
++      const remainingPercentage = toFiniteNumber(quota.remainingPercentage);
++      if (remainingPercentage !== null) {
++        return Math.max(0, Math.min(100, remainingPercentage));
++      }
++
++      const percentage = toFiniteNumber(quota.percentage);
++      if (percentage !== null) {
++        const remaining = quota.percentageIsUsed === true ? 100 - percentage : percentage;
++        return Math.max(0, Math.min(100, remaining));
++      }
++
++      const total = toFiniteNumber(quota.total);
++      const remaining = toFiniteNumber(quota.remaining);
++      if (remaining !== null) {
++        // A positive total means remaining is an absolute amount, not a 0-100 share.
++        if (total !== null && total > 0) {
++          return Math.max(0, Math.min(100, (remaining / total) * 100));
++        }
++        // Legacy percentage-only rows may omit total or report 0.
++        return Math.max(0, Math.min(100, remaining));
++      }
++
++      const used = toFiniteNumber(quota.used);
++      if (total !== null && total > 0 && used !== null) {
++        return Math.max(0, Math.min(100, ((total - used) / total) * 100));
++      }
++
++      return null;
++    });
++    const isFull =
++      remainingPercentages.length > 0 &&
++      remainingPercentages.every((percentage) => percentage !== null && percentage >= 99);
++    if (isFull) {
++      fullAccounts.total += 1;
++      continue;
++    }
++    const hasUnknownUsage = remainingPercentages.some((percentage) => percentage === null);
++
++    const nextReset = quotas.reduce((earliest, quota) => {
++      if (!quota.resetAt || quota.recurring === false) return earliest;
++      const resetTime = new Date(quota.resetAt).getTime();
++      return Number.isFinite(resetTime) && resetTime > now
++        ? Math.min(earliest, resetTime)
++        : earliest;
++    }, Number.POSITIVE_INFINITY);
++
++    const days = Number.isFinite(nextReset)
++      ? Math.floor((nextReset - now) / 86400000)
++      : null;
++    const bucket = days === null
++      ? noUpcomingReset
++      : accountsByDay.get(days) || {
++          days,
++          total: 0,
++          unknown: 0,
++        };
++    bucket.total += 1;
++    if (hasUnknownUsage) bucket.unknown += 1;
++    if (days !== null) accountsByDay.set(days, bucket);
++  }
++
++  return {
++    byDay: [...accountsByDay.values()].sort((a, b) => a.days - b.days),
++    fullAccounts,
++    noUpcomingReset,
++  };
+ }
+ 
+ export function getQuotaVisibilityKey(quota) {
