@@ -6,16 +6,18 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
 const [commit, ...flags] = process.argv.slice(2);
-const known = ['--test', '--theme', '--components', '--slots', '--shell'];
-const usage = 'Usage: stage.mjs <commit> [--test] [--theme] [--components] [--slots] [--shell]';
+const known = ['--test', '--theme', '--components', '--usage', '--slots', '--shell'];
+const usage = 'Usage: stage.mjs <commit> [--test] [--theme] [--components] [--usage] [--slots] [--shell]';
 assert.match(commit ?? '', /^[a-f0-9]{40}$/, usage);
 assert.ok(flags.every(flag => known.includes(flag)) && new Set(flags).size === flags.length, usage);
 const test = flags.includes('--test');
 const theme = flags.includes('--theme');
 const components = flags.includes('--components');
+const usageFlag = flags.includes('--usage');
 const slots = flags.includes('--slots');
 const shell = flags.includes('--shell');
 assert.ok(!components || theme, '--components requires --theme');
+assert.ok(!usageFlag || (theme && components), '--usage requires --theme and --components');
 assert.ok(!shell || (components && slots), '--shell requires --components and --slots');
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 assert.equal(git('rev-parse', '--verify', `${commit}^{commit}`), commit);
@@ -25,6 +27,9 @@ const patch = extension('update-guard.patch');
 const themePatch = extension('slate-console.patch');
 const themeCss = extension('slate-console.css');
 const componentsPatch = extension('slate-components.patch');
+const usageDataPatch = extension('usage-data.patch');
+const usageDetailsPatch = extension('usage-details.patch');
+const usageUiPatch = extension('usage-ui.patch');
 const slotsPatch = extension('dashboard-slots.patch');
 const shellPatch = extension('slate-shell.patch');
 const endpointPatch = extension('slate-endpoint.patch');
@@ -81,6 +86,42 @@ try {
       assert.match(segmented, /rounded-brand-sm/);
     });
   }
+  if (usageFlag) {
+    stagePatch(usageDataPatch, () => {
+      const tps = read('open-sse/utils/usageTps.mjs');
+      assert.ok(tps.includes('export function calculateOutputTps'));
+      const streaming = read('open-sse/handlers/chatCore/streamingHandler.js');
+      assert.ok(streaming.includes('outputDurationMs'));
+      const detail = read('open-sse/handlers/chatCore/requestDetail.js');
+      assert.ok(detail.includes('outputDurationMs'));
+      const repo = read('src/lib/db/repos/usageRepo.js');
+      assert.ok(repo.includes('function publicKeyId'));
+      assert.ok(repo.includes('outputTps: calculateOutputTps'));
+      assert.ok(repo.includes('apiKeyKey: apiKeyId'));
+    });
+    stagePatch(usageDetailsPatch, () => {
+      const env = read('.env.example');
+      assert.ok(env.includes('# ENABLE_REQUEST_LOGS (deprecated, no longer read).'));
+      assert.doesNotMatch(env, /^ENABLE_REQUEST_LOGS=/m);
+      const tab = read('src/app/(dashboard)/dashboard/usage/components/RequestDetailsTab.js');
+      assert.ok(tab.includes('function DetailMetrics('));
+      const route = read('src/app/api/usage/request-details/route.js');
+      assert.ok(route.includes('showPayloads'));
+      assert.ok(route.includes('{ redacted: true }'));
+      const repo = read('src/lib/db/repos/requestDetailsRepo.js');
+      assert.ok(repo.includes('settings.enableObservability'));
+      assert.ok(!repo.includes('process.env.ENABLE_REQUEST_LOGS'));
+    });
+    stagePatch(usageUiPatch, () => {
+      const stats = read('src/shared/components/UsageStats.js');
+      assert.ok(stats.includes('Out TPS'));
+      assert.ok(stats.includes('scheduleBreakdownRefresh'));
+      assert.ok(stats.includes('return `key:${item.apiKeyKey}`;'));
+      const chart = read('src/app/(dashboard)/dashboard/usage/components/UsageChart.js');
+      assert.ok(chart.includes('outputTps'));
+      assert.ok(chart.includes('refreshKey'));
+    });
+  }
   if (slots) {
     copy(slotSource, slotPath);
     stagePatch(slotsPatch, () => {
@@ -132,6 +173,9 @@ try {
   console.log('Update guard verified');
   if (theme) console.log('Slate-console theme verified');
   if (components) console.log('Slate components verified');
+  if (usageFlag) console.log('Usage data verified');
+  if (usageFlag) console.log('Usage details verified');
+  if (usageFlag) console.log('Usage UI verified');
   if (slots) console.log('Dashboard slots verified');
   if (shell) console.log('Slate shell verified');
   if (shell) console.log('Slate endpoint verified');

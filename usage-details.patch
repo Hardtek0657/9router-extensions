@@ -1,0 +1,436 @@
+diff --git a/.env.example b/.env.example
+index 6ed8f81e..4b8b11f5 100644
+--- a/.env.example
++++ b/.env.example
+@@ -13,7 +13,10 @@ NODE_ENV=production
+ # Recommended security and ops variables
+ API_KEY_SECRET=endpoint-proxy-api-key-secret
+ MACHINE_ID_SALT=endpoint-proxy-salt
+-ENABLE_REQUEST_LOGS=false
++# Request details (prompt/response capture for the Usage → Details tab) are
++# controlled by the Profile → Observability toggle. OBSERVABILITY_ENABLED below is
++# only the fallback for installs that have no stored setting; do not set
++# ENABLE_REQUEST_LOGS (deprecated, no longer read).
+ OBSERVABILITY_ENABLED=true
+ AUTH_COOKIE_SECURE=false
+ REQUIRE_API_KEY=false
+diff --git a/src/app/(dashboard)/dashboard/usage/components/RequestDetailsTab.js b/src/app/(dashboard)/dashboard/usage/components/RequestDetailsTab.js
+index af4e2ff9..f4fb731d 100644
+--- a/src/app/(dashboard)/dashboard/usage/components/RequestDetailsTab.js
++++ b/src/app/(dashboard)/dashboard/usage/components/RequestDetailsTab.js
+@@ -83,6 +83,165 @@ function CollapsibleSection({ title, children, defaultOpen = false, icon = null
+   );
+ }
+ 
++function getCacheHitRate(tokens) {
++  const total = getInputTokens(tokens);
++  const cached = getCachedTokens(tokens);
++  return total > 0 ? (cached / total) * 100 : 0;
++}
++
++function getReasoningTokens(tokens) {
++  return tokens?.reasoning_tokens || tokens?.completion_tokens_details?.reasoning_tokens || 0;
++}
++
++// Tokens actually generated per second: the prefill (TTFT) window did not stream
++// output, so dividing by total latency understates throughput. A generation window
++// under 100ms means the response was buffered (non-streaming), where this ratio is
++// meaningless rather than merely noisy.
++function getOutputTps(tokens, latency) {
++  const out = tokens?.completion_tokens || tokens?.output_tokens || 0;
++  const generationMs = (latency?.total || 0) - (latency?.ttft || 0);
++  if (out <= 0 || generationMs < 100) return null;
++  return out / (generationMs / 1000);
++}
++
++function payloadSize(value) {
++  if (value === undefined || value === null) return null;
++  if (value._truncated) return { bytes: value._originalSize || 0, truncated: true };
++  try {
++    return { bytes: JSON.stringify(value).length, truncated: false };
++  } catch {
++    return null;
++  }
++}
++
++// Everything the request tells us about cost before the provider answers.
++function summarizeRequest(request) {
++  const messages = Array.isArray(request?.messages) ? request.messages : [];
++  let systemChars = 0;
++  let textChars = 0;
++  for (const m of messages) {
++    const len = typeof m?.content === "string" ? m.content.length : 0;
++    textChars += len;
++    if (m?.role === "system") systemChars += len;
++  }
++  return {
++    messages: messages.length,
++    tools: Array.isArray(request?.tools) ? request.tools.length : 0,
++    systemChars,
++    textChars,
++    stream: request?.stream === true,
++    maxTokens: request?.max_completion_tokens ?? request?.max_tokens ?? null,
++    temperature: request?.temperature ?? null,
++  };
++}
++
++function formatBytes(bytes) {
++  if (!bytes && bytes !== 0) return "—";
++  if (bytes < 1024) return `${bytes} B`;
++  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
++  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
++}
++
++function Metric({ label, value, hint, className }) {
++  return (
++    <div className="min-w-0">
++      <div className="text-[11px] uppercase tracking-wide text-text-muted">{label}</div>
++      <div
++        className={cn("truncate font-mono text-sm text-text-main", className)}
++        title={typeof value === "string" ? value : undefined}
++      >
++        {value}
++      </div>
++      {hint && <div className="truncate text-[11px] text-text-muted">{hint}</div>}
++    </div>
++  );
++}
++
++function MetricGroup({ title, children }) {
++  return (
++    <div className="rounded-lg border border-black/5 p-4 dark:border-white/5">
++      <div className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-muted">{title}</div>
++      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{children}</div>
++    </div>
++  );
++}
++
++function DetailMetrics({ detail, connectionNames, providerNameCache }) {
++  const tokens = detail.tokens || {};
++  const latency = detail.latency || {};
++  const input = getInputTokens(tokens);
++  const cached = getCachedTokens(tokens);
++  const cacheCreation = getCacheCreationTokens(tokens);
++  const reasoning = getReasoningTokens(tokens);
++  const output = tokens.completion_tokens || tokens.output_tokens || 0;
++  const hitRate = getCacheHitRate(tokens);
++  const tps = getOutputTps(tokens, latency);
++  const generationMs = Math.max(0, (latency.total || 0) - (latency.ttft || 0));
++  const request = summarizeRequest(detail.request);
++  const account = detail.connectionId
++    ? connectionNames[detail.connectionId] || `${detail.connectionId.slice(0, 8)}…`
++    : "—";
++  const size = (v) => {
++    const s = payloadSize(v);
++    return s ? formatBytes(s.bytes) + (s.truncated ? " (truncated)" : "") : "—";
++  };
++
++  return (
++    <div className="space-y-4">
++      <MetricGroup title="Request">
++        <Metric label="Provider" value={getProviderName(detail.provider, providerNameCache)} />
++        <Metric label="Model" value={detail.model} />
++        <Metric label="Account" value={account} hint={detail.connectionId ? detail.connectionId.slice(0, 8) : null} />
++        <Metric
++          label="Status"
++          value={detail.status}
++          className={detail.status === "success" ? "text-success" : "text-danger"}
++        />
++        <Metric label="Timestamp" value={new Date(detail.timestamp).toLocaleString()} />
++        <Metric label="Request ID" value={detail.id} className="text-[11px]" />
++      </MetricGroup>
++
++      <MetricGroup title="Latency & throughput">
++        <Metric label="TTFT" value={`${(latency.ttft || 0).toLocaleString()} ms`} hint="time to first token" />
++        <Metric label="Total" value={`${(latency.total || 0).toLocaleString()} ms`} />
++        <Metric label="Generation" value={`${generationMs.toLocaleString()} ms`} hint="total − TTFT" />
++        <Metric
++          label="Output TPS"
++          value={tps === null ? "—" : tps.toFixed(1)}
++          hint={tps === null ? "needs output + timing" : "tokens / second after first token"}
++        />
++      </MetricGroup>
++
++      <MetricGroup title="Tokens & cache">
++        <Metric label="Input" value={input.toLocaleString()} hint="cache-inclusive" />
++        <Metric label="Cached" value={cached.toLocaleString()} hint={`${hitRate.toFixed(1)}% of input`} />
++        <Metric
++          label="Cache hit rate"
++          value={`${hitRate.toFixed(1)}%`}
++          className={hitRate >= 50 ? "text-success" : undefined}
++          hint={`${cached.toLocaleString()} / ${input.toLocaleString()}`}
++        />
++        <Metric label="Cache creation" value={cacheCreation ? cacheCreation.toLocaleString() : "—"} />
++        <Metric label="Reasoning" value={reasoning ? reasoning.toLocaleString() : "—"} hint="subset of output" />
++        <Metric label="Output" value={output.toLocaleString()} />
++        <Metric label="Total tokens" value={(input + output).toLocaleString()} />
++      </MetricGroup>
++
++      <MetricGroup title="Request shape">
++        <Metric label="Messages" value={request.messages} />
++        <Metric label="Tools" value={request.tools || "—"} />
++        <Metric label="System chars" value={request.systemChars.toLocaleString()} hint="prompt prefix cost" />
++        <Metric label="Stream" value={request.stream ? "yes" : "no"} />
++        <Metric label="Max tokens" value={request.maxTokens ?? "—"} />
++        <Metric label="Temperature" value={request.temperature ?? "—"} />
++        <Metric label="Request size" value={size(detail.request)} />
++        <Metric label="Provider request" value={size(detail.providerRequest)} />
++        <Metric label="Provider response" value={size(detail.providerResponse)} />
++        <Metric label="Response" value={size(detail.response)} />
++      </MetricGroup>
++    </div>
++  );
++}
+ export default function RequestDetailsTab() {
+   const [details, setDetails] = useState([]);
+   const [pagination, setPagination] = useState({
+@@ -96,6 +255,7 @@ export default function RequestDetailsTab() {
+   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+   const [providers, setProviders] = useState([]);
+   const [providerNameCache, setProviderNameCache] = useState(null);
++  const [connectionNames, setConnectionNames] = useState({});
+   const [filters, setFilters] = useState({
+     provider: "",
+     startDate: "",
+@@ -110,6 +270,15 @@ export default function RequestDetailsTab() {
+ 
+       const cache = await fetchProviderNames();
+       setProviderNameCache(cache.providerNameCache);
++
++      // Which account served the request: details store only the connection id.
++      const connRes = await fetch("/api/providers");
++      if (connRes.ok) {
++        const connData = await connRes.json();
++        const map = {};
++        for (const c of connData.connections || []) map[c.id] = c.name || c.email || null;
++        setConnectionNames(map);
++      }
+     } catch (error) {
+       console.error("Failed to fetch providers:", error);
+     }
+@@ -250,7 +419,7 @@ export default function RequestDetailsTab() {
+             <tbody>
+               {loading ? (
+                 <tr>
+-                  <td colSpan="7" className="p-8 text-center text-text-muted">
++                  <td colSpan="9" className="p-8 text-center text-text-muted">
+                     <div className="flex items-center justify-center gap-2">
+                       <span className="material-symbols-outlined animate-spin text-[20px]">progress_activity</span>
+                       Loading...
+@@ -259,7 +428,7 @@ export default function RequestDetailsTab() {
+                 </tr>
+               ) : details.length === 0 ? (
+                 <tr>
+-                  <td colSpan="7" className="p-8 text-center text-text-muted">
++                  <td colSpan="9" className="p-8 text-center text-text-muted">
+                     No request details found
+                   </td>
+                 </tr>
+@@ -284,7 +453,12 @@ export default function RequestDetailsTab() {
+                       {getInputTokens(detail.tokens).toLocaleString()}
+                     </td>
+                     <td className="p-4 text-sm text-text-main text-right font-mono">
+-                      {getCachedTokens(detail.tokens) > 0 ? getCachedTokens(detail.tokens).toLocaleString() : "—"}
++                      {getCachedTokens(detail.tokens) > 0 ? (
++                        <div className="flex flex-col items-end gap-0.5">
++                          <span>{getCachedTokens(detail.tokens).toLocaleString()}</span>
++                          <span className="text-[10px] text-text-muted">{getCacheHitRate(detail.tokens).toFixed(1)}% hit</span>
++                        </div>
++                      ) : "—"}
+                     </td>
+                     <td className="p-4 text-sm text-text-main text-right font-mono">
+                       {getCacheCreationTokens(detail.tokens) > 0 ? getCacheCreationTokens(detail.tokens).toLocaleString() : "—"}
+@@ -335,67 +509,11 @@ export default function RequestDetailsTab() {
+       >
+         {selectedDetail && (
+           <div className="space-y-6">
+-            <div className="grid min-w-0 grid-cols-1 gap-4 text-sm sm:grid-cols-2">
+-              <div>
+-                <span className="text-text-muted">ID:</span>{" "}
+-                <span className="break-all font-mono text-text-main">{selectedDetail.id}</span>
+-              </div>
+-              <div>
+-                <span className="text-text-muted">Timestamp:</span>{" "}
+-                <span className="text-text-main">{new Date(selectedDetail.timestamp).toLocaleString()}</span>
+-              </div>
+-              <div>
+-                 <span className="text-text-muted">Provider:</span>{" "}
+-                 <span className="text-text-main font-medium">{getProviderName(selectedDetail.provider, providerNameCache)}</span>
+-               </div>
+-              <div>
+-                <span className="text-text-muted">Model:</span>{" "}
+-                <span className="text-text-main font-mono">{selectedDetail.model}</span>
+-              </div>
+-              <div>
+-                <span className="text-text-muted">Status:</span>{" "}
+-                <span className={cn(
+-                  "font-medium",
+-                  selectedDetail.status === "success" ? "text-green-600" : "text-red-600"
+-                )}>
+-                  {selectedDetail.status}
+-                </span>
+-              </div>
+-              <div>
+-                <span className="text-text-muted">Latency:</span>{" "}
+-                <span className="text-text-main font-mono">
+-                  TTFT {selectedDetail.latency?.ttft || 0}ms / Total {selectedDetail.latency?.total || 0}ms
+-                </span>
+-              </div>
+-              <div>
+-                <span className="text-text-muted">Input Tokens:</span>{" "}
+-                <span className="text-text-main font-mono">
+-                  {getInputTokens(selectedDetail.tokens).toLocaleString()}
+-                </span>
+-              </div>
+-              {getCachedTokens(selectedDetail.tokens) > 0 && (
+-                <div>
+-                  <span className="text-text-muted">Cached Tokens:</span>{" "}
+-                  <span className="text-text-main font-mono">
+-                    {getCachedTokens(selectedDetail.tokens).toLocaleString()}
+-                  </span>
+-                </div>
+-              )}
+-              {getCacheCreationTokens(selectedDetail.tokens) > 0 && (
+-                <div>
+-                  <span className="text-text-muted">Cache Creation:</span>{" "}
+-                  <span className="text-text-main font-mono">
+-                    {getCacheCreationTokens(selectedDetail.tokens).toLocaleString()}
+-                  </span>
+-                </div>
+-              )}
+-              <div>
+-                <span className="text-text-muted">Output Tokens:</span>{" "}
+-                <span className="text-text-main font-mono">
+-                  {getOutputTokens(selectedDetail.tokens).toLocaleString()}
+-                </span>
+-              </div>
+-            </div>
++            <DetailMetrics
++              detail={selectedDetail}
++              connectionNames={connectionNames}
++              providerNameCache={providerNameCache}
++            />
+ 
+             {selectedDetail.pxpipe && (
+               <div className="rounded-lg border border-black/5 dark:border-white/5 p-4">
+@@ -405,8 +523,8 @@ export default function RequestDetailsTab() {
+                   <span className={cn(
+                     "text-xs px-2 py-0.5 rounded",
+                     selectedDetail.pxpipe.applied
+-                      ? "bg-green-500/15 text-green-600"
+-                      : "bg-amber-500/15 text-amber-600"
++                      ? "bg-success/15 text-success"
++                      : "bg-warning/15 text-warning"
+                   )}>
+                     {selectedDetail.pxpipe.applied ? "Activated" : "Skipped"}
+                   </span>
+@@ -423,7 +541,7 @@ export default function RequestDetailsTab() {
+                     </div>
+                     <div>
+                       <span className="text-text-muted block text-xs">Saved</span>
+-                      <span className="font-mono text-green-600">{selectedDetail.pxpipe.savedPct || 0}%</span>
++                      <span className="font-mono text-success">{selectedDetail.pxpipe.savedPct || 0}%</span>
+                     </div>
+                     <div>
+                       <span className="text-text-muted block text-xs">Images</span>
+@@ -472,7 +590,7 @@ export default function RequestDetailsTab() {
+                       <span className="material-symbols-outlined text-[16px]">psychology</span>
+                       Thinking Process
+                     </h4>
+-                    <pre className="max-h-[200px] max-w-full overflow-auto rounded-lg border border-amber-200 bg-amber-50 p-3 font-mono text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100 sm:p-4">
++                    <pre className="max-h-[200px] max-w-full overflow-auto rounded-lg border border-warning/30 bg-warning/10 p-3 font-mono text-xs text-warning sm:p-4">
+                       {selectedDetail.response.thinking}
+                     </pre>
+                   </div>
+diff --git a/src/app/api/usage/request-details/route.js b/src/app/api/usage/request-details/route.js
+index 20989889..168a329d 100644
+--- a/src/app/api/usage/request-details/route.js
++++ b/src/app/api/usage/request-details/route.js
+@@ -1,5 +1,7 @@
+ import { NextResponse } from "next/server";
+ import { getRequestDetails } from "@/lib/usageDb";
++import { getSettings } from "@/lib/localDb";
++import { isLocalRequest } from "@/dashboardGuard";
+ 
+ /**
+  * GET /api/usage/request-details
+@@ -48,22 +50,29 @@ export async function GET(request) {
+     
+     const result = await getRequestDetails(filter);
+ 
+-    // Redact conversation payloads: the stored details include full request
+-    // bodies (user prompts, tool calls) and provider responses. Returning them
+-    // wholesale lets any dashboard-authenticated user (or, if requireLogin is
+-    // disabled, anyone) read every user's conversation history. Keep the
+-    // metadata (model, tokens, latency, status) but drop message content.
+-    const redactedDetails = (result.details || []).map((d) => {
+-      const redacted = { ...d };
+-      for (const key of ["request", "providerRequest", "providerResponse", "response"]) {
+-        if (redacted[key] !== undefined) {
+-          redacted[key] = { redacted: true };
++    // The stored details hold full request bodies. Those are only exposed to the
++    // dashboard's own operator: a logged-in session, or the host itself. The one
++    // case that stays redacted is an open dashboard (requireLogin disabled) being
++    // read from off-host — there, a LAN neighbour could read every conversation.
++    let showPayloads = false;
++    try {
++      const settings = await getSettings();
++      showPayloads = settings?.requireLogin !== false || isLocalRequest(request);
++    } catch {
++      showPayloads = false;
++    }
++
++    if (!showPayloads) {
++      result.details = (result.details || []).map((d) => {
++        const redacted = { ...d };
++        for (const key of ["request", "providerRequest", "providerResponse", "response"]) {
++          if (redacted[key] !== undefined) redacted[key] = { redacted: true };
+         }
+-      }
+-      return redacted;
+-    });
++        return redacted;
++      });
++    }
+ 
+-    return NextResponse.json({ ...result, details: redactedDetails });
++    return NextResponse.json(result);
+   } catch (error) {
+     console.error("[API] Failed to get request details:", error);
+     return NextResponse.json(
+diff --git a/src/lib/db/repos/requestDetailsRepo.js b/src/lib/db/repos/requestDetailsRepo.js
+index f7273831..07b25f69 100644
+--- a/src/lib/db/repos/requestDetailsRepo.js
++++ b/src/lib/db/repos/requestDetailsRepo.js
+@@ -15,24 +15,13 @@ async function getObservabilityConfig() {
+   try {
+     const { getSettings } = await import("./settingsRepo.js");
+     const settings = await getSettings();
+-    const envRequestLogs = process.env.ENABLE_REQUEST_LOGS;
+-    if (envRequestLogs !== undefined) {
+-      const enabled = envRequestLogs.toLowerCase() === "true";
+-      cachedConfig = {
+-        enabled,
+-        maxRecords: settings.observabilityMaxRecords || parseInt(process.env.OBSERVABILITY_MAX_RECORDS || String(DEFAULT_MAX_RECORDS), 10),
+-        batchSize: settings.observabilityBatchSize || parseInt(process.env.OBSERVABILITY_BATCH_SIZE || String(DEFAULT_BATCH_SIZE), 10),
+-        flushIntervalMs: settings.observabilityFlushIntervalMs || parseInt(process.env.OBSERVABILITY_FLUSH_INTERVAL_MS || String(DEFAULT_FLUSH_INTERVAL_MS), 10),
+-        maxJsonSize: (settings.observabilityMaxJsonSize || parseInt(process.env.OBSERVABILITY_MAX_JSON_SIZE || "5", 10)) * 1024,
+-      };
+-      cachedConfigTs = Date.now();
+-      return cachedConfig;
+-    }
+-    const envFallback = process.env.OBSERVABILITY_ENABLED !== "false";
+-    const uiFlag = typeof settings.enableObservability === "boolean";
+-    const enabled = uiFlag
+-      ? settings.enableObservability
+-      : envFallback;
++    // Single source of truth: the Profile → Observability toggle. The legacy
++    // ENABLE_REQUEST_LOGS override is gone — .env.example shipped it as "false"
++    // next to OBSERVABILITY_ENABLED="true", so it silently pinned details off while
++    // the toggle claimed they were on (the Details tab froze in place, forever).
++    const settingsFlag = typeof settings.enableObservability === "boolean" ? settings.enableObservability : undefined;
++    const envFlag = process.env.OBSERVABILITY_ENABLED;
++    const enabled = settingsFlag ?? (envFlag !== undefined ? envFlag.toLowerCase() === "true" : true);
+ 
+     cachedConfig = {
+       enabled,

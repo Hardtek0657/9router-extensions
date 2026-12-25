@@ -1,0 +1,297 @@
+diff --git a/src/app/(dashboard)/dashboard/usage/components/OverviewCards.js b/src/app/(dashboard)/dashboard/usage/components/OverviewCards.js
+index 5d64c085..6f6f6b42 100644
+--- a/src/app/(dashboard)/dashboard/usage/components/OverviewCards.js
++++ b/src/app/(dashboard)/dashboard/usage/components/OverviewCards.js
+@@ -7,6 +7,10 @@ const fmt = (n) => new Intl.NumberFormat().format(n || 0);
+ const fmtCost = (n) => `$${(n || 0).toFixed(2)}`;
+ 
+ export default function OverviewCards({ stats }) {
++  const cacheHitRate = stats.totalPromptTokens > 0
++    ? (stats.totalCachedTokens / stats.totalPromptTokens) * 100
++    : 0;
++
+   return (
+     <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 sm:gap-4">
+       <Card className="flex min-w-0 flex-col items-center text-center gap-1 px-3 py-3 sm:px-4">
+@@ -16,6 +20,7 @@ export default function OverviewCards({ stats }) {
+       <Card className="flex min-w-0 flex-col items-center text-center gap-1 px-3 py-3 sm:px-4">
+         <span className="text-text-muted text-xs uppercase font-semibold sm:text-sm">Total Input Tokens</span>
+         <span className="w-full truncate text-lg font-bold text-primary xl:text-xl" title={fmt(stats.totalPromptTokens)}>{fmt(stats.totalPromptTokens)}</span>
++        <span className="text-[10px] text-text-muted">Cache hit rate: {cacheHitRate.toFixed(1)}% of input</span>
+       </Card>
+       <Card className="flex min-w-0 flex-col items-center text-center gap-1 px-3 py-3 sm:px-4">
+         <span className="text-text-muted text-xs uppercase font-semibold sm:text-sm">Cached Tokens</span>
+diff --git a/src/app/(dashboard)/dashboard/usage/components/UsageChart.js b/src/app/(dashboard)/dashboard/usage/components/UsageChart.js
+index 0ce5648a..a76e7ebb 100644
+--- a/src/app/(dashboard)/dashboard/usage/components/UsageChart.js
++++ b/src/app/(dashboard)/dashboard/usage/components/UsageChart.js
+@@ -16,20 +16,23 @@ import { fmtCompactTokens } from "./tokenDisplay";
+ 
+ const fmtCost = (n) => `$${(n || 0).toFixed(4)}`;
+ const fmtRequests = (n) => String(n || 0);
++const fmtTps = (n) => Number(n || 0).toFixed(1);
+ 
+ const VIEW_MODES = [
+   { value: "tokens", label: "Tokens" },
+   { value: "requests", label: "Requests" },
+   { value: "cost", label: "Cost" },
++  { value: "outputTps", label: "TPS" },
+ ];
+ 
+ const VIEW_CONFIG = {
+   tokens:   { dataKey: "tokens",   color: "#6366f1", gradId: "gradTokens",   formatter: fmtCompactTokens, label: "Tokens" },
+   requests: { dataKey: "requests", color: "#14b8a6", gradId: "gradRequests", formatter: fmtRequests, label: "Requests" },
+   cost:     { dataKey: "cost",     color: "#f59e0b", gradId: "gradCost",     formatter: fmtCost,     label: "Cost" },
++  outputTps: { dataKey: "outputTps", color: "#10b981", gradId: "gradTps", formatter: fmtTps, label: "Output TPS" },
+ };
+ 
+-export default function UsageChart({ period = "7d" }) {
++export default function UsageChart({ period = "7d", refreshKey = 0 }) {
+   const [data, setData] = useState([]);
+   const [loading, setLoading] = useState(true);
+   const [viewMode, setViewMode] = useState("tokens");
+@@ -51,7 +54,7 @@ export default function UsageChart({ period = "7d" }) {
+ 
+   useEffect(() => {
+     fetchData();
+-  }, [fetchData]);
++  }, [fetchData, refreshKey]);
+ 
+   const cfg = VIEW_CONFIG[viewMode];
+   const hasData = data.some((d) => (d[cfg.dataKey] || 0) > 0);
+@@ -93,6 +96,10 @@ export default function UsageChart({ period = "7d" }) {
+                 <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.25} />
+                 <stop offset="95%" stopColor="#f59e0b" stopOpacity={0} />
+               </linearGradient>
++              <linearGradient id="gradTps" x1="0" y1="0" x2="0" y2="1">
++                <stop offset="5%" stopColor="#10b981" stopOpacity={0.25} />
++                <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
++              </linearGradient>
+             </defs>
+             <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.1} />
+             <XAxis
+@@ -136,4 +143,5 @@ export default function UsageChart({ period = "7d" }) {
+ 
+ UsageChart.propTypes = {
+   period: PropTypes.string,
++  refreshKey: PropTypes.number,
+ };
+diff --git a/src/app/(dashboard)/dashboard/usage/components/UsageTable.js b/src/app/(dashboard)/dashboard/usage/components/UsageTable.js
+index 9da3c3e6..93096b80 100644
+--- a/src/app/(dashboard)/dashboard/usage/components/UsageTable.js
++++ b/src/app/(dashboard)/dashboard/usage/components/UsageTable.js
+@@ -198,8 +198,8 @@ export default function UsageTable({
+                       <span className={`material-symbols-outlined text-[18px] text-text-muted transition-transform ${expanded.has(group.groupKey) ? "rotate-90" : ""}`}>
+                         chevron_right
+                       </span>
+-                      <span className={`font-medium transition-colors ${group.summary.pending > 0 ? "text-primary" : ""}`}>
+-                        {group.groupKey}
++                      <span className={`whitespace-nowrap font-medium transition-colors ${group.summary.pending > 0 ? "text-primary" : ""}`}>
++                        {group.groupLabel ?? group.groupKey}
+                       </span>
+                     </div>
+                   </td>
+diff --git a/src/app/(dashboard)/dashboard/usage/page.js b/src/app/(dashboard)/dashboard/usage/page.js
+index 3f47b644..c67ee4aa 100644
+--- a/src/app/(dashboard)/dashboard/usage/page.js
++++ b/src/app/(dashboard)/dashboard/usage/page.js
+@@ -12,7 +12,7 @@ const PERIODS = [
+   { value: "7d", label: "7D" },
+   { value: "30d", label: "30D" },
+   { value: "60d", label: "60D" },
+-  { value: "all", label: "All" },
++  { value: "all", label: "All Time" },
+ ];
+ 
+ export default function UsagePage() {
+@@ -27,7 +27,7 @@ function UsageContent() {
+   const searchParams = useSearchParams();
+   const router = useRouter();
+ 
+-  const [period, setPeriod] = useState("today");
++  const [period, setPeriod] = useState("7d");
+ 
+   const tabFromUrl = searchParams.get("tab");
+   const activeTab = tabFromUrl && ["overview", "logs", "details"].includes(tabFromUrl)
+diff --git a/src/shared/components/UsageStats.js b/src/shared/components/UsageStats.js
+index 41a9d39a..7df6da08 100644
+--- a/src/shared/components/UsageStats.js
++++ b/src/shared/components/UsageStats.js
+@@ -53,12 +53,13 @@ function RecentRequests({ requests = [] }) {
+         <div className="flex-1 flex items-center justify-center text-text-muted text-sm">No requests yet.</div>
+       ) : (
+         <div className="flex-1 overflow-y-auto">
+-          <table className="w-full min-w-[300px] border-collapse text-xs">
++          <table className="w-full min-w-[360px] border-collapse text-xs">
+             <thead className="sticky top-0 bg-bg z-10">
+               <tr className="border-b border-border">
+                 <th className="py-1.5 text-left font-semibold text-text-muted w-2"></th>
+                 <th className="py-1.5 text-left font-semibold text-text-muted">Model</th>
+                 <th className="py-1.5 text-right font-semibold text-text-muted whitespace-nowrap">In / Out</th>
++                <th className="py-1.5 text-right font-semibold text-text-muted whitespace-nowrap" title="Measured streaming output tokens per second after first token; unavailable when timing data is missing">Out TPS</th>
+                 <th className="py-1.5 text-right font-semibold text-text-muted">When</th>
+               </tr>
+             </thead>
+@@ -76,6 +77,9 @@ function RecentRequests({ requests = [] }) {
+                       {" "}
+                       <span className="text-success">{fmt(r.completionTokens)}↓</span>
+                     </td>
++                    <td className="py-1.5 text-right text-success font-mono whitespace-nowrap" title="Measured after request completion">
++                      {Number.isFinite(r.outputTps) ? r.outputTps.toFixed(1) : "—"}
++                    </td>
+                     <td className="py-1.5 text-right text-text-muted whitespace-nowrap"><TimeAgo timestamp={r.timestamp} /></td>
+                   </tr>
+                 );
+@@ -125,14 +129,26 @@ function getGroupKey(item, keyField) {
+   }
+ }
+ 
++// Group by an opaque per-key id, not the display label or mask: distinct keys
++// can share a label or a mask and must still render as separate rows. Fall back
++// to the label only when the server sends no id.
++function getGroupIdentity(item, keyField) {
++  if (keyField === "keyName" && typeof item.apiKeyKey === "string" && item.apiKeyKey) {
++    return `key:${item.apiKeyKey}`;
++  }
++  return getGroupKey(item, keyField);
++}
++
+ function groupDataByKey(data, keyField) {
+   if (!Array.isArray(data)) return [];
+   const groups = {};
+   data.forEach((item) => {
+-    const gk = getGroupKey(item, keyField);
++    const label = getGroupKey(item, keyField);
++    const gk = getGroupIdentity(item, keyField);
+     if (!groups[gk]) {
+       groups[gk] = {
+         groupKey: gk,
++        groupLabel: label,
+         summary: { requests: 0, promptTokens: 0, completionTokens: 0, cachedTokens: 0, totalTokens: 0, cost: 0, inputCost: 0, cachedCost: 0, outputCost: 0, lastUsed: null, pending: 0 },
+         items: [],
+       };
+@@ -200,7 +216,7 @@ const PERIODS = [
+   { value: "7d", label: "7D" },
+   { value: "30d", label: "30D" },
+   { value: "60d", label: "60D" },
+-  { value: "all", label: "All" },
++  { value: "all", label: "All Time" },
+ ];
+ 
+ export default function UsageStats({ period: periodProp, setPeriod: setPeriodProp, hidePeriodSelector = false } = {}) {
+@@ -215,13 +231,40 @@ export default function UsageStats({ period: periodProp, setPeriod: setPeriodPro
+   const [fetching, setFetching] = useState(false);
+   const [tableView, setTableView] = useState("model");
+   const [viewMode, setViewMode] = useState("costs");
++  const [chartRefreshKey, setChartRefreshKey] = useState(0);
+   const [providers, setProviders] = useState([]);
+-  const [periodLocal, setPeriodLocal] = useState("today");
++  const [periodLocal, setPeriodLocal] = useState("7d");
+   const isInitialLoad = useRef(true);
+   const hasLoadedStats = useRef(false);
++  const recentRequestVersion = useRef(0);
++  const periodRef = useRef("7d");
++  const refetchTimer = useRef(null);
+   const period = periodProp ?? periodLocal;
+   const setPeriod = setPeriodProp ?? setPeriodLocal;
+ 
++  useEffect(() => {
++    periodRef.current = period;
++  }, [period]);
++
++  // The SSE push marks that a request was logged, and the breakdown tables
++  // (byModel / byApiKey / byAccount / byEndpoint) only exist on the REST
++  // endpoint scoped to the selected period. Coalesce bursts into one refetch so a
++  // running stream of requests costs at most one stats query per window.
++  const scheduleBreakdownRefresh = useCallback(() => {
++    if (refetchTimer.current) return;
++    refetchTimer.current = setTimeout(async () => {
++      refetchTimer.current = null;
++      try {
++        const res = await fetch(`/api/usage/stats?period=${periodRef.current}`);
++        if (!res.ok) return;
++        const data = await res.json();
++        setStats((prev) => (prev ? { ...prev, ...data } : data));
++      } catch {}
++    }, 1000);
++  }, []);
++
++  useEffect(() => () => clearTimeout(refetchTimer.current), []);
++
+   // Fetch connected providers once, deduplicate by provider type
+   // Always include noAuth free providers (e.g. opencode) regardless of connections
+   useEffect(() => {
+@@ -270,6 +313,9 @@ export default function UsageStats({ period: periodProp, setPeriod: setPeriodPro
+       .then((data) => {
+         if (data) {
+           hasLoadedStats.current = true;
++          // Seed the version so the SSE handshake (which replays the current one)
++          // does not look like a fresh request and trigger a redundant refetch.
++          if (Number.isFinite(data.recentRequestVersion)) recentRequestVersion.current = data.recentRequestVersion;
+           setStats((prev) => ({ ...prev, ...data }));
+         }
+       })
+@@ -280,20 +326,29 @@ export default function UsageStats({ period: periodProp, setPeriod: setPeriodPro
+       });
+   }, [period]);
+ 
+-  // SSE connection - real-time updates for activeRequests + recentRequests only
++  // SSE connection - pushes live fields immediately, and marks when a request was
++  // logged so the period-scoped breakdown tables can be re-fetched.
+   useEffect(() => {
+     const es = new EventSource("/api/usage/stream");
+ 
+     es.onmessage = (e) => {
+       try {
+         const data = JSON.parse(e.data);
+-        // Always merge only real-time fields, never overwrite full stats from REST
++        if (Number.isFinite(data.recentRequestVersion) && data.recentRequestVersion !== recentRequestVersion.current) {
++          recentRequestVersion.current = data.recentRequestVersion;
++          setChartRefreshKey((version) => version + 1);
++          scheduleBreakdownRefresh();
++        }
++        // Live fields only: the stream's full recalculation is always all-time, so
++        // merging it would relabel a 7D view with lifetime numbers. The breakdown
++        // tables instead re-fetch the period-accurate REST endpoint below.
+         setStats((prev) => {
+           if (!prev) return prev;
+           return {
+             ...prev,
+             activeRequests: data.activeRequests,
+             recentRequests: data.recentRequests,
++            recentRequestVersion: data.recentRequestVersion,
+             errorProvider: data.errorProvider,
+             pending: data.pending,
+           };
+@@ -307,7 +362,7 @@ export default function UsageStats({ period: periodProp, setPeriod: setPeriodPro
+     es.onerror = () => setLoading(false);
+ 
+     return () => es.close();
+-  }, []);
++  }, [scheduleBreakdownRefresh]);
+ 
+   const toggleSort = useCallback((tableType, field) => {
+     const params = new URLSearchParams(searchParams.toString());
+@@ -399,7 +454,12 @@ export default function UsageStats({ period: periodProp, setPeriod: setPeriodPro
+           ),
+           renderDetailCells: (item) => (
+             <>
+-              <td className="px-6 py-3 font-medium font-mono text-xs">{item.apiKeyMasked || item.keyName}</td>
++              <td className="px-6 py-3">
++                <div className="whitespace-nowrap font-medium">{item.keyName}</div>
++                {item.apiKeyMasked && (
++                  <div className="whitespace-nowrap font-mono text-[11px] text-text-muted">{item.apiKeyMasked}</div>
++                )}
++              </td>
+               <td className="px-6 py-3">{item.rawModel}</td>
+               <td className="px-6 py-3"><Badge variant="neutral" size="sm">{item.provider}</Badge></td>
+               <td className="px-6 py-3 text-right">{fmt(item.requests)}</td>
+@@ -485,7 +545,7 @@ export default function UsageStats({ period: periodProp, setPeriod: setPeriodPro
+       )}
+ 
+       {/* Token / Cost chart - sync period */}
+-      {loading ? spinner : <UsageChart period={period} />}
++      {loading ? spinner : <UsageChart period={period} refreshKey={chartRefreshKey} />}
+ 
+       {/* Provider and model breakdown charts */}
+       {!loading && (stats.byProvider || stats.byModel) && (
