@@ -1,0 +1,1240 @@
+diff --git a/src/app/(dashboard)/dashboard/usage/components/ProviderLimits/index.js b/src/app/(dashboard)/dashboard/usage/components/ProviderLimits/index.js
+index ae34643..2fe2744 100644
+--- a/src/app/(dashboard)/dashboard/usage/components/ProviderLimits/index.js
++++ b/src/app/(dashboard)/dashboard/usage/components/ProviderLimits/index.js
+@@ -9,6 +9,7 @@ import Tooltip from "@/shared/components/Tooltip";
+ import {
+   parseQuotaData,
+   calculatePercentage,
++  aggregateQuotaRowsByProvider,
+   filterQuotasByVisibility,
+   getHiddenQuotaRows,
+   getQuotaVisibilityKey,
+@@ -26,9 +27,7 @@ import {
+   getPaginationPageValue,
+   getProviderOptions,
+   reconcileConnectionsPage,
+-  getQuotaCache,
+-  setQuotaCache,
+-  QUOTA_CACHE_KEY,
++  buildResetSchedule,
+   REFRESH_INTERVAL_MS,
+   CLAUDE_REFRESH_INTERVAL_MS,
+   DEPLETED_QUOTA_THRESHOLD,
+@@ -68,6 +67,41 @@ const AUTO_PING_TOOLTIPS = {
+   codex: "Auto-starts the next 5h Codex window after reset by sending a tiny request. Consumes a small amount of quota.",
+ };
+ 
++const POOLED_QUOTA_PAGE_LIMIT = 20;
++const POOLED_QUOTA_PAGE_CONCURRENCY = 4;
++const POOLED_QUOTA_REQUEST_CONCURRENCY = 4;
++const QUOTA_REQUEST_TIMEOUT_MS = 15000;
++
++function buildPooledConnectionParams(targetPage) {
++  return new URLSearchParams({
++    page: String(targetPage),
++    pageSize: String(ACCOUNT_PAGE_SIZE_MAX),
++    accountStatus: "all",
++    sort: "priority",
++  });
++}
++
++async function runBounded(items, limit, worker) {
++  const results = new Array(items.length);
++  let nextIndex = 0;
++  const workers = Array.from(
++    { length: Math.min(Math.max(1, limit), items.length) },
++    async () => {
++      while (nextIndex < items.length) {
++        const index = nextIndex;
++        nextIndex += 1;
++        try {
++          results[index] = { status: "fulfilled", value: await worker(items[index], index) };
++        } catch (reason) {
++          results[index] = { status: "rejected", reason };
++        }
++      }
++    },
++  );
++  await Promise.all(workers);
++  return results;
++}
++
+ function kiroMethodLabel(conn) {
+   const m = conn.providerSpecificData?.authMethod;
+   if (m && KIRO_METHOD_LABELS[m]) return KIRO_METHOD_LABELS[m];
+@@ -220,27 +254,65 @@ export default function ProviderLimits() {
+     eligibleConnections: 0,
+     providerFilteredConnections: 0,
+   });
++  const [{ connections: pooledConnections, data: pooledQuotaData }, setPooledState] = useState({
++    connections: [],
++    data: {},
++  });
++  const [pooledQuotaLoading, setPooledQuotaLoading] = useState(true);
++  const [pooledQuotaError, setPooledQuotaError] = useState(null);
++  const [pooledQuotaWarning, setPooledQuotaWarning] = useState(null);
++  const [quotaVisibilityStatus, setQuotaVisibilityStatus] = useState("loading");
+ 
+   const intervalRef = useRef(null);
+   const countdownRef = useRef(null);
+   const tickCountRef = useRef(0);
++  const quotaRequestsRef = useRef(new Map());
++  const quotaCyclesRef = useRef(new Set());
++  const activeCycleRef = useRef(null);
++  const pooledRequestRef = useRef(null);
++  const pooledQueuedRef = useRef(null);
++  const pooledGenerationRef = useRef(0);
++  const lifecycleRef = useRef(0);
++  const refreshingAllRef = useRef(false);
++  const pendingForceRefreshRef = useRef(false);
++
++  useEffect(() => {
++    lifecycleRef.current += 1;
++    const lifecycle = lifecycleRef.current;
++    return () => {
++      if (lifecycleRef.current === lifecycle) lifecycleRef.current += 1;
++      pooledGenerationRef.current += 1;
++      pooledRequestRef.current = null;
++      pooledQueuedRef.current = null;
++      refreshingAllRef.current = false;
++      pendingForceRefreshRef.current = false;
++      for (const { controller } of quotaRequestsRef.current.values()) controller.abort();
++      quotaRequestsRef.current.clear();
++      for (const cycle of quotaCyclesRef.current) {
++        cycle.open = false;
++        cycle.requests.clear();
++      }
++      quotaCyclesRef.current.clear();
++      activeCycleRef.current = null;
++    };
++  }, []);
++
++  const buildConnectionParams = useCallback((targetPage, targetPageSize, status = accountFilter) => {
++    const params = new URLSearchParams({
++      page: String(targetPage),
++      pageSize: String(targetPageSize),
++      accountStatus: status,
++      sort: "priority",
++    });
++    if (providerFilter !== "all") params.set("provider", providerFilter);
++    return params;
++  }, [accountFilter, providerFilter]);
+ 
+   const fetchConnections = useCallback(
+     async (targetPage = page) => {
+       try {
+-        const params = new URLSearchParams({
+-          page: String(targetPage),
+-          pageSize: String(pageSize),
+-          accountStatus: accountFilter,
+-          sort: "priority",
+-        });
+-
+-        if (providerFilter !== "all") {
+-          params.set("provider", providerFilter);
+-        }
+-
+         const response = await fetch(
+-          `/api/providers/client?${params.toString()}`,
++          `/api/providers/client?${buildConnectionParams(targetPage, pageSize).toString()}`,
+         );
+         if (!response.ok) throw new Error("Failed to fetch connections");
+ 
+@@ -264,87 +336,195 @@ export default function ProviderLimits() {
+         return [];
+       }
+     },
+-    [accountFilter, expiringFirst, page, pageSize, providerFilter],
++    [buildConnectionParams, page, pageSize],
+   );
+ 
+-  // Fetch quota for a specific connection
+-  const fetchQuota = useCallback(async (connectionId, provider, { force = false } = {}) => {
+-    setLoading((prev) => ({ ...prev, [connectionId]: true }));
+-    setErrors((prev) => ({ ...prev, [connectionId]: null }));
+-
+-    try {
+-      console.log(
+-        `[ProviderLimits] Fetching quota for ${provider} (${connectionId})`,
++  // One request per connection id is shared by the visible rows and the pool.
++  const requestQuota = useCallback((connectionId, provider, { force = false } = {}) => {
++    const existing = quotaRequestsRef.current.get(connectionId);
++    if (existing) return existing.promise;
++
++    const controller = new AbortController();
++    let timeoutId;
++    const timeout = new Promise((_, reject) => {
++      timeoutId = setTimeout(() => {
++        controller.abort();
++        reject(new Error("Quota request timed out"));
++      }, QUOTA_REQUEST_TIMEOUT_MS);
++    });
++    const execute = async () => {
++      const response = await fetch(
++        `/api/usage/${connectionId}${force ? "?force=1" : ""}`,
++        { signal: controller.signal },
+       );
+-      const url = `/api/usage/${connectionId}${force ? "?force=1" : ""}`;
+-      const response = await fetch(url);
+-
+       if (!response.ok) {
+         const errorData = await response.json().catch(() => ({}));
+         const errorMsg = errorData.error || response.statusText;
+-
+-        // Handle different error types gracefully
+         if (response.status === 404) {
+-          // Connection not found - skip silently
+           console.warn(
+             `[ProviderLimits] Connection not found for ${provider}, skipping`,
+           );
+-          return;
++          return { connectionId, provider, ok: false, missing: true, error: null };
+         }
+-
+         if (response.status === 401) {
+-          // Auth error - show message instead of throwing
+           console.warn(
+             `[ProviderLimits] Auth error for ${provider}:`,
+             errorMsg,
+           );
+-          const quotaEntry = {
+-            quotas: [],
+-            message: errorMsg,
++          return {
++            connectionId,
++            provider,
++            ok: false,
++            unavailable: true,
++            quotaEntry: { quotas: [], message: errorMsg },
++            error: errorMsg,
+           };
+-          setQuotaData((prev) => ({
+-            ...prev,
+-            [connectionId]: quotaEntry,
+-          }));
+-          setQuotaCache(connectionId, quotaEntry);
+-          return;
+         }
+-
+-        throw new Error(`HTTP ${response.status}: ${errorMsg}`);
++        return {
++          connectionId,
++          provider,
++          ok: false,
++          error: `HTTP ${response.status}: ${errorMsg}`,
++        };
+       }
+ 
+       const data = await response.json();
+-      console.log(`[ProviderLimits] Got quota for ${provider}:`, data);
+-
+-      // Parse quota data using provider-specific parser
+       const parsedQuotas = parseQuotaData(provider, data);
+-
++      const resetCredits =
++        data?.resetCredits && typeof data.resetCredits === "object"
++          ? { resetCredits: data.resetCredits }
++          : {};
+       const quotaEntry = {
+         quotas: parsedQuotas,
+         plan: data.plan || null,
+         message: data.message || null,
+-        raw: data,
++        raw: resetCredits,
++      };
++      const messageOnly =
++        Boolean(data?.message) &&
++        !(data?.quotas && Object.keys(data.quotas).length > 0);
++      return {
++        connectionId,
++        provider,
++        quotaEntry,
++        ok: !messageOnly,
++        unavailable: messageOnly,
++        error: messageOnly ? data.message : null,
+       };
++    };
+ 
+-      setQuotaData((prev) => ({
+-        ...prev,
+-        [connectionId]: quotaEntry,
+-      }));
+-      setQuotaCache(connectionId, quotaEntry);
+-    } catch (error) {
+-      console.error(
+-        `[ProviderLimits] Error fetching quota for ${provider} (${connectionId}):`,
+-        error,
+-      );
+-      setErrors((prev) => ({
+-        ...prev,
+-        [connectionId]: error.message || "Failed to fetch quota",
+-      }));
+-    } finally {
+-      setLoading((prev) => ({ ...prev, [connectionId]: false }));
+-    }
++    const request = (async () => {
++      try {
++        return await Promise.race([execute(), timeout]);
++      } catch (error) {
++        return {
++          connectionId,
++          provider,
++          ok: false,
++          error: error?.message || "Failed to fetch quota",
++        };
++      } finally {
++        clearTimeout(timeoutId);
++      }
++    })();
++    const entry = { promise: request, controller };
++    quotaRequestsRef.current.set(connectionId, entry);
++    request.then(
++      () => {
++        if (quotaRequestsRef.current.get(connectionId) === entry) {
++          quotaRequestsRef.current.delete(connectionId);
++        }
++      },
++      () => {
++        if (quotaRequestsRef.current.get(connectionId) === entry) {
++          quotaRequestsRef.current.delete(connectionId);
++        }
++      },
++    );
++    return request;
++  }, []);
++
++  // A cycle keeps completed results for the current refresh so the visible
++  // rows and the pool share one GET per connection id.
++  const createQuotaCycle = useCallback(() => {
++    const cycle = { requests: new Map(), pending: 1, open: true };
++    quotaCyclesRef.current.add(cycle);
++    activeCycleRef.current = cycle;
++    return cycle;
++  }, []);
++
++  const releaseQuotaCycle = useCallback((cycle) => {
++    if (!cycle) return;
++    cycle.pending -= 1;
++    if (cycle.pending > 0) return;
++    cycle.open = false;
++    cycle.requests.clear();
++    quotaCyclesRef.current.delete(cycle);
++    if (activeCycleRef.current === cycle) activeCycleRef.current = null;
+   }, []);
+ 
++  const getCycleQuota = useCallback((cycle, connectionId, provider, { force = false } = {}) => {
++    const cached = cycle.requests.get(connectionId);
++    if (cached) return cached;
++    if (!force) {
++      for (const other of quotaCyclesRef.current) {
++        if (other === cycle || !other.open) continue;
++        const shared = other.requests.get(connectionId);
++        if (shared) {
++          cycle.requests.set(connectionId, shared);
++          return shared;
++        }
++      }
++    }
++    const request = requestQuota(connectionId, provider, { force });
++    cycle.requests.set(connectionId, request);
++    return request;
++  }, [requestQuota]);
++
++  // Fetch quota for a visible connection and publish it to the row state.
++  const fetchQuota = useCallback(async (connectionId, provider, { force = false, cycle = null } = {}) => {
++    const lifecycle = lifecycleRef.current;
++    if (lifecycleRef.current !== lifecycle) return null;
++    setLoading((prev) => ({ ...prev, [connectionId]: true }));
++    setErrors((prev) => ({ ...prev, [connectionId]: null }));
++
++    const result = cycle
++      ? await getCycleQuota(cycle, connectionId, provider, { force })
++      : await requestQuota(connectionId, provider, { force });
++    if (lifecycleRef.current !== lifecycle) return result;
++
++    if (result.quotaEntry) {
++      setQuotaData((prev) => ({ ...prev, [connectionId]: result.quotaEntry }));
++    } else if (!result.ok) {
++      if (!result.missing) {
++        console.error(
++          `[ProviderLimits] Error fetching quota for ${provider} (${connectionId}):`,
++          result.error,
++        );
++      }
++      if (!result.missing) {
++        setErrors((prev) => ({
++          ...prev,
++          [connectionId]: result.error || "Failed to fetch quota",
++        }));
++      }
++    }
++    if (result.ok && result.quotaEntry) {
++      setPooledState((prev) => {
++        if (!prev.data[connectionId]) return prev;
++        return {
++          ...prev,
++          data: {
++            ...prev.data,
++            [connectionId]: { quotas: result.quotaEntry.quotas },
++          },
++        };
++      });
++    }
++    setLoading((prev) => ({ ...prev, [connectionId]: false }));
++    return result;
++  }, [getCycleQuota, requestQuota]);
++
+   // Refresh quota for a specific provider
+   const refreshProvider = useCallback(
+     async (connectionId, provider) => {
+@@ -433,21 +613,15 @@ export default function ProviderLimits() {
+             delete next[id];
+             return next;
+           });
+-
+-          if (typeof window !== "undefined") {
+-            try {
+-              const cache = getQuotaCache();
+-              if (cache[id]) {
+-                delete cache[id];
+-                window.localStorage.setItem(
+-                  QUOTA_CACHE_KEY,
+-                  JSON.stringify(cache),
+-                );
+-              }
+-            } catch (e) {
+-              console.error("Error deleting cache entry:", e);
+-            }
+-          }
++          setPooledState((prev) => {
++            if (!prev.connections.some((conn) => conn.id === id)) return prev;
++            const nextData = { ...prev.data };
++            delete nextData[id];
++            return {
++              connections: prev.connections.filter((conn) => conn.id !== id),
++              data: nextData,
++            };
++          });
+ 
+           await reconcileConnectionsPage(fetchConnections, page);
+         }
+@@ -526,47 +700,262 @@ export default function ProviderLimits() {
+     };
+   }, []);
+ 
+-  const refreshAll = useCallback(async (force = false) => {
+-    if (refreshingAll) return;
++  const fetchPooledQuotas = useCallback((force = false, shouldFetchAccount = null, cycle = null) => {
++    const active = pooledRequestRef.current;
++    if (active) {
++      if (!force || active.force) return active.promise;
++      if (!pooledQueuedRef.current) {
++        const lifecycle = lifecycleRef.current;
++        const queued = active.promise.then(() => {
++          if (pooledQueuedRef.current === queued) pooledQueuedRef.current = null;
++          if (lifecycleRef.current !== lifecycle) {
++            return { ok: false, stale: true, updated: 0 };
++          }
++          return fetchPooledQuotas(true, null, cycle);
++        });
++        pooledQueuedRef.current = queued;
++      }
++      return pooledQueuedRef.current;
++    }
++
++    const lifecycle = lifecycleRef.current;
++    const generation = (pooledGenerationRef.current += 1);
++    let runCycle = cycle;
++    let ownsCycle = false;
++    if (!runCycle) {
++      if (activeCycleRef.current?.open) {
++        runCycle = activeCycleRef.current;
++        runCycle.pending += 1;
++      } else {
++        runCycle = createQuotaCycle();
++      }
++      ownsCycle = true;
++    }
++    const isCurrent = () =>
++      lifecycleRef.current === lifecycle &&
++      pooledGenerationRef.current === generation;
++    setPooledQuotaLoading(true);
++    setPooledQuotaError(null);
++    setPooledQuotaWarning(null);
++
++    const run = (async () => {
++      const warningParts = [];
++      try {
++        let firstData;
++        try {
++          const response = await fetch(
++            `/api/providers/client?${buildPooledConnectionParams(1).toString()}`,
++          );
++          if (!response.ok) throw new Error("Failed to fetch pooled quota accounts");
++          firstData = await response.json();
++        } catch {
++          throw new Error("Failed to fetch pooled quota accounts");
++        }
++        const firstConnections = Array.isArray(firstData?.connections)
++          ? firstData.connections
++          : [];
++        const rawTotalPages = Number(firstData?.pagination?.totalPages);
++        const totalPages = Number.isFinite(rawTotalPages)
++          ? Math.max(1, Math.floor(rawTotalPages))
++          : 1;
++        const pageCount = Math.min(totalPages, POOLED_QUOTA_PAGE_LIMIT);
++        if (totalPages > pageCount) {
++          warningParts.push(
++            `Showing accounts from the first ${pageCount} pages only.`,
++          );
++        }
++        const pageNumbers = Array.from(
++          { length: Math.max(0, pageCount - 1) },
++          (_, index) => index + 2,
++        );
++        const pageResults = await runBounded(
++          pageNumbers,
++          POOLED_QUOTA_PAGE_CONCURRENCY,
++          async (pageNumber) => {
++            const response = await fetch(
++              `/api/providers/client?${buildPooledConnectionParams(pageNumber).toString()}`,
++            );
++            if (!response.ok) throw new Error("Failed to fetch pooled quota accounts");
++            const data = await response.json();
++            return Array.isArray(data?.connections) ? data.connections : [];
++          },
++        );
++        if (!isCurrent()) return { ok: false, stale: true, updated: 0 };
+ 
++        let failedPages = 0;
++        const pages = [firstConnections];
++        for (const result of pageResults) {
++          if (result.status === "fulfilled") pages.push(result.value);
++          else failedPages += 1;
++        }
++        if (failedPages > 0) {
++          warningParts.push(
++            `${failedPages} account page${failedPages === 1 ? "" : "s"} unavailable.`,
++          );
++        }
++        const seenIds = new Set();
++        const allConnections = [];
++        for (const connection of pages.flat()) {
++          if (
++            !connection ||
++            connection.id === undefined ||
++            connection.id === null
++          ) {
++            continue;
++          }
++          const idKey = String(connection.id);
++          if (seenIds.has(idKey)) continue;
++          seenIds.add(idKey);
++          allConnections.push({ id: connection.id, provider: connection.provider });
++        }
++        const attemptedConnections = allConnections.filter(
++          (conn) => force || !shouldFetchAccount || shouldFetchAccount(conn),
++        );
++        const quotaResults = await runBounded(
++          attemptedConnections,
++          POOLED_QUOTA_REQUEST_CONCURRENCY,
++          (conn) =>
++            getCycleQuota(runCycle, conn.id, conn.provider, { force }).then((result) => {
++              if (result?.ok && result.quotaEntry) {
++                return { ok: true, quotas: result.quotaEntry.quotas };
++              }
++              return { ok: false, missing: Boolean(result?.missing) };
++            }),
++        );
++        if (!isCurrent()) return { ok: false, stale: true, updated: 0 };
++
++        const freshData = {};
++        const missingIds = new Set();
++        let failedAccounts = 0;
++        let freshSuccessCount = 0;
++        quotaResults.forEach((outcome, index) => {
++          const conn = attemptedConnections[index];
++          const result = outcome.status === "fulfilled" ? outcome.value : null;
++          if (result?.ok && Array.isArray(result.quotas)) {
++            freshData[conn.id] = { quotas: result.quotas };
++            freshSuccessCount += 1;
++          } else if (result?.missing) {
++            missingIds.add(String(conn.id));
++          } else {
++            failedAccounts += 1;
++          }
++        });
++        const nextConnections = allConnections.filter(
++          (conn) => !missingIds.has(String(conn.id)),
++        );
++        if (
++          attemptedConnections.length === allConnections.length &&
++          attemptedConnections.length > 0 &&
++          freshSuccessCount === 0 &&
++          failedAccounts > 0
++        ) {
++          throw new Error("Quota data is unavailable for all accounts.");
++        }
++        if (failedAccounts > 0) {
++          warningParts.push(
++            `${failedAccounts} account${failedAccounts === 1 ? "" : "s"} unavailable.`,
++          );
++        }
++        setPooledState((prev) => {
++          const nextData = {};
++          for (const conn of nextConnections) {
++            if (freshData[conn.id]) nextData[conn.id] = freshData[conn.id];
++            else if (prev.data[conn.id]) nextData[conn.id] = prev.data[conn.id];
++          }
++          return { connections: nextConnections, data: nextData };
++        });
++        setPooledQuotaWarning(
++          warningParts.length > 0 ? warningParts.join(" ") : null,
++        );
++        return { ok: true, updated: freshSuccessCount };
++      } catch (error) {
++        if (!isCurrent()) return { ok: false, stale: true, updated: 0 };
++        console.error("Error fetching pooled quotas:", error);
++        setPooledQuotaError(error?.message || "Failed to fetch pooled quotas");
++        setPooledQuotaWarning(null);
++        return { ok: false, updated: 0 };
++      } finally {
++        if (pooledRequestRef.current?.generation === generation) {
++          pooledRequestRef.current = null;
++        }
++        if (isCurrent()) {
++          setPooledQuotaLoading(Boolean(pooledQueuedRef.current));
++        }
++        if (ownsCycle) releaseQuotaCycle(runCycle);
++      }
++    })();
++    pooledRequestRef.current = { generation, promise: run, force };
++    return run;
++  }, [createQuotaCycle, getCycleQuota, releaseQuotaCycle]);
++
++  const refreshAll = useCallback(async (force = false) => {
++    if (refreshingAllRef.current) {
++      if (force) pendingForceRefreshRef.current = true;
++      return;
++    }
++    refreshingAllRef.current = true;
++    const lifecycle = lifecycleRef.current;
++    const cycle = createQuotaCycle();
+     setRefreshingAll(true);
+     setCountdown(60);
+-
+-    // Throttle Claude: poll its quota every Nth auto-tick (manual force bypasses)
+-    const tick = (tickCountRef.current += 1);
+-    const claudeEvery = Math.round(CLAUDE_REFRESH_INTERVAL_MS / REFRESH_INTERVAL_MS);
+-    const shouldFetch = (conn) =>
+-      force || conn.provider !== "claude" || tick % claudeEvery === 0;
++    let nextForce = force;
+ 
+     try {
+-      const visibleConnections = await fetchConnections(page);
+-
+-      setLoading(buildLoadingState(visibleConnections));
+-      setErrors((prev) =>
+-        filterQuotaStateByConnections(prev, visibleConnections),
+-      );
+-      setQuotaData((prev) =>
+-        filterQuotaStateByConnections(prev, visibleConnections),
+-      );
+-
+-      await Promise.all(
+-        visibleConnections
+-          .filter(shouldFetch)
+-          .map((conn) => fetchQuota(conn.id, conn.provider)),
+-      );
++      for (;;) {
++        // Throttle Claude: poll its quota every Nth auto-tick (manual force bypasses)
++        const tick = (tickCountRef.current += 1);
++        const claudeEvery = Math.round(CLAUDE_REFRESH_INTERVAL_MS / REFRESH_INTERVAL_MS);
++        const shouldFetch = (conn) =>
++          nextForce || conn.provider !== "claude" || tick % claudeEvery === 0;
++        const visibleConnections = await fetchConnections(page);
++        if (lifecycleRef.current !== lifecycle) break;
++
++        const fetchableConnections = visibleConnections.filter(shouldFetch);
++        setLoading(buildLoadingState(fetchableConnections));
++        setErrors((prev) =>
++          filterQuotaStateByConnections(prev, visibleConnections),
++        );
++        setQuotaData((prev) =>
++          filterQuotaStateByConnections(prev, visibleConnections),
++        );
+ 
+-      setLastUpdated(new Date());
++        const [visibleResults, pooledResult] = await Promise.all([
++          Promise.all(
++            fetchableConnections.map((conn) =>
++              fetchQuota(conn.id, conn.provider, { force: nextForce, cycle }),
++            ),
++          ),
++          fetchPooledQuotas(nextForce, shouldFetch, cycle),
++        ]);
++        if (lifecycleRef.current !== lifecycle) break;
++
++        if (
++          visibleResults.some((result) => result?.ok) ||
++          (pooledResult?.updated || 0) > 0
++        ) {
++          setLastUpdated(new Date());
++        }
++        if (!pendingForceRefreshRef.current) break;
++        pendingForceRefreshRef.current = false;
++        nextForce = true;
++      }
+     } catch (error) {
+       console.error("Error refreshing all providers:", error);
+     } finally {
+-      setRefreshingAll(false);
++      refreshingAllRef.current = false;
++      pendingForceRefreshRef.current = false;
++      releaseQuotaCycle(cycle);
++      if (lifecycleRef.current === lifecycle) setRefreshingAll(false);
+     }
+-  }, [refreshingAll, fetchConnections, fetchQuota, page]);
++  }, [createQuotaCycle, fetchConnections, fetchPooledQuotas, fetchQuota, page, releaseQuotaCycle]);
+ 
+   useEffect(() => {
++    let cancelled = false;
++    const cycle = createQuotaCycle();
+     const initializeData = async () => {
+       setConnectionsLoading(true);
+       const visibleConnections = await fetchConnections(page);
++      if (cancelled) return;
+       setConnectionsLoading(false);
+ 
+       // Always fetch fresh quota on mount, no cache display
+@@ -578,14 +967,29 @@ export default function ProviderLimits() {
+         filterQuotaStateByConnections(prev, visibleConnections),
+       );
+ 
+-      await Promise.all(
+-        visibleConnections.map((conn) => fetchQuota(conn.id, conn.provider)),
++      const results = await Promise.all(
++        visibleConnections.map((conn) =>
++          fetchQuota(conn.id, conn.provider, { cycle }),
++        ),
+       );
+-      setLastUpdated(new Date());
++      if (!cancelled && results.some((result) => result?.ok)) {
++        setLastUpdated(new Date());
++      }
++    };
++
++    initializeData()
++      .catch((error) => {
++        console.error("Error initializing quota data:", error);
++      })
++      .finally(() => releaseQuotaCycle(cycle));
++    return () => {
++      cancelled = true;
+     };
++  }, [createQuotaCycle, fetchConnections, fetchQuota, page, releaseQuotaCycle]);
+ 
+-    initializeData();
+-  }, [fetchConnections, fetchQuota, page]);
++  useEffect(() => {
++    fetchPooledQuotas();
++  }, [fetchPooledQuotas]);
+ 
+   useEffect(() => {
+     if (typeof window === "undefined") return;
+@@ -602,16 +1006,27 @@ export default function ProviderLimits() {
+ 
+   // Load auto-ping per-connection configs
+   useEffect(() => {
++    let cancelled = false;
+     fetch("/api/settings", { cache: "no-store" })
+-      .then((r) => (r.ok ? r.json() : {}))
++      .then((r) => {
++        if (!r.ok) throw new Error("Failed to load quota visibility");
++        return r.json();
++      })
+       .then((s) => {
++        if (cancelled) return;
+         setAutoPingConfigs({
+           claude: s?.claudeAutoPing || {},
+           codex: s?.codexAutoPing || {},
+         });
+         setQuotaVisibility(s?.quotaVisibility || {});
++        setQuotaVisibilityStatus("ready");
+       })
+-      .catch(() => {});
++      .catch(() => {
++        if (!cancelled) setQuotaVisibilityStatus("error");
++      });
++    return () => {
++      cancelled = true;
++    };
+   }, []);
+ 
+   const handleSaveAutoPing = useCallback(async (connectionId, provider, { reactive, schedule }) => {
+@@ -851,6 +1266,40 @@ export default function ProviderLimits() {
+   const connectionsPageSummary = getConnectionsPaginationSummary(pagination);
+   const isCustomPageSize = !ACCOUNT_PAGE_SIZE_OPTIONS.includes(pageSize);
+   const pageSizeLabel = getPageSizeLabel(pageSize, isCustomPageSize);
++  const pooledVisibleAccounts = useMemo(() => {
++    if (quotaVisibilityStatus !== "ready") return [];
++    const accounts = [];
++    for (const conn of pooledConnections) {
++      const quotas = filterQuotasByVisibility(
++        conn.provider,
++        pooledQuotaData[conn.id]?.quotas || [],
++        quotaVisibility,
++      );
++      if (quotas.length > 0) {
++        accounts.push({ id: conn.id, provider: conn.provider, quotas });
++      }
++    }
++    return accounts;
++  }, [pooledConnections, pooledQuotaData, quotaVisibility, quotaVisibilityStatus]);
++
++  const pooledQuotaProviders = useMemo(() => {
++    const rows = [];
++    for (const account of pooledVisibleAccounts) {
++      for (const quota of account.quotas) {
++        rows.push({
++          accountId: account.id,
++          provider: account.provider,
++          quota,
++        });
++      }
++    }
++    return aggregateQuotaRowsByProvider(rows);
++  }, [pooledVisibleAccounts]);
++
++  const resetSchedule = useMemo(
++    () => buildResetSchedule(pooledVisibleAccounts),
++    [pooledVisibleAccounts],
++  );
+ 
+   if (!connectionsLoading && !hasEligibleConnections) {
+     return (
+@@ -859,7 +1308,7 @@ export default function ProviderLimits() {
+           <span className="material-symbols-outlined text-[64px] text-text-muted opacity-20">
+             cloud_off
+           </span>
+-          <h3 className="mt-4 text-lg font-semibold text-text-primary">
++          <h3 className="mt-4 text-lg font-semibold text-text-main">
+             No Providers Connected
+           </h3>
+           <p className="mt-2 text-sm text-text-muted max-w-md mx-auto">
+@@ -878,7 +1327,7 @@ export default function ProviderLimits() {
+           <span className="material-symbols-outlined text-[64px] text-text-muted opacity-20">
+             {emptyState.icon}
+           </span>
+-          <h3 className="mt-4 text-lg font-semibold text-text-primary">
++          <h3 className="mt-4 text-lg font-semibold text-text-main">
+             {emptyState.title}
+           </h3>
+           <p className="mt-2 text-sm text-text-muted max-w-md mx-auto">
+@@ -891,6 +1340,134 @@ export default function ProviderLimits() {
+ 
+   return (
+     <div className="space-y-6">
++      <Card
++        padding="sm"
++        aria-label="Pooled quota summary"
++        aria-busy={quotaVisibilityStatus === "loading" || pooledQuotaLoading}
++      >
++        <div className="space-y-3">
++          <div className="relative flex items-center justify-between gap-3">
++            <div>
++              <h2 className="text-sm font-semibold text-text-main">Overall quota available</h2>
++              <p className="text-xs text-text-muted">
++                All accounts · {quotaVisibilityStatus === "ready"
++                  ? `${pooledVisibleAccounts.length} account${pooledVisibleAccounts.length === 1 ? "" : "s"}`
++                  : "—"}
++              </p>
++            </div>
++            <div className="flex items-center gap-2">
++              <details className="static shrink-0">
++                <summary
++                  className="flex h-8 list-none cursor-pointer items-center gap-1.5 rounded-lg border border-black/10 bg-black/[0.02] px-2 text-xs text-text-main transition-colors hover:bg-black/5 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/10"
++                  title="View accounts by next reset"
++                >
++                  <span aria-hidden="true" className="material-symbols-outlined text-[15px] text-text-muted">schedule</span>
++                  <span>Reset schedule</span>
++                  <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-primary">
++                    {quotaVisibilityStatus !== "ready" || pooledQuotaLoading || pooledQuotaError
++                      ? "—"
++                      : pooledVisibleAccounts.length}
++                  </span>
++                  <span aria-hidden="true" className="material-symbols-outlined text-[14px] text-text-muted">expand_more</span>
++                </summary>
++                <div className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-black/10 bg-surface/95 shadow-xl shadow-black/10 backdrop-blur dark:border-white/10 dark:bg-surface/95">
++                  <div className="border-b border-black/5 px-2.5 py-2 text-xs font-medium text-text-main dark:border-white/5">
++                    Accounts by next reset
++                  </div>
++                  {quotaVisibilityStatus === "loading" ? (
++                    <p className="px-2.5 py-3 text-xs text-text-muted">Loading reset dates...</p>
++                  ) : quotaVisibilityStatus === "error" || pooledQuotaError ? (
++                    <p className="px-2.5 py-3 text-xs text-danger">Reset dates unavailable.</p>
++                  ) : pooledQuotaLoading ? (
++                    <p className="px-2.5 py-3 text-xs text-text-muted">Loading reset dates...</p>
++                  ) : pooledVisibleAccounts.length > 0 ? (
++                    <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-1.5 p-1.5">
++                      {[
++                        ...(resetSchedule.fullAccounts.total > 0
++                          ? [{ category: "full", ...resetSchedule.fullAccounts }]
++                          : []),
++                        ...resetSchedule.byDay,
++                        ...(resetSchedule.noUpcomingReset.total > 0
++                          ? [{ category: "no-reset", ...resetSchedule.noUpcomingReset }]
++                          : []),
++                      ].map((bucket) => (
++                        <div key={bucket.category || bucket.days} className="min-w-0 rounded-lg border border-black/5 px-2.5 py-2 text-xs dark:border-white/5">
++                          <div className="flex items-center justify-between gap-2 text-sm font-medium text-text-main">
++                            <span>{bucket.category === "full" ? "Full" : bucket.category === "no-reset" ? "No upcoming reset" : bucket.days === 0 ? "In under 1 day" : `In ${bucket.days} day${bucket.days === 1 ? "" : "s"}`}</span>
++                            <span className="shrink-0 text-sm font-semibold tabular-nums text-text-muted">{bucket.total} account{bucket.total === 1 ? "" : "s"}</span>
++                          </div>
++                          {(bucket.category === "full" || bucket.unknown > 0) && (
++                            <div className="mt-1 flex flex-wrap gap-x-2 text-[10px] tabular-nums">
++                              {bucket.category === "full" ? (
++                                <span className="text-success">99-100% remaining · reset dates vary</span>
++                              ) : (
++                                <span className="text-text-muted">Unknown: {bucket.unknown}</span>
++                              )}
++                            </div>
++                          )}
++                        </div>
++                      ))}
++                    </div>
++                  ) : (
++                    <p className="px-2.5 py-3 text-xs text-text-muted">No accounts found.</p>
++                  )}
++                </div>
++              </details>
++              {(quotaVisibilityStatus === "error" || pooledQuotaError) && (
++                <span className="text-xs text-danger">Unavailable</span>
++              )}
++            </div>
++          </div>
++          {quotaVisibilityStatus === "error" ? (
++            <p className="text-[11px] text-danger">Quota visibility is unavailable.</p>
++          ) : quotaVisibilityStatus === "loading" || pooledQuotaLoading ? (
++            <div className="h-2 animate-pulse rounded-full bg-black/10 dark:bg-white/10" />
++          ) : pooledQuotaError ? (
++            <p className="text-[11px] text-danger">{pooledQuotaError}</p>
++          ) : (
++            <>
++              {pooledQuotaWarning && (
++                <p className="text-[11px] text-warning">{pooledQuotaWarning}</p>
++              )}
++              {pooledQuotaProviders.length === 0 ? (
++                <p className="text-xs text-text-muted">No quota data available.</p>
++              ) : (
++                <div className="space-y-2">
++                  {pooledQuotaProviders.map((summary) => (
++                    <div key={summary.provider} className="space-y-1">
++                      <div className="flex items-center justify-between gap-2 text-xs">
++                        <span className="font-medium capitalize text-text-main">{summary.provider}</span>
++                        <span className="tabular-nums text-text-muted">
++                          {summary.mode === "unlimited" ? "Unlimited" : summary.percentage === null ? "—" : `${summary.percentage}%`}
++                        </span>
++                      </div>
++                      {summary.percentage !== null && (
++                        <div
++                          className="h-1.5 overflow-hidden rounded-full bg-primary/10"
++                          role="progressbar"
++                          aria-label={`${summary.provider} quota available across all accounts`}
++                          aria-valuemin={0}
++                          aria-valuemax={100}
++                          aria-valuenow={summary.percentage}
++                        >
++                          <div
++                            className="h-full rounded-full bg-primary transition-all duration-300"
++                            style={{ width: `${summary.percentage}%` }}
++                          />
++                        </div>
++                      )}
++                      {summary.approximate && (
++                        <p className="text-[10px] text-text-muted">Approximate average; shared capacity unavailable.</p>
++                      )}
++                    </div>
++                  ))}
++                </div>
++              )}
++            </>
++          )}
++        </div>
++      </Card>
++
+       {/* Header Controls */}
+       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-end">
+         <div className="flex flex-wrap items-center gap-1.5">
+@@ -898,7 +1475,7 @@ export default function ProviderLimits() {
+             <button
+               type="button"
+               onClick={() => setProviderMenuOpen((prev) => !prev)}
+-              className="flex h-8 items-center justify-between gap-1 rounded-lg border border-black/10 bg-black/[0.02] px-2 text-xs text-text-primary transition-colors hover:bg-black/5 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/10"
++              className="flex h-8 items-center justify-between gap-1 rounded-lg border border-black/10 bg-black/[0.02] px-2 text-xs text-text-main transition-colors hover:bg-black/5 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/10"
+               aria-haspopup="menu"
+               aria-expanded={providerMenuOpen}
+               title="Filter quota providers"
+@@ -944,7 +1521,7 @@ export default function ProviderLimits() {
+                       setProviderFilter("all");
+                       setProviderMenuOpen(false);
+                     }}
+-                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors ${providerFilter === "all" ? "bg-primary/10 text-primary" : "text-text-primary hover:bg-black/5 dark:hover:bg-white/10"}`}
++                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors ${providerFilter === "all" ? "bg-primary/10 text-primary" : "text-text-main hover:bg-black/5 dark:hover:bg-white/10"}`}
+                   >
+                     <span className="material-symbols-outlined text-[22px]">
+                       apps
+@@ -969,7 +1546,7 @@ export default function ProviderLimits() {
+                           setProviderFilter(provider);
+                           setProviderMenuOpen(false);
+                         }}
+-                        className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors ${providerFilter === provider ? "bg-primary/10 text-primary" : "text-text-primary hover:bg-black/5 dark:hover:bg-white/10"}`}
++                        className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors ${providerFilter === provider ? "bg-primary/10 text-primary" : "text-text-main hover:bg-black/5 dark:hover:bg-white/10"}`}
+                       >
+                         <ProviderIcon
+                           src={`/providers/${provider}.png`}
+@@ -1002,7 +1579,7 @@ export default function ProviderLimits() {
+               }
+               setAccountFilter(nextValue);
+             }}
+-            className="h-8 rounded-lg border border-black/10 bg-black/[0.02] px-2 text-xs text-text-primary outline-none transition-colors hover:bg-black/5 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/10"
++            className="h-8 rounded-lg border border-black/10 bg-black/[0.02] px-2 text-xs text-text-main outline-none transition-colors hover:bg-black/5 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/10"
+             aria-label="Filter accounts by status"
+           >
+             {ACCOUNT_FILTER_OPTIONS.map((option) => (
+@@ -1016,7 +1593,7 @@ export default function ProviderLimits() {
+             <select
+               value={quotaSortMode}
+               onChange={(event) => setQuotaSortMode(event.target.value)}
+-              className="h-8 rounded-lg border border-black/10 bg-black/[0.02] px-2 text-xs text-text-primary outline-none transition-colors hover:bg-black/5 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/10"
++              className="h-8 rounded-lg border border-black/10 bg-black/[0.02] px-2 text-xs text-text-main outline-none transition-colors hover:bg-black/5 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/10"
+               aria-label="Sort Codex quotas by remaining"
+             >
+               {QUOTA_SORT_OPTIONS.map((option) => (
+@@ -1031,7 +1608,7 @@ export default function ProviderLimits() {
+             type="button"
+             onClick={() => setExpiringFirst((prev) => !prev)}
+             aria-pressed={expiringFirst}
+-            className={`flex h-8 shrink-0 items-center gap-1 rounded-lg border px-2 text-xs transition-colors ${expiringFirst ? "border-amber-500/40 bg-amber-500/10 text-amber-500" : "border-black/10 text-text-primary hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/5"}`}
++            className={`flex h-8 shrink-0 items-center gap-1 rounded-lg border px-2 text-xs transition-colors ${expiringFirst ? "border-warning/40 bg-warning/10 text-warning" : "border-black/10 text-text-main hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/5"}`}
+             title="Sort accounts by earliest quota reset time"
+           >
+             <span className="material-symbols-outlined text-[14px]">
+@@ -1045,7 +1622,7 @@ export default function ProviderLimits() {
+             type="button"
+             onClick={handleDisableDepleted}
+             disabled={bulkToggling}
+-            className="flex h-8 shrink-0 items-center gap-1 rounded-lg border border-red-500/30 px-2 text-xs text-red-500 transition-colors hover:bg-red-500/10 disabled:opacity-50"
++            className="flex h-8 shrink-0 items-center gap-1 rounded-lg border border-danger/30 px-2 text-xs text-danger transition-colors hover:bg-danger/10 disabled:opacity-50"
+             title="Disable connections with depleted quota on the current page"
+           >
+             <span className="material-symbols-outlined text-[14px]">block</span>
+@@ -1057,7 +1634,7 @@ export default function ProviderLimits() {
+             type="button"
+             onClick={handleEnableAvailable}
+             disabled={bulkToggling}
+-            className="flex h-8 shrink-0 items-center gap-1 rounded-lg border border-emerald-500/30 px-2 text-xs text-emerald-500 transition-colors hover:bg-emerald-500/10 disabled:opacity-50"
++            className="flex h-8 shrink-0 items-center gap-1 rounded-lg border border-success/30 px-2 text-xs text-success transition-colors hover:bg-success/10 disabled:opacity-50"
+             title="Enable connections that still have quota on the current page"
+           >
+             <span className="material-symbols-outlined text-[14px]">
+@@ -1079,7 +1656,7 @@ export default function ProviderLimits() {
+             >
+               {autoRefresh ? "toggle_on" : "toggle_off"}
+             </span>
+-            <span className="hidden text-text-primary sm:inline">
++            <span className="hidden text-text-main sm:inline">
+               Auto-refresh
+             </span>
+             {autoRefresh && (
+@@ -1095,7 +1672,7 @@ export default function ProviderLimits() {
+             type="button"
+             onClick={() => refreshAll(true)}
+             disabled={refreshingAll}
+-            className="flex h-8 shrink-0 items-center gap-1 rounded-lg border border-black/10 px-2 text-xs text-text-primary transition-colors hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/5 disabled:opacity-50"
++            className="flex h-8 shrink-0 items-center gap-1 rounded-lg border border-black/10 px-2 text-xs text-text-main transition-colors hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/5 disabled:opacity-50"
+             title="Refresh all"
+           >
+             <span
+@@ -1109,13 +1686,13 @@ export default function ProviderLimits() {
+ 
+       {/* Provider cards: 2 columns, compact */}
+       {expiringFirst && (
+-        <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
++        <div className="rounded-xl border border-warning/20 bg-warning/10 px-3 py-2 text-xs text-warning">
+           Expiring-first currently reorders accounts inside the current page.
+           Cross-page ordering still follows backend pagination.
+         </div>
+       )}
+ 
+-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
++      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
+         {sortedConnections.map((conn) => {
+           const quota = quotaData[conn.id];
+           const isLoading = loading[conn.id];
+@@ -1173,7 +1750,7 @@ export default function ProviderLimits() {
+                             {kiroMethodLabel(conn)}
+                           </span>
+                           {kiroRegion(conn) && (
+-                            <span className="rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold text-blue-600 dark:text-blue-400">
++                            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                               {kiroRegion(conn)}
+                             </span>
+                           )}
+@@ -1182,9 +1759,9 @@ export default function ProviderLimits() {
+                               isInactive
+                                 ? "bg-surface-2 text-text-muted"
+                                 : conn.testStatus === "active" || conn.testStatus === "success"
+-                                  ? "bg-green-500/10 text-green-600 dark:text-green-400"
++                                  ? "bg-success/10 text-success"
+                                   : conn.testStatus === "error" || conn.testStatus === "expired" || conn.testStatus === "unavailable"
+-                                    ? "bg-red-500/10 text-red-600 dark:text-red-400"
++                                    ? "bg-danger/10 text-danger"
+                                     : "bg-surface-2 text-text-muted"
+                             }`}
+                           >
+@@ -1325,7 +1902,7 @@ export default function ProviderLimits() {
+                         onClick={() => handleDeleteConnection(conn.id)}
+                         disabled={rowBusy}
+                         aria-label="Delete connection"
+-                        className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-red-500/10 text-red-500 transition-colors disabled:opacity-50"
++                        className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-danger/10 text-danger transition-colors disabled:opacity-50"
+                       >
+                         <span
+                           className={`material-symbols-outlined text-[18px] ${deletingId === conn.id ? "animate-pulse" : ""}`}
+@@ -1364,7 +1941,7 @@ export default function ProviderLimits() {
+                   </div>
+                 ) : error ? (
+                   <div className="text-center py-5">
+-                    <span className="material-symbols-outlined text-[28px] text-red-500">
++                    <span className="material-symbols-outlined text-[28px] text-danger">
+                       error
+                     </span>
+                     <p className="mt-1.5 text-xs text-text-muted">{error}</p>
+@@ -1373,6 +1950,10 @@ export default function ProviderLimits() {
+                   <div className="text-center py-5">
+                     <p className="text-xs text-text-muted">{quota.message}</p>
+                   </div>
++                ) : visibleQuotas.length === 0 ? (
++                  <div className="py-5 text-center text-xs text-text-muted">
++                    No quota data available.
++                  </div>
+                 ) : (
+                   <QuotaTable
+                     quotas={visibleQuotas}
+@@ -1401,7 +1982,7 @@ export default function ProviderLimits() {
+                           key={getQuotaVisibilityKey(quotaRow)}
+                           type="button"
+                           onClick={() => handleShowQuota(conn.provider, quotaRow)}
+-                          className="shrink-0 rounded-md border border-black/10 px-1.5 py-0.5 transition-colors hover:bg-black/5 hover:text-text-primary dark:border-white/10 dark:hover:bg-white/5"
++                          className="shrink-0 rounded-md border border-black/10 px-1.5 py-0.5 transition-colors hover:bg-black/5 hover:text-text-main dark:border-white/10 dark:hover:bg-white/5"
+                           title="Show this quota row"
+                         >
+                           {quotaRow.name}
+@@ -1432,7 +2013,7 @@ export default function ProviderLimits() {
+                     setCustomPageSizeInput(String(nextPageSize));
+                   }
+                 }}
+-                className="h-8 rounded-lg border border-black/10 bg-black/[0.02] px-2 text-xs text-text-primary outline-none transition-colors hover:bg-black/5 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/10"
++                className="h-8 rounded-lg border border-black/10 bg-black/[0.02] px-2 text-xs text-text-main outline-none transition-colors hover:bg-black/5 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/10"
+                 aria-label="Accounts per page"
+               >
+                 {ACCOUNT_PAGE_SIZE_OPTIONS.map((option) => (
+@@ -1472,7 +2053,7 @@ export default function ProviderLimits() {
+                   setPageSize(nextPageSize);
+                   setCustomPageSizeInput(String(nextPageSize));
+                 }}
+-                className="h-8 w-20 rounded-lg border border-black/10 bg-black/[0.02] px-2 text-xs text-text-primary outline-none transition-colors hover:bg-black/5 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/10"
++                className="h-8 w-20 rounded-lg border border-black/10 bg-black/[0.02] px-2 text-xs text-text-main outline-none transition-colors hover:bg-black/5 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/10"
+                 aria-label="Custom accounts per page"
+                 placeholder="Custom"
+               />
+@@ -1485,7 +2066,7 @@ export default function ProviderLimits() {
+                 disabled={
+                   pagination.page <= 1 || connectionsLoading || refreshingAll
+                 }
+-                className="flex h-8 items-center rounded-lg border border-black/10 px-3 text-xs text-text-primary transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:hover:bg-white/5"
++                className="flex h-8 items-center rounded-lg border border-black/10 px-3 text-xs text-text-main transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:hover:bg-white/5"
+               >
+                 First Page
+               </button>
+@@ -1497,7 +2078,7 @@ export default function ProviderLimits() {
+                 disabled={
+                   pagination.page <= 1 || connectionsLoading || refreshingAll
+                 }
+-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/10 text-text-primary transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:hover:bg-white/5"
++                className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/10 text-text-main transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:hover:bg-white/5"
+                 aria-label="Previous accounts page"
+               >
+                 <span className="material-symbols-outlined text-[16px]">
+@@ -1516,7 +2097,7 @@ export default function ProviderLimits() {
+                   connectionsLoading ||
+                   refreshingAll
+                 }
+-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/10 text-text-primary transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:hover:bg-white/5"
++                className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/10 text-text-main transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:hover:bg-white/5"
+                 aria-label="Next accounts page"
+               >
+                 <span className="material-symbols-outlined text-[16px]">
+@@ -1531,7 +2112,7 @@ export default function ProviderLimits() {
+                   connectionsLoading ||
+                   refreshingAll
+                 }
+-                className="flex h-8 items-center rounded-lg border border-black/10 px-3 text-xs text-text-primary transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:hover:bg-white/5"
++                className="flex h-8 items-center rounded-lg border border-black/10 px-3 text-xs text-text-main transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:hover:bg-white/5"
+               >
+                 Last Page
+               </button>
+@@ -1561,11 +2142,11 @@ export default function ProviderLimits() {
+       />
+ 
+       {resetCreditsState && (
+-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm">
+-          <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-black/15 bg-white shadow-2xl ring-1 ring-black/10 dark:border-white/15 dark:bg-neutral-950 dark:ring-white/10">
+-            <div className="flex items-start justify-between gap-3 border-b border-black/10 bg-black/[0.03] px-4 py-3 dark:border-white/10 dark:bg-white/[0.04]">
++        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay px-4 backdrop-blur-sm">
++          <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-border bg-surface shadow-[var(--shadow-elevated)]">
++            <div className="flex items-start justify-between gap-3 border-b border-border bg-surface-2 px-4 py-3">
+               <div className="min-w-0">
+-                <h3 className="text-base font-semibold text-text-primary">
++                <h3 className="text-base font-semibold text-text-main">
+                   {resetCreditsState.data?.kind === "claude" ? "Claude Code Limit Resets" : "Codex Reset Credit Expiry"}
+                 </h3>
+                 <p className="mt-0.5 truncate text-xs text-text-muted">
+@@ -1575,21 +2156,21 @@ export default function ProviderLimits() {
+               <button
+                 type="button"
+                 onClick={() => setResetCreditsState(null)}
+-                className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-black/5 hover:text-text-primary dark:hover:bg-white/5"
++                className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-black/5 hover:text-text-main dark:hover:bg-white/5"
+                 aria-label="Close reset credit expiry modal"
+               >
+                 <span className="material-symbols-outlined text-[18px]">close</span>
+               </button>
+             </div>
+ 
+-            <div className="max-h-[70vh] overflow-auto bg-white p-4 dark:bg-neutral-950">
++            <div className="max-h-[70vh] overflow-auto bg-surface p-4">
+               {resetCreditsState.loading ? (
+                 <div className="flex items-center justify-center gap-2 py-10 text-sm text-text-muted">
+                   <span className="material-symbols-outlined animate-spin text-[20px]">progress_activity</span>
+                   Loading reset credits...
+                 </div>
+               ) : resetCreditsState.error ? (
+-                <div className="rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-300">
++                <div className="rounded-xl border border-danger/20 bg-danger/10 px-3 py-2 text-sm text-danger">
+                   {resetCreditsState.error}
+                 </div>
+               ) : resetCreditsState.data?.kind === "claude" && resetCreditsState.data.grants?.length ? (
+@@ -1653,8 +2234,8 @@ export default function ProviderLimits() {
+                               </span>
+                             </td>
+                             <td className="px-3 py-2 text-text-muted">{formatCreditDate(credit.grantedAt)}</td>
+-                            <td className="px-3 py-2 text-text-primary">{formatCreditDate(credit.expiresAt)}</td>
+-                            <td className="px-3 py-2 font-medium text-text-primary">{formatTimeRemaining(credit.expiresAt)}</td>
++                            <td className="px-3 py-2 text-text-main">{formatCreditDate(credit.expiresAt)}</td>
++                            <td className="px-3 py-2 font-medium text-text-main">{formatTimeRemaining(credit.expiresAt)}</td>
+                           </tr>
+                         ))}
+                       </tbody>

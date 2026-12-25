@@ -6,18 +6,20 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
 const [commit, ...flags] = process.argv.slice(2);
-const known = ['--test', '--theme', '--components', '--usage', '--slots', '--shell'];
-const usage = 'Usage: stage.mjs <commit> [--test] [--theme] [--components] [--usage] [--slots] [--shell]';
+const known = ['--test', '--theme', '--components', '--usage', '--quotas', '--slots', '--shell'];
+const usage = 'Usage: stage.mjs <commit> [--test] [--theme] [--components] [--usage] [--quotas] [--slots] [--shell]';
 assert.match(commit ?? '', /^[a-f0-9]{40}$/, usage);
 assert.ok(flags.every(flag => known.includes(flag)) && new Set(flags).size === flags.length, usage);
 const test = flags.includes('--test');
 const theme = flags.includes('--theme');
 const components = flags.includes('--components');
 const usageFlag = flags.includes('--usage');
+const quotas = flags.includes('--quotas');
 const slots = flags.includes('--slots');
 const shell = flags.includes('--shell');
 assert.ok(!components || theme, '--components requires --theme');
 assert.ok(!usageFlag || (theme && components), '--usage requires --theme and --components');
+assert.ok(!quotas || (theme && components), '--quotas requires --theme and --components');
 assert.ok(!shell || (components && slots), '--shell requires --components and --slots');
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 assert.equal(git('rev-parse', '--verify', `${commit}^{commit}`), commit);
@@ -30,6 +32,9 @@ const componentsPatch = extension('slate-components.patch');
 const usageDataPatch = extension('usage-data.patch');
 const usageDetailsPatch = extension('usage-details.patch');
 const usageUiPatch = extension('usage-ui.patch');
+const quotaUtilsPatch = extension('quota-utils.patch');
+const quotaPoolPatch = extension('quota-pool.patch');
+const quotaTablePatch = extension('quota-table.patch');
 const slotsPatch = extension('dashboard-slots.patch');
 const shellPatch = extension('slate-shell.patch');
 const endpointPatch = extension('slate-endpoint.patch');
@@ -122,6 +127,26 @@ try {
       assert.ok(chart.includes('refreshKey'));
     });
   }
+  if (quotas) {
+    stagePatch(quotaUtilsPatch, () => {
+      const path = 'src/app/(dashboard)/dashboard/usage/components/ProviderLimits/utils.js';
+      const utils = read(path);
+      assert.ok(utils.includes('export function buildResetSchedule('));
+      assert.ok(utils.includes('export function aggregateQuotaRowsByProvider'));
+    });
+    stagePatch(quotaPoolPatch, () => {
+      const path = 'src/app/(dashboard)/dashboard/usage/components/ProviderLimits/index.js';
+      const page = read(path);
+      assert.ok(page.includes('fetchPooledQuotas'));
+      assert.equal(page.split('aria-label="Pooled quota summary"').length - 1, 1);
+    });
+    stagePatch(quotaTablePatch, () => {
+      const dir = 'src/app/(dashboard)/dashboard/usage/components/ProviderLimits';
+      assert.ok(read(`${dir}/QuotaTable.js`).includes('text: "text-success",'));
+      assert.ok(read(`${dir}/QuotaProgressBar.js`).includes('text: "text-success",'));
+      assert.ok(read(`${dir}/ProviderLimitCard.js`).includes('bg-danger/10 border border-danger/20'));
+    });
+  }
   if (slots) {
     copy(slotSource, slotPath);
     stagePatch(slotsPatch, () => {
@@ -176,6 +201,9 @@ try {
   if (usageFlag) console.log('Usage data verified');
   if (usageFlag) console.log('Usage details verified');
   if (usageFlag) console.log('Usage UI verified');
+  if (quotas) console.log('Quota utilities verified');
+  if (quotas) console.log('Quota pool verified');
+  if (quotas) console.log('Quota table verified');
   if (slots) console.log('Dashboard slots verified');
   if (shell) console.log('Slate shell verified');
   if (shell) console.log('Slate endpoint verified');
