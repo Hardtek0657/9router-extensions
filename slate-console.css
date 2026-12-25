@@ -1,0 +1,263 @@
+@import './globals.css';
+/* Slate Console — additive theme overlay for vanilla 9Router globals.css
+   (v0.5.123, 5ae63d22). This file is the single CSS entry: the globals import
+   above is inlined first by Tailwind v4, then these overrides follow it.
+   No Tailwind import, preflight, custom variant, or component styles live here. */
+
+@theme inline {
+  /* New or changed registrations from the fork; unchanged vanilla mappings stay upstream. */
+  --color-overlay: var(--color-overlay);
+  --radius-brand-sm: var(--radius-brand-sm);
+  --radius-brand-xl: var(--radius-brand-xl);
+  --shadow-glow: var(--shadow-glow);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* ============================================================
+   Tokens (light) — cool slate surfaces + indigo signal
+   ============================================================ */
+:root {
+  /* Accent scale (indigo) — identical across themes so `brand-*`
+     utilities stay predictable; text-on-surface pairs are chosen
+     per theme via `primary` / `brand-300`. */
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-800: #3730a3;
+  --color-brand-900: #312e81;
+
+  /* Legacy alias kept for backward compat with existing components */
+  --color-primary: var(--color-brand-600);
+  --color-primary-hover: var(--color-brand-700);
+
+  /* Surfaces (light) — cool slate, hairline separation, minimal shadow */
+  --color-bg: #f7f9fb;
+  --color-bg-alt: #f1f5f9;
+  --color-surface: #ffffff;
+  --color-surface-2: #f1f5f9;
+  --color-surface-3: #e2e8f0;
+  --color-sidebar: rgba(255, 255, 255, 0.85);
+  --color-overlay: rgba(15, 23, 42, 0.45);
+
+  /* Borders */
+  --color-border: #e2e8f0;
+  --color-border-subtle: #eef2f7;
+
+  /* Text */
+  --color-text: #0f172a;
+  --color-text-main: #0f172a;
+  --color-text-muted: #64748b;
+  --color-text-subtle: #94a3b8;
+
+  /* Status */
+  --color-danger: #dc2626;
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --color-info: var(--color-brand-600);
+
+  /* Radius — tighter than the previous brand scale */
+  --radius-brand-sm: 6px;
+  --radius-brand: 8px;
+  --radius-brand-lg: 12px;
+  --radius-brand-xl: 16px;
+
+  /* Shadows */
+  --shadow-soft: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+  --shadow-warm: 0 4px 16px -4px rgba(99, 102, 241, 0.28);
+  --shadow-elevated: 0 8px 24px -6px rgba(15, 23, 42, 0.10);
+  --shadow-elev:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 12px 32px -8px rgba(15, 23, 42, 0.12);
+  --shadow-focus: 0 0 0 3px rgba(99, 102, 241, 0.22);
+  --shadow-glow: 0 0 0 1px rgba(99, 102, 241, 0.40), 0 0 24px -6px rgba(99, 102, 241, 0.45);
+
+  color-scheme: light;
+}
+
+/* ============================================================
+   Tokens (dark, flagship) — near-black cool slate
+   ============================================================ */
+.dark {
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-800: #3730a3;
+  --color-brand-900: #312e81;
+
+  --color-primary: #6366f1;
+  --color-primary-hover: #818cf8;
+
+  --color-bg: #0b0f14;
+  --color-bg-alt: #0f151b;
+  --color-surface: #131822;
+  --color-surface-2: #1a212c;
+  --color-surface-3: #242d39;
+  --color-sidebar: rgba(11, 15, 20, 0.80);
+  --color-overlay: rgba(2, 6, 12, 0.70);
+
+  --color-border: #232b38;
+  --color-border-subtle: #171e28;
+
+  --color-text: #e6edf5;
+  --color-text-main: #e6edf5;
+  --color-text-muted: #8fa3b8;
+  --color-text-subtle: #5c6b7e;
+
+  --color-danger: #f87171;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-info: var(--color-brand-400);
+
+  --shadow-soft: 0 1px 2px 0 rgba(0, 0, 0, 0.40);
+  --shadow-warm: 0 4px 20px -4px rgba(99, 102, 241, 0.35);
+  --shadow-elevated: 0 12px 32px -8px rgba(0, 0, 0, 0.60);
+  --shadow-elev:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.50),
+    0 16px 40px -10px rgba(0, 0, 0, 0.70);
+  --shadow-focus: 0 0 0 3px rgba(99, 102, 241, 0.30);
+  --shadow-glow: 0 0 0 1px rgba(99, 102, 241, 0.45), 0 0 28px -4px rgba(99, 102, 241, 0.50);
+
+  color-scheme: dark;
+}
+
+/* ============================================================
+   Base — focus and selection
+   ============================================================ */
+
+/* Keyboard focus is always visible and crisp; pointer clicks stay quiet. */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Selection - accent-tinted */
+::selection {
+  background-color: rgba(99, 102, 241, 0.22);
+  color: var(--color-text-main);
+}
+/* Vanilla's `.dark ::selection` is more specific; the fork has one rule for both themes. */
+.dark ::selection {
+  background-color: rgba(99, 102, 241, 0.22);
+  color: var(--color-text-main);
+}
+
+/* ============================================================
+   Scrollbars — thin, cool, low-contrast until hovered
+   ============================================================ */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(100, 116, 139, 0.30);
+  border-radius: 9999px;
+}
+
+* {
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+}
+.dark * {
+  scrollbar-color: rgba(143, 163, 184, 0.28) transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(100, 116, 139, 0.35);
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(100, 116, 139, 0.55);
+}
+.dark *::-webkit-scrollbar-thumb {
+  background-color: rgba(143, 163, 184, 0.28);
+}
+.dark *::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(143, 163, 184, 0.48);
+}
+
+/* ============================================================
+   Surfaces
+   ============================================================ */
+
+/* Vibrancy (sidebar / sticky chrome) */
+.bg-vibrancy {
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  background: var(--color-sidebar);
+}
+/* More specific than `.bg-vibrancy` so it beats vanilla's `.dark .bg-vibrancy`. */
+.dark .bg-vibrancy {
+  background: var(--color-sidebar);
+}
+
+/* ============================================================
+   Backgrounds
+   ============================================================ */
+
+/* Faint accent grid overlay (use absolute pos inside relative parent) */
+.landing-grid {
+  background-size: 48px 48px;
+  opacity: 0.07;
+}
+.dark .landing-grid {
+  opacity: 0.05;
+}
+
+/* ============================================================
+   Usage topology graph — indigo signal instead of vanilla yellow/cyan
+   ============================================================ */
+@keyframes topology-router-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 8px var(--color-brand-400),
+      0 0 20px color-mix(in srgb, var(--color-primary) 65%, transparent),
+      inset 0 0 10px color-mix(in srgb, var(--color-brand-300) 30%, transparent);
+  }
+  50% {
+    transform: scale(1.06);
+    box-shadow:
+      0 0 14px var(--color-brand-300),
+      0 0 28px var(--color-brand-500),
+      0 0 44px color-mix(in srgb, var(--color-brand-400) 60%, transparent),
+      inset 0 0 14px rgba(255, 255, 255, 0.20);
+  }
+}
+@keyframes topology-router-icon-shake {
+  0%, 100% { transform: rotate(0deg) scale(1); filter: drop-shadow(0 0 2px var(--color-brand-400)); }
+  25% { transform: rotate(-5deg) scale(1.08); filter: drop-shadow(0 0 6px var(--color-brand-300)); }
+  75% { transform: rotate(5deg) scale(1.08); filter: drop-shadow(0 0 6px var(--color-brand-500)); }
+}
+@keyframes topology-router-label-flicker {
+  0%, 100% { text-shadow: 0 0 6px var(--color-brand-400); }
+  50% { text-shadow: 0 0 10px #fff, 0 0 18px var(--color-brand-300); }
+}
+.topology-router-core {
+  border-color: var(--color-brand-400) !important;
+}
+.topology-router-badge {
+  box-shadow: 0 0 10px var(--color-brand-400), 0 0 16px color-mix(in srgb, var(--color-brand-300) 60%, transparent);
+}
+
+/* ============================================================
+   Controls and typography details
+   ============================================================ */
+
+/* React Flow controls: match app theme */
+.react-flow-controls-custom {
+  border-radius: var(--radius-brand);
+}
+
+/* Changelog markdown body */
+.changelog-body code {
+  font-family: var(--font-mono);
+}

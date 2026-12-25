@@ -1,0 +1,8 @@
+diff --git a/src/app/layout.js b/src/app/layout.js
+--- a/src/app/layout.js
++++ b/src/app/layout.js
+@@ -3,3 +3,3 @@
+ import "material-symbols/outlined.css";
+-import "./globals.css";
++import "./slate-console.css";
+ import { ThemeProvider } from "@/shared/components/ThemeProvider";
