@@ -6,53 +6,100 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
 const [commit, ...flags] = process.argv.slice(2);
-assert.match(commit ?? '', /^[a-f0-9]{40}$/);
-assert.ok(flags.every(flag => flag === '--test' || flag === '--theme') && new Set(flags).size === flags.length, 'Usage: stage.mjs <commit> [--test] [--theme]');
+const known = ['--test', '--theme', '--components', '--slots'];
+const usage = 'Usage: stage.mjs <commit> [--test] [--theme] [--components] [--slots]';
+assert.match(commit ?? '', /^[a-f0-9]{40}$/, usage);
+assert.ok(flags.every(flag => known.includes(flag)) && new Set(flags).size === flags.length, usage);
 const test = flags.includes('--test');
 const theme = flags.includes('--theme');
+const components = flags.includes('--components');
+const slots = flags.includes('--slots');
+assert.ok(!components || theme, '--components requires --theme');
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 assert.equal(git('rev-parse', '--verify', `${commit}^{commit}`), commit);
 const dir = mkdtempSync(join(tmpdir(), '9router-stage-'));
-const patch = fileURLToPath(new URL('./update-guard.patch', import.meta.url));
-const themePatch = fileURLToPath(new URL('./slate-console.patch', import.meta.url));
-const themeCss = fileURLToPath(new URL('./slate-console.css', import.meta.url));
+const extension = name => fileURLToPath(new URL(`./${name}`, import.meta.url));
+const patch = extension('update-guard.patch');
+const themePatch = extension('slate-console.patch');
+const themeCss = extension('slate-console.css');
+const componentsPatch = extension('slate-components.patch');
+const slotsPatch = extension('dashboard-slots.patch');
+const slotSource = extension('DashboardSlot.js');
 const cssPath = 'src/app/slate-console.css';
+const slotPath = 'src/shared/components/DashboardSlot.js';
 console.log('Staging:', dir);
 git('worktree', 'add', '--detach', '--quiet', dir, commit);
 try {
-  const apply = (...flags) => git('-C', dir, 'apply', '--index', ...flags, patch);
-  const applyTheme = (...flags) => git('-C', dir, 'apply', '--index', ...flags, themePatch);
+  const apply = (file, ...options) => git('-C', dir, 'apply', '--index', ...options, file);
   const read = path => readFileSync(join(dir, path), 'utf8');
+  const applied = [];
+  const stagePatch = (file, verify = () => {}) => {
+    apply(file, '--check');
+    apply(file);
+    verify();
+    applied.push(file);
+  };
+  const copy = (source, path) => {
+    copyFileSync(source, join(dir, path), constants.COPYFILE_EXCL);
+    git('-C', dir, 'add', '--', path);
+    assert.ok(readFileSync(join(dir, path)).equals(readFileSync(source)));
+    assert.equal(git('-C', dir, 'diff', '--cached', '--name-only', '--', path), path);
+  };
   for (const path of ['package.json', 'cli/package.json']) {
     assert.ok(!Object.hasOwn(JSON.parse(read(path)), 'customBuild'), 'Already customized');
   }
-  apply('--check');
-  apply();
-  for (const path of ['package.json', 'cli/package.json']) assert.equal(JSON.parse(read(path)).customBuild, true);
-  assert.match(read('src/shared/components/Sidebar.js'), /if \(!UPDATER_CONFIG\.updatesEnabled\) return;/);
-  assert.match(read('src/app/api/version/update/route.js'), /status: 409/);
-  assert.match(read('src/app/api/version/route.js'), /hasUpdate: false, customBuild: true/);
+  stagePatch(patch, () => {
+    for (const path of ['package.json', 'cli/package.json']) assert.equal(JSON.parse(read(path)).customBuild, true);
+    assert.match(read('src/shared/components/Sidebar.js'), /if \(!UPDATER_CONFIG\.updatesEnabled\) return;/);
+    assert.match(read('src/app/api/version/update/route.js'), /status: 409/);
+    assert.match(read('src/app/api/version/route.js'), /hasUpdate: false, customBuild: true/);
+  });
   if (theme) {
-    copyFileSync(themeCss, join(dir, cssPath), constants.COPYFILE_EXCL);
-    git('-C', dir, 'add', '--', cssPath);
-    applyTheme('--check');
-    applyTheme();
-    assert.ok(readFileSync(join(dir, cssPath)).equals(readFileSync(themeCss)));
-    assert.equal(git('-C', dir, 'diff', '--cached', '--name-only', '--', cssPath), cssPath);
-    assert.match(read('src/app/layout.js'), /import "material-symbols\/outlined\.css";\r?\nimport "\.\/slate-console\.css";\r?\n/);
-    assert.doesNotMatch(read('src/app/layout.js'), /import "\.\/globals\.css";/);
-    assert.match(read(cssPath), /^(?:\uFEFF|\s|\/\*[\s\S]*?\*\/)*@import\s+(['"])\.\/globals\.css\1;/);
+    copy(themeCss, cssPath);
+    stagePatch(themePatch, () => {
+      assert.match(read('src/app/layout.js'), /import "material-symbols\/outlined\.css";\r?\nimport "\.\/slate-console\.css";\r?\n/);
+      assert.doesNotMatch(read('src/app/layout.js'), /import "\.\/globals\.css";/);
+      assert.match(read(cssPath), /^(?:\uFEFF|\s|\/\*[\s\S]*?\*\/)*@import\s+(['"])\.\/globals\.css\1;/);
+    });
+  }
+  if (components) {
+    stagePatch(componentsPatch, () => {
+      const modal = read('src/shared/components/Modal.js');
+      assert.match(modal, /showTrafficLights = true/);
+      assert.match(modal, /import Tooltip from "\.\/Tooltip";/);
+      assert.match(modal, /bg-overlay/);
+      assert.match(modal, /rounded-brand-lg/);
+      const toggle = read('src/shared/components/Toggle.js');
+      assert.match(toggle, /aria-checked=\{checked\}/);
+      assert.match(toggle, /checked \? "bg-primary" : "bg-surface-3"/);
+      const segmented = read('src/shared/components/SegmentedControl.js');
+      assert.match(segmented, /value === option\.value/);
+      assert.match(segmented, /rounded-brand-sm/);
+    });
+  }
+  if (slots) {
+    copy(slotSource, slotPath);
+    stagePatch(slotsPatch, () => {
+      const sidebar = read('src/shared/components/Sidebar.js');
+      assert.ok(sidebar.includes('import DashboardSlot from "./DashboardSlot";'));
+      assert.ok(sidebar.includes('<DashboardSlot name="sidebar.navigation" onClose={onClose} />'));
+      const header = read('src/shared/components/Header.js');
+      assert.ok(header.includes('import DashboardSlot from "@/shared/components/DashboardSlot";'));
+      assert.ok(header.includes('<DashboardSlot name="header.actions" />'));
+    });
   }
   if (test) {
-    apply('--reverse', '--check');
-    if (theme) applyTheme('--reverse', '--check');
+    for (const file of [...applied].reverse()) apply(file, '--reverse', '--check');
     const before = git('-C', dir, 'write-tree');
-    assert.throws(() => execFileSync('git', ['-C', dir, 'apply', '--index', '--check', patch], { stdio: 'ignore' }), { status: 1 });
-    if (theme) assert.throws(() => execFileSync('git', ['-C', dir, 'apply', '--index', '--check', themePatch], { stdio: 'ignore' }), { status: 1 });
+    for (const file of applied) {
+      assert.throws(() => execFileSync('git', ['-C', dir, 'apply', '--index', '--check', file], { stdio: 'ignore' }), { status: 1 });
+    }
     assert.equal(git('-C', dir, 'write-tree'), before);
   }
   console.log('Update guard verified');
   if (theme) console.log('Slate-console theme verified');
+  if (components) console.log('Slate components verified');
+  if (slots) console.log('Dashboard slots verified');
 } finally {
   if (test) git('worktree', 'remove', '--force', dir);
 }
