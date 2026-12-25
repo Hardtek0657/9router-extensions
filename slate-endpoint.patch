@@ -1,0 +1,248 @@
+diff --git a/src/app/(dashboard)/dashboard/endpoint/EndpointPageClient.js b/src/app/(dashboard)/dashboard/endpoint/EndpointPageClient.js
+index bbf9e1b3..619f146a 100644
+--- a/src/app/(dashboard)/dashboard/endpoint/EndpointPageClient.js
++++ b/src/app/(dashboard)/dashboard/endpoint/EndpointPageClient.js
+@@ -18,6 +18,7 @@ import EndpointRow from "./components/EndpointRow";
+ import StatusAlert from "./components/StatusAlert";
+ import Tooltip from "./components/Tooltip";
+ import SecurityWarning from "./components/SecurityWarning";
++import DashboardSlot from "@/shared/components/DashboardSlot";
+ import KeyAccessControls from "./components/KeyAccessControls";
+ export default function APIPageClient({ machineId }) {
+   const [keys, setKeys] = useState([]);
+@@ -763,7 +764,7 @@ export default function APIPageClient({ machineId }) {
+                 </button>
+                 <button
+                   onClick={() => setShowDisableTunnelModal(true)}
+-                  className="p-2 hover:bg-red-500/10 rounded text-red-500 transition-colors shrink-0"
++                  className="p-2 hover:bg-danger/10 rounded text-danger transition-colors shrink-0"
+                   title="Disable Tunnel"
+                 >
+                   <span className="material-symbols-outlined text-[18px]">power_settings_new</span>
+@@ -771,13 +772,13 @@ export default function APIPageClient({ machineId }) {
+               </>
+             ) : tunnelEnabled && !tunnelLoading && !tunnelReachable ? (
+               <>
+-                <div className="flex-1 flex items-center gap-2 px-3 py-1.5 rounded border border-amber-300 dark:border-amber-800 bg-amber-500/5 text-sm text-amber-600 dark:text-amber-400">
++                <div className="flex-1 flex items-center gap-2 px-3 py-1.5 rounded border border-warning/30 bg-warning/5 text-sm text-warning">
+                   <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
+                   {tunnelEverReachable ? "Tunnel reconnecting..." : "Tunnel checking..."}
+                 </div>
+                 <button
+                   onClick={() => setShowDisableTunnelModal(true)}
+-                  className="p-2 hover:bg-red-500/10 rounded text-red-500 transition-colors shrink-0"
++                  className="p-2 hover:bg-danger/10 rounded text-danger transition-colors shrink-0"
+                   title="Disable Tunnel"
+                 >
+                   <span className="material-symbols-outlined text-[18px]">power_settings_new</span>
+@@ -785,13 +786,13 @@ export default function APIPageClient({ machineId }) {
+               </>
+             ) : tunnelLoading ? (
+               <>
+-                <div className="flex-1 flex items-center gap-2 px-3 py-1.5 rounded border border-border bg-input text-sm text-text-muted">
++                <div className="flex-1 flex items-center gap-2 px-3 py-1.5 rounded border border-border bg-surface-2 text-sm text-text-muted">
+                   <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
+                   {tunnelProgress || "Creating tunnel..."}
+                 </div>
+                 <button
+                   onClick={() => { setTunnelLoading(false); setTunnelProgress(""); }}
+-                  className="p-2 hover:bg-red-500/10 rounded text-red-500 transition-colors shrink-0"
++                  className="p-2 hover:bg-danger/10 rounded text-danger transition-colors shrink-0"
+                   title="Stop"
+                 >
+                   <span className="material-symbols-outlined text-[18px]">power_settings_new</span>
+@@ -799,7 +800,7 @@ export default function APIPageClient({ machineId }) {
+               </>
+             ) : tunnelStatus?.type === "error" ? (
+               <>
+-                <div className="flex-1 flex items-center gap-2 px-3 py-1.5 rounded border border-red-300 dark:border-red-800 bg-red-500/5 text-sm text-red-600 dark:text-red-400">
++                <div className="flex-1 flex items-center gap-2 px-3 py-1.5 rounded border border-danger/30 bg-danger/5 text-sm text-danger">
+                   <span className="material-symbols-outlined text-sm">error</span>
+                   {tunnelStatus.message}
+                 </div>
+@@ -807,13 +808,13 @@ export default function APIPageClient({ machineId }) {
+               </>
+             ) : tunnelChecking ? (
+               <>
+-                <div className="flex-1 flex items-center gap-2 px-3 py-1.5 rounded border border-border bg-input text-sm text-text-muted">
++                <div className="flex-1 flex items-center gap-2 px-3 py-1.5 rounded border border-border bg-surface-2 text-sm text-text-muted">
+                   <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
+                   Checking...
+                 </div>
+                 <button
+                   onClick={() => setTunnelChecking(false)}
+-                  className="p-2 hover:bg-red-500/10 rounded text-red-500 transition-colors shrink-0"
++                  className="p-2 hover:bg-danger/10 rounded text-danger transition-colors shrink-0"
+                   title="Stop"
+                 >
+                   <span className="material-symbols-outlined text-[18px]">power_settings_new</span>
+@@ -855,7 +856,7 @@ export default function APIPageClient({ machineId }) {
+                 </button>
+                 <button
+                   onClick={() => setShowDisableTsModal(true)}
+-                  className="p-2 hover:bg-red-500/10 rounded text-red-500 transition-colors shrink-0"
++                  className="p-2 hover:bg-danger/10 rounded text-danger transition-colors shrink-0"
+                   title="Disable Tailscale"
+                 >
+                   <span className="material-symbols-outlined text-[18px]">power_settings_new</span>
+@@ -863,13 +864,13 @@ export default function APIPageClient({ machineId }) {
+               </>
+             ) : tsEnabled && !tsLoading && !tsReachable ? (
+               <>
+-                <div className="flex-1 flex items-center gap-2 px-3 py-1.5 rounded border border-amber-300 dark:border-amber-800 bg-amber-500/5 text-sm text-amber-600 dark:text-amber-400">
++                <div className="flex-1 flex items-center gap-2 px-3 py-1.5 rounded border border-warning/30 bg-warning/5 text-sm text-warning">
+                   <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
+                   {tsEverReachable ? "Tailscale reconnecting..." : "Tailscale checking..."}
+                 </div>
+                 <button
+                   onClick={() => setShowDisableTsModal(true)}
+-                  className="p-2 hover:bg-red-500/10 rounded text-red-500 transition-colors shrink-0"
++                  className="p-2 hover:bg-danger/10 rounded text-danger transition-colors shrink-0"
+                   title="Disable Tailscale"
+                 >
+                   <span className="material-symbols-outlined text-[18px]">power_settings_new</span>
+@@ -877,7 +878,7 @@ export default function APIPageClient({ machineId }) {
+               </>
+             ) : (tsLoading || tsConnecting) ? (
+               <>
+-                <div className="flex-1 flex items-center gap-2 px-3 py-1.5 rounded border border-border bg-input text-sm text-text-muted">
++                <div className="flex-1 flex items-center gap-2 px-3 py-1.5 rounded border border-border bg-surface-2 text-sm text-text-muted">
+                   <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
+                   {tsProgress || "Connecting..."}
+                 </div>
+@@ -892,7 +893,7 @@ export default function APIPageClient({ machineId }) {
+                 )}
+                 <button
+                   onClick={() => { setTsLoading(false); setTsConnecting(false); setTsProgress(""); clearUserAuth(); }}
+-                  className="p-2 hover:bg-red-500/10 rounded text-red-500 transition-colors shrink-0"
++                  className="p-2 hover:bg-danger/10 rounded text-danger transition-colors shrink-0"
+                   title="Stop"
+                 >
+                   <span className="material-symbols-outlined text-[18px]">power_settings_new</span>
+@@ -900,7 +901,7 @@ export default function APIPageClient({ machineId }) {
+               </>
+             ) : tsStatus?.type === "error" ? (
+               <>
+-                <div className="flex-1 flex items-center gap-2 px-3 py-1.5 rounded border border-red-300 dark:border-red-800 bg-red-500/5 text-sm text-red-600 dark:text-red-400">
++                <div className="flex-1 flex items-center gap-2 px-3 py-1.5 rounded border border-danger/30 bg-danger/5 text-sm text-danger">
+                   <span className="material-symbols-outlined text-sm">error</span>
+                   {tsStatus.message}
+                 </div>
+@@ -917,7 +918,7 @@ export default function APIPageClient({ machineId }) {
+                   }
+                   handleOpenTsModal();
+                 }}
+-                className="bg-linear-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white!"
++                className="bg-linear-to-r from-brand-500 to-brand-400 hover:from-brand-600 hover:to-brand-500 text-white!"
+               >
+                 Enable
+               </Button>
+@@ -975,6 +976,8 @@ export default function APIPageClient({ machineId }) {
+         )}
+       </Card>
+ 
++      <DashboardSlot name="endpoint.tools" />
++
+       {/* API Keys */}
+       <Card id="require-api-key">
+         <div className="flex items-center justify-between mb-4">
+@@ -1054,7 +1057,7 @@ export default function APIPageClient({ machineId }) {
+                     Created {new Date(key.createdAt).toLocaleDateString()}
+                   </p>
+                   {key.isActive === false && (
+-                    <p className="text-xs text-orange-500 mt-1">Paused</p>
++                    <p className="text-xs text-warning mt-1">Paused</p>
+                   )}
+                   <KeyAccessControls
+                     apiKey={key}
+@@ -1091,7 +1094,7 @@ export default function APIPageClient({ machineId }) {
+                   />
+                   <button
+                     onClick={() => handleDeleteKey(key.id)}
+-                    className="p-2 hover:bg-red-500/10 rounded text-red-500 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all"
++                    className="p-2 hover:bg-danger/10 rounded text-danger opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all"
+                   >
+                     <span className="material-symbols-outlined text-[18px]">delete</span>
+                   </button>
+@@ -1143,11 +1146,11 @@ export default function APIPageClient({ machineId }) {
+         onClose={() => setCreatedKey(null)}
+       >
+         <div className="flex flex-col gap-4">
+-          <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
+-            <p className="text-sm text-yellow-800 dark:text-yellow-200 mb-2 font-medium">
++          <div className="bg-warning/10 border border-warning/20 rounded-lg p-4">
++            <p className="text-sm text-warning mb-2 font-medium">
+               Save this key now!
+             </p>
+-            <p className="text-sm text-yellow-700 dark:text-yellow-300">
++            <p className="text-sm text-warning/80">
+               Store this key securely. You can view or copy it later from the API Keys list.
+             </p>
+           </div>
+@@ -1280,7 +1283,7 @@ export default function APIPageClient({ machineId }) {
+           {/* Installed: show Connect button */}
+           {tsInstalled === true && !tsInstalling && (
+             <div className="flex flex-col gap-3">
+-              <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400">
++              <div className="flex items-center gap-2 text-sm text-success">
+                 <span className="material-symbols-outlined text-[16px]">check_circle</span>
+                 Tailscale installed
+               </div>
+diff --git a/src/app/(dashboard)/dashboard/endpoint/components/EndpointRow.js b/src/app/(dashboard)/dashboard/endpoint/components/EndpointRow.js
+index 29d3d653..801b170a 100644
+--- a/src/app/(dashboard)/dashboard/endpoint/components/EndpointRow.js
++++ b/src/app/(dashboard)/dashboard/endpoint/components/EndpointRow.js
+@@ -12,7 +12,7 @@ export default function EndpointRow({ label, url, copyId, copied, onCopy, badge,
+       <Input value={url} readOnly className="flex-1 font-mono text-sm" />
+       <button
+         onClick={() => onCopy(url, copyId)}
+-        className="p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded text-text-muted hover:text-primary transition-colors shrink-0"
++        className="p-2 hover:bg-surface-2 rounded text-text-muted hover:text-primary transition-colors shrink-0"
+       >
+         <span className="material-symbols-outlined text-[18px]">{copied === copyId ? "check" : "content_copy"}</span>
+       </button>
+diff --git a/src/app/(dashboard)/dashboard/endpoint/components/SecurityWarning.js b/src/app/(dashboard)/dashboard/endpoint/components/SecurityWarning.js
+index 87565038..de466311 100644
+--- a/src/app/(dashboard)/dashboard/endpoint/components/SecurityWarning.js
++++ b/src/app/(dashboard)/dashboard/endpoint/components/SecurityWarning.js
+@@ -3,7 +3,7 @@
+ /** Security warning banner with optional action link */
+ export default function SecurityWarning({ message, action }) {
+   return (
+-    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400">
++    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-warning/10 border border-warning/20 text-warning">
+       <span className="material-symbols-outlined text-[16px] shrink-0 mt-0.5">warning</span>
+       <p className="text-xs flex-1">{message}</p>
+       {action && (
+diff --git a/src/app/(dashboard)/dashboard/endpoint/components/StatusAlert.js b/src/app/(dashboard)/dashboard/endpoint/components/StatusAlert.js
+index c0609abc..f7183db9 100644
+--- a/src/app/(dashboard)/dashboard/endpoint/components/StatusAlert.js
++++ b/src/app/(dashboard)/dashboard/endpoint/components/StatusAlert.js
+@@ -12,10 +12,10 @@ export default function StatusAlert({ status, className = "" }) {
+   };
+ 
+   return (
+-    <div className={`p-2 rounded text-sm ${className} ${status.type === "success" ? "bg-green-500/10 text-green-600 dark:text-green-400" :
+-        status.type === "warning" ? "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400" :
+-        status.type === "info" ? "bg-blue-500/10 text-blue-600 dark:text-blue-400" :
+-          "bg-red-500/10 text-red-600 dark:text-red-400"
++    <div className={`p-2 rounded text-sm ${className} ${status.type === "success" ? "bg-success/10 text-success" :
++        status.type === "warning" ? "bg-warning/10 text-warning" :
++        status.type === "info" ? "bg-primary/10 text-primary" :
++          "bg-danger/10 text-danger"
+       }`}>
+       {renderMessage(status.message)}
+     </div>
+diff --git a/src/app/(dashboard)/dashboard/endpoint/components/Tooltip.js b/src/app/(dashboard)/dashboard/endpoint/components/Tooltip.js
+index c9726ea0..ad1c0ac2 100644
+--- a/src/app/(dashboard)/dashboard/endpoint/components/Tooltip.js
++++ b/src/app/(dashboard)/dashboard/endpoint/components/Tooltip.js
+@@ -5,7 +5,7 @@ export default function Tooltip({ text }) {
+   return (
+     <span className="relative group inline-flex items-center">
+       <span className="material-symbols-outlined text-[14px] text-text-muted cursor-help">help</span>
+-      <span className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 z-50 w-64 rounded bg-gray-900 dark:bg-gray-800 text-white text-xs px-2.5 py-1.5 opacity-0 group-hover:opacity-100 transition-opacity shadow-lg">
++      <span className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 z-50 w-64 rounded bg-surface-3 border border-border text-text-main text-xs px-2.5 py-1.5 opacity-0 group-hover:opacity-100 transition-opacity shadow-[var(--shadow-elevated)]">
+         {text}
+       </span>
+     </span>

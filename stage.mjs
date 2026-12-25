@@ -6,15 +6,17 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
 const [commit, ...flags] = process.argv.slice(2);
-const known = ['--test', '--theme', '--components', '--slots'];
-const usage = 'Usage: stage.mjs <commit> [--test] [--theme] [--components] [--slots]';
+const known = ['--test', '--theme', '--components', '--slots', '--shell'];
+const usage = 'Usage: stage.mjs <commit> [--test] [--theme] [--components] [--slots] [--shell]';
 assert.match(commit ?? '', /^[a-f0-9]{40}$/, usage);
 assert.ok(flags.every(flag => known.includes(flag)) && new Set(flags).size === flags.length, usage);
 const test = flags.includes('--test');
 const theme = flags.includes('--theme');
 const components = flags.includes('--components');
 const slots = flags.includes('--slots');
+const shell = flags.includes('--shell');
 assert.ok(!components || theme, '--components requires --theme');
+assert.ok(!shell || (components && slots), '--shell requires --components and --slots');
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 assert.equal(git('rev-parse', '--verify', `${commit}^{commit}`), commit);
 const dir = mkdtempSync(join(tmpdir(), '9router-stage-'));
@@ -24,6 +26,8 @@ const themePatch = extension('slate-console.patch');
 const themeCss = extension('slate-console.css');
 const componentsPatch = extension('slate-components.patch');
 const slotsPatch = extension('dashboard-slots.patch');
+const shellPatch = extension('slate-shell.patch');
+const endpointPatch = extension('slate-endpoint.patch');
 const slotSource = extension('DashboardSlot.js');
 const cssPath = 'src/app/slate-console.css';
 const slotPath = 'src/shared/components/DashboardSlot.js';
@@ -88,18 +92,49 @@ try {
       assert.ok(header.includes('<DashboardSlot name="header.actions" />'));
     });
   }
+  if (shell) {
+    stagePatch(shellPatch, () => {
+      const sidebar = read('src/shared/components/Sidebar.js');
+      assert.match(sidebar, /if \(!UPDATER_CONFIG\.updatesEnabled\) return;/);
+      assert.ok(sidebar.includes('import DashboardSlot from "./DashboardSlot";'));
+      assert.ok(sidebar.includes('<DashboardSlot name="sidebar.navigation" onClose={onClose} />'));
+      const header = read('src/shared/components/Header.js');
+      assert.ok(header.includes('import DashboardSlot from "@/shared/components/DashboardSlot";'));
+      assert.ok(header.includes('<DashboardSlot name="header.actions" />'));
+      const menu = read('src/shared/components/HeaderMenu.js');
+      assert.ok(menu.includes('bg-surface'));
+      const layout = read('src/shared/components/layouts/DashboardLayout.js');
+      assert.ok(layout.includes('bg-overlay'));
+      assert.ok(layout.includes('text-success'));
+    });
+    stagePatch(endpointPatch, () => {
+      const endpointDir = 'src/app/(dashboard)/dashboard/endpoint';
+      const endpointPath = `${endpointDir}/EndpointPageClient.js`;
+      const endpoint = read(endpointPath);
+      assert.ok(endpoint.includes('import DashboardSlot from "@/shared/components/DashboardSlot";'));
+      assert.equal(endpoint.split('<DashboardSlot name="endpoint.tools" />').length - 1, 1);
+      for (const marker of ['hover:bg-danger/10', 'border-warning/30', 'bg-surface-2', 'from-brand-500', 'text-warning', 'text-success']) {
+        assert.ok(endpoint.includes(marker), `Endpoint is missing ${marker}`);
+      }
+    });
+  }
   if (test) {
-    for (const file of [...applied].reverse()) apply(file, '--reverse', '--check');
     const before = git('-C', dir, 'write-tree');
     for (const file of applied) {
       assert.throws(() => execFileSync('git', ['-C', dir, 'apply', '--index', '--check', file], { stdio: 'ignore' }), { status: 1 });
     }
     assert.equal(git('-C', dir, 'write-tree'), before);
+    for (const file of [...applied].reverse()) apply(file, '--reverse');
+    const copies = [theme && cssPath, slots && slotPath].filter(Boolean).sort();
+    const remaining = git('-C', dir, 'diff', '--cached', '--name-only').split('\n').filter(Boolean).sort();
+    assert.deepEqual(remaining, copies);
   }
   console.log('Update guard verified');
   if (theme) console.log('Slate-console theme verified');
   if (components) console.log('Slate components verified');
   if (slots) console.log('Dashboard slots verified');
+  if (shell) console.log('Slate shell verified');
+  if (shell) console.log('Slate endpoint verified');
 } finally {
   if (test) git('worktree', 'remove', '--force', dir);
 }
