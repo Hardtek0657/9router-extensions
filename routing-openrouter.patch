@@ -1,0 +1,128 @@
+diff --git a/open-sse/handlers/chatCore.js b/open-sse/handlers/chatCore.js
+index ecadce8e..1fb5e1ab 100644
+--- a/open-sse/handlers/chatCore.js
++++ b/open-sse/handlers/chatCore.js
+@@ -1,4 +1,4 @@
+-import { detectFormat, getTargetFormat, resolveTransport } from "../services/provider.js";
++import { applyOpenRouterProviderSelection, detectFormat, getTargetFormat, resolveTransport } from "../services/provider.js";
+ import { translateRequest } from "../translator/index.js";
+ import { applyThinking, extractThinking, stripThinkingSuffix } from "../translator/concerns/thinkingUnified.js";
+ import { FORMATS } from "../translator/formats.js";
+@@ -62,7 +62,7 @@ export function stripContinuityFields(body) {
+   return body;
+ }
+ 
+-export async function handleChatCore({ body, modelInfo, credentials, log, onCredentialsRefreshed, onRequestSuccess, onDisconnect, clientRawRequest, connectionId, userAgent, apiKey, ccFilterNaming, rtkEnabled, headroomEnabled, headroomUrl, headroomCompressUserMessages, headroomTimeoutMs, cavemanEnabled, cavemanLevel, ponytailEnabled, ponytailLevel, customPromptEnabled, customPrompt, reaAllowEnabled, pxpipeEnabled, pxpipeMinChars, pxpipeTimeoutMs, pxpipeTransform, onPxpipeEvent, sourceFormatOverride, providerThinking, providerOverrides }) {
++export async function handleChatCore({ body, modelInfo, credentials, log, onCredentialsRefreshed, onRequestSuccess, onDisconnect, clientRawRequest, connectionId, userAgent, apiKey, ccFilterNaming, rtkEnabled, headroomEnabled, headroomUrl, headroomCompressUserMessages, headroomTimeoutMs, cavemanEnabled, cavemanLevel, ponytailEnabled, ponytailLevel, customPromptEnabled, customPrompt, reaAllowEnabled, pxpipeEnabled, pxpipeMinChars, pxpipeTimeoutMs, pxpipeTransform, onPxpipeEvent, sourceFormatOverride, providerThinking, openrouterProvider, providerOverrides }) {
+   const { provider, model } = modelInfo;
+   const requestStartTime = Date.now();
+   // Stable per-session color so all lines of one CLI conversation share a tag
+@@ -340,6 +340,10 @@ export async function handleChatCore({ body, modelInfo, credentials, log, onCred
+   // system/tools/messages, and a stale anchor costs a full prefix rewrite.
+   if (passthrough && clientTool === "claude") anchorClaudeCache(translatedBody);
+ 
++  if (provider === PROVIDERS.openrouter.id) {
++    translatedBody = applyOpenRouterProviderSelection(translatedBody, openrouterProvider);
++  }
++
+   const executor = getExecutor(provider);
+   trackPendingRequest(model, provider, connectionId, true);
+   appendRequestLog({ model, provider, connectionId, status: "PENDING" }).catch(() => { });
+diff --git a/open-sse/services/provider.js b/open-sse/services/provider.js
+index d789df37..4c67e5ed 100644
+--- a/open-sse/services/provider.js
++++ b/open-sse/services/provider.js
+@@ -12,6 +12,18 @@ const ANTHROPIC_COMPATIBLE_DEFAULTS = {
+   baseUrl: ANTHROPIC_COMPAT_BASE,
+ };
+ 
++export function applyOpenRouterProviderSelection(body, selectedProvider) {
++  if (!body || typeof body !== "object" || typeof selectedProvider !== "string") return body;
++  const providerName = selectedProvider.trim();
++  if (!providerName) return body;
++  const providerOptions = body.provider && typeof body.provider === "object" && !Array.isArray(body.provider)
++    ? { ...body.provider }
++    : {};
++  delete providerOptions.order;
++  providerOptions.only = [providerName];
++  return { ...body, provider: providerOptions };
++}
++
+ function isOpenAICompatible(provider) {
+   return typeof provider === "string" && provider.startsWith(OPENAI_COMPATIBLE_PREFIX);
+ }
+diff --git a/src/app/api/settings/route.js b/src/app/api/settings/route.js
+index 6a713433..2ec3de50 100644
+--- a/src/app/api/settings/route.js
++++ b/src/app/api/settings/route.js
+@@ -42,6 +42,18 @@ export async function PATCH(request) {
+     // Strip protected secrets before any internal handling sets them
+     for (const key of PROTECTED_SETTING_KEYS) delete body[key];
+ 
++    if (Object.prototype.hasOwnProperty.call(body, "openrouterModelProviders")) {
++      const modelProviders = body.openrouterModelProviders;
++      if (!modelProviders || typeof modelProviders !== "object" || Array.isArray(modelProviders)) {
++        return NextResponse.json({ error: "Invalid OpenRouter model providers" }, { status: 400 });
++      }
++      const entries = Object.entries(modelProviders);
++      if (entries.some(([modelId, provider]) => !modelId.trim() || modelId.length > 300 || typeof provider !== "string" || !provider.trim() || provider.trim().length > 100)) {
++        return NextResponse.json({ error: "Invalid OpenRouter model providers" }, { status: 400 });
++      }
++      body.openrouterModelProviders = Object.fromEntries(entries.map(([modelId, provider]) => [modelId.trim(), provider.trim()]));
++    }
++
+     // If updating password, hash it
+     if (body.newPassword) {
+       const settings = await getSettings();
+diff --git a/src/lib/db/repos/settingsRepo.js b/src/lib/db/repos/settingsRepo.js
+index 5880a839..596f220e 100644
+--- a/src/lib/db/repos/settingsRepo.js
++++ b/src/lib/db/repos/settingsRepo.js
+@@ -13,6 +13,7 @@ const DEFAULT_SETTINGS = {
+   tailscaleUrl: "",
+   stickyRoundRobinLimit: 3,
+   providerStrategies: {},
++  openrouterModelProviders: {},
+   quotaVisibility: {},
+   comboStrategy: "fallback",
+   comboStickyRoundRobinLimit: 1,
+diff --git a/src/sse/handlers/chat.js b/src/sse/handlers/chat.js
+index 9f064420..7e08f379 100644
+--- a/src/sse/handlers/chat.js
++++ b/src/sse/handlers/chat.js
+@@ -340,6 +340,7 @@ async function handleSingleModelChat(body, modelStr, clientRawRequest = null, re
+       pxpipeTransform: chatSettings.pxpipeEnabled ? await getPxpipeTransform() : null,
+       onPxpipeEvent: appendPxpipeEvent,
+       providerThinking,
++      openrouterProvider: (chatSettings.openrouterModelProviders || {})[model] || null,
+       // Per-provider user overrides (custom headers / connect timeout) from settings
+       providerOverrides: (chatSettings.providerOverrides || {})[provider] || null,
+       // Detect source format by endpoint + body
+diff --git a/tests/unit/openrouter-provider-routing.test.js b/tests/unit/openrouter-provider-routing.test.js
+new file mode 100644
+index 00000000..21d7c6f9
+--- /dev/null
++++ b/tests/unit/openrouter-provider-routing.test.js
+@@ -0,0 +1,22 @@
++import { describe, expect, it } from "vitest";
++import { applyOpenRouterProviderSelection } from "../../open-sse/services/provider.js";
++
++describe("applyOpenRouterProviderSelection", () => {
++  it("restricts model routing to selected provider and preserves other options", () => {
++    const body = {
++      model: "anthropic/claude-sonnet",
++      provider: { order: ["OpenAI"], allow_fallbacks: false, sort: "price" },
++    };
++
++    expect(applyOpenRouterProviderSelection(body, " Anthropic ")).toEqual({
++      model: "anthropic/claude-sonnet",
++      provider: { allow_fallbacks: false, sort: "price", only: ["Anthropic"] },
++    });
++    expect(body.provider.order).toEqual(["OpenAI"]);
++  });
++
++  it("leaves automatic routing unchanged without selection", () => {
++    const body = { model: "anthropic/claude-sonnet", provider: { sort: "price" } };
++    expect(applyOpenRouterProviderSelection(body, " ")).toBe(body);
++  });
++});

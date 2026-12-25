@@ -1,0 +1,118 @@
+diff --git a/open-sse/rtk/systemInject.js b/open-sse/rtk/systemInject.js
+index b4e744f8..b78cf8fe 100644
+--- a/open-sse/rtk/systemInject.js
++++ b/open-sse/rtk/systemInject.js
+@@ -33,6 +33,17 @@ export function injectSystemPrompt(body, format, prompt) {
+       return;
+     }
+ 
++    // Responses bodies that omit `instructions` still need one. Without this gate a
++    // `input[]`-only body takes the shape sniff below and the prompt lands as an input
++    // item, i.e. a conversation turn instead of a system instruction.
++    if (format === FORMATS.OPENAI_RESPONSES) {
++      const curr = typeof body.instructions === "string" ? body.instructions : "";
++      if (!hasPrompt(curr, prompt)) {
++        try { body.instructions = curr ? `${curr}${SEP}${prompt}` : prompt; } catch (_) { /* frozen/proxy fail-open */ }
++      }
++      return;
++    }
++
+     // Dispatch by actual wire shape for OpenAI-shaped formats.
+     // instructions string takes precedence; messages[] means Chat; input[] means Responses.
+     if (typeof body.instructions === "string") {
+diff --git a/open-sse/translator/concerns/toolCall.js b/open-sse/translator/concerns/toolCall.js
+index 251850c1..1684395f 100644
+--- a/open-sse/translator/concerns/toolCall.js
++++ b/open-sse/translator/concerns/toolCall.js
+@@ -136,7 +136,7 @@ export function fixMissingToolResponses(body) {
+     if (toolCallIds.length === 0) continue;
+ 
+     // Check if next message has tool_result
+-    if (nextMsg && !hasToolResults(nextMsg, toolCallIds)) {
++    if (!nextMsg || !hasToolResults(nextMsg, toolCallIds)) {
+       // Insert tool responses for each tool_call
+       for (const id of toolCallIds) {
+         // OpenAI format: role = "tool"
+diff --git a/open-sse/translator/index.js b/open-sse/translator/index.js
+index 02ff9093..12c666d5 100644
+--- a/open-sse/translator/index.js
++++ b/open-sse/translator/index.js
+@@ -131,6 +131,8 @@ export function translateRequest(sourceFormat, targetFormat, model, body, stream
+     }
+   }
+ 
++  fixMissingToolResponses(result);
++
+   // Normalize thinking to the target provider-native format (config-driven, capability-aware).
+   // Kiro's GenerateAssistantResponse request does not accept the generic top-level
+   // `thinking` field; its translators map thinking intent to KAS-compatible
+diff --git a/tests/unit/ponytail-responses-format.test.js b/tests/unit/ponytail-responses-format.test.js
+new file mode 100644
+index 00000000..0d6dfb3b
+--- /dev/null
++++ b/tests/unit/ponytail-responses-format.test.js
+@@ -0,0 +1,21 @@
++import { describe, expect, it } from "vitest";
++import { injectPonytail } from "../../open-sse/rtk/ponytail.js";
++
++describe("injectPonytail openai-responses format", () => {
++  it("keeps native Responses input typed when instructions are omitted", () => {
++    const input = [
++      {
++        type: "message",
++        role: "user",
++        content: [{ type: "input_text", text: "hello" }],
++      },
++    ];
++    const body = { input: structuredClone(input) };
++
++    injectPonytail(body, "openai-responses", "full");
++
++    expect(body.instructions).toEqual(expect.any(String));
++    expect(body.instructions.length).toBeGreaterThan(0);
++    expect(body.input).toEqual(input);
++  });
++});
+diff --git a/tests/unit/tool-call-repair.test.js b/tests/unit/tool-call-repair.test.js
+new file mode 100644
+index 00000000..9e59af24
+--- /dev/null
++++ b/tests/unit/tool-call-repair.test.js
+@@ -0,0 +1,37 @@
++import { describe, expect, it } from "vitest";
++import { fixMissingToolResponses } from "../../open-sse/translator/concerns/toolCall.js";
++import { FORMATS } from "../../open-sse/translator/formats.js";
++import { translateRequest } from "../../open-sse/translator/index.js";
++import "../translator/registerAll.js";
++
++describe("fixMissingToolResponses", () => {
++  it("repairs a trailing assistant tool call before an OpenAI-compatible request", () => {
++    const body = {
++      messages: [
++        { role: "user", content: "hello" },
++        {
++          role: "assistant",
++          content: null,
++          tool_calls: [{ id: "call_1", type: "function", function: { name: "lookup", arguments: "{}" } }],
++        },
++      ],
++    };
++
++    fixMissingToolResponses(body);
++
++    expect(body.messages.at(-1)).toMatchObject({ role: "tool", tool_call_id: "call_1" });
++  });
++
++  it("repairs a trailing Responses API function call after conversion", () => {
++    const body = {
++      input: [
++        { type: "message", role: "user", content: [{ type: "input_text", text: "hello" }] },
++        { type: "function_call", call_id: "call_2", name: "lookup", arguments: "{}" },
++      ],
++    };
++
++    const result = translateRequest(FORMATS.OPENAI_RESPONSES, FORMATS.OPENAI, "deepseek-v4-pro", body, false);
++
++    expect(result.messages.at(-1)).toMatchObject({ role: "tool", tool_call_id: "call_2" });
++  });
++});

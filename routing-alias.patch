@@ -1,0 +1,119 @@
+diff --git a/open-sse/services/capacityAdapter.js b/open-sse/services/capacityAdapter.js
+index b18626aa..9ae3831a 100644
+--- a/open-sse/services/capacityAdapter.js
++++ b/open-sse/services/capacityAdapter.js
+@@ -9,6 +9,7 @@
+  * never overrides a combo that already has a member covering the capability.
+  */
+ import { getCapabilitiesForModel } from "../providers/capabilities.js";
++import { resolveProviderAlias } from "./model.js";
+ 
+ const CAPABILITY_KEYS = ["vision", "pdf", "audioInput", "videoInput"];
+ const HARD_CAPS = new Set(CAPABILITY_KEYS);
+@@ -78,7 +79,10 @@ export function getActiveAdapterStrategy(requiredCapabilities, settings) {
+ 
+ function modelSatisfies(modelStr, requiredHard) {
+   const slash = modelStr.indexOf("/");
+-  const provider = slash > 0 ? modelStr.slice(0, slash) : "";
++  // Alias form ("ds/deepseek-v4-flash") must resolve to the provider id: the synced
++  // model catalog and PROVIDER_CAPABILITIES are both keyed by canonical id, so an
++  // unresolved alias loses catalog-declared capabilities (e.g. vision).
++  const provider = slash > 0 ? resolveProviderAlias(modelStr.slice(0, slash)) : "";
+   const model = slash > 0 ? modelStr.slice(slash + 1) : modelStr;
+   const caps = getCapabilitiesForModel(provider, model);
+   return requiredHard.every((c) => caps[c] === true);
+@@ -164,7 +168,7 @@ export function withCapacityAdapterStripping(handleSingleModel, adapterModels) {
+   return (body, modelStr, ...rest) => {
+     if (adapterSet.has(modelStr)) {
+       const slash = modelStr.indexOf("/");
+-      const provider = slash > 0 ? modelStr.slice(0, slash) : "";
++      const provider = slash > 0 ? resolveProviderAlias(modelStr.slice(0, slash)) : "";
+       const model = slash > 0 ? modelStr.slice(slash + 1) : modelStr;
+       const { contextWindow } = getCapabilitiesForModel(provider, model);
+       body = stripHistoryForContext(body, contextWindow);
+diff --git a/open-sse/services/combo.js b/open-sse/services/combo.js
+index c1ec6906..9fd0caec 100644
+--- a/open-sse/services/combo.js
++++ b/open-sse/services/combo.js
+@@ -5,7 +5,7 @@
+ import { checkFallbackError, formatRetryAfter } from "./accountFallback.js";
+ import { unavailableResponse } from "../utils/error.js";
+ import { getCapabilitiesForModel } from "../providers/capabilities.js";
+-import { parseModel } from "./model.js";
++import { parseModel, resolveProviderAlias } from "./model.js";
+ import { extractTextContent } from "../translator/formats/gemini.js";
+ import { peekStreamForContent, reconstructStream, isNoRetryFinish } from "./emptyFailover.js";
+ import {
+@@ -90,7 +90,8 @@ export function reorderByCapabilities(models, required) {
+ 
+   const tierOf = (m) => {
+     const slash = typeof m === "string" ? m.indexOf("/") : -1;
+-    const provider = slash > 0 ? m.slice(0, slash) : "";
++    // Resolve the alias: capabilities are keyed by canonical provider id.
++    const provider = slash > 0 ? resolveProviderAlias(m.slice(0, slash)) : "";
+     const model = slash > 0 ? m.slice(slash + 1) : m;
+     const caps = getCapabilitiesForModel(provider, model);
+     if (!hard.every((c) => caps[c] === true)) return 2;
+diff --git a/src/app/api/v1/models/route.js b/src/app/api/v1/models/route.js
+index 96d2eb44..a8e6fc5a 100644
+--- a/src/app/api/v1/models/route.js
++++ b/src/app/api/v1/models/route.js
+@@ -467,7 +467,7 @@ export async function buildModelsList(kindFilter, options = {}) {
+           id: `${alias}/${model.id}`,
+           object: "model",
+           owned_by: alias,
+-          capabilities: getCapabilitiesForModel(alias, model.id),
++          capabilities: getCapabilitiesForModel(providerId, model.id),
+         });
+       }
+     }
+diff --git a/tests/unit/capacity-adapter-alias.test.js b/tests/unit/capacity-adapter-alias.test.js
+new file mode 100644
+index 00000000..0bf1e992
+--- /dev/null
++++ b/tests/unit/capacity-adapter-alias.test.js
+@@ -0,0 +1,44 @@
++// Regression: the synced model catalog and PROVIDER_CAPABILITIES are keyed by the
++// canonical provider id, so capability checks must resolve an alias first —
++// "ds/deepseek-v4-flash" (models.dev: image input) was read as vision-less and the
++// capacity adapter silently swapped it for the pool model.
++import { afterEach, describe, expect, it } from "vitest";
++import { getCapabilitiesForModel, setCatalogSource } from "../../open-sse/providers/capabilities.js";
++import { augmentModelsWithCapacityAdapter } from "../../open-sse/services/capacityAdapter.js";
++import { reorderByCapabilities } from "../../open-sse/services/combo.js";
++
++const SETTINGS = {
++  capacityAdapter: { vision: { enabled: true, models: ["oc/mimo-v2.6-flash-free"] } },
++};
++const VISION = new Set(["vision"]);
++
++// Only what models.dev declares for DeepSeek's own gateway, canonical id only.
++const catalogWithDsVision = {
++  getModalities: (p, m) => (p === "deepseek" && m === "deepseek-v4-flash" ? { vision: true } : null),
++  getLimits: () => null,
++};
++
++afterEach(() => setCatalogSource(null));
++
++describe("capability lookup with a provider alias", () => {
++  it("keeps a catalog-declared capability through the alias form", () => {
++    setCatalogSource(catalogWithDsVision);
++    // sanity: the catalog value only exists under the canonical id
++    expect(getCapabilitiesForModel("deepseek", "deepseek-v4-flash").vision).toBe(true);
++    expect(getCapabilitiesForModel("ds", "deepseek-v4-flash").vision).toBe(false);
++
++    // ...yet the request-path check resolves the alias, so no swap happens.
++    expect(augmentModelsWithCapacityAdapter(["ds/deepseek-v4-flash"], VISION, SETTINGS))
++      .toEqual(["ds/deepseek-v4-flash"]);
++    expect(reorderByCapabilities(["ds/deepseek-v4-flash", "oc/mimo-v2.6-flash-free"], VISION)[0])
++      .toBe("ds/deepseek-v4-flash");
++  });
++
++  it("still swaps when nothing declares the capability", () => {
++    setCatalogSource(null);
++    expect(augmentModelsWithCapacityAdapter(["ds/deepseek-v4-flash"], VISION, SETTINGS))
++      .toEqual(["oc/mimo-v2.6-flash-free", "ds/deepseek-v4-flash"]);
++    expect(reorderByCapabilities(["ds/deepseek-v4-flash", "oc/mimo-v2.6-flash-free"], VISION)[0])
++      .toBe("oc/mimo-v2.6-flash-free");
++  });
++});

@@ -1,0 +1,207 @@
+diff --git a/src/app/(dashboard)/dashboard/providers/[id]/page.js b/src/app/(dashboard)/dashboard/providers/[id]/page.js
+index 9ac79189..119af836 100644
+--- a/src/app/(dashboard)/dashboard/providers/[id]/page.js
++++ b/src/app/(dashboard)/dashboard/providers/[id]/page.js
+@@ -69,6 +69,8 @@ export default function ProviderDetailPage() {
+   const [selectedConnection, setSelectedConnection] = useState(null);
+   const [modelAliases, setModelAliases] = useState({});
+   const [customModels, setCustomModels] = useState([]);
++  const [openrouterModelProviders, setOpenrouterModelProviders] = useState({});
++  const [openrouterSaveError, setOpenrouterSaveError] = useState("");
+   const [headerImgError, setHeaderImgError] = useState(false);
+   const [modelTestResults, setModelTestResults] = useState({});
+   const [modelsTestError, setModelsTestError] = useState("");
+@@ -96,6 +98,7 @@ export default function ProviderDetailPage() {
+   const [oneByOneResults, setOneByOneResults] = useState({});
+   const [oneByOneSummary, setOneByOneSummary] = useState(null);
+   const stopOneByOneRef = useRef(false);
++  const openrouterSaveQueueRef = useRef(Promise.resolve());
+   const [importingQoderModels, setImportingQoderModels] = useState(false);
+   const [importingClineModels, setImportingClineModels] = useState(false);
+   const { copied, copy } = useCopyToClipboard();
+@@ -326,6 +329,9 @@ export default function ProviderDetailPage() {
+       const nodesData = await nodesRes.json();
+       const proxyPoolsData = await proxyPoolsRes.json();
+       const settingsData = settingsRes.ok ? await settingsRes.json() : {};
++      const modelProviders = settingsData.openrouterModelProviders;
++      setOpenrouterModelProviders(modelProviders && typeof modelProviders === "object" && !Array.isArray(modelProviders) ? modelProviders : {});
++      setOpenrouterSaveError("");
+       if (connectionsRes.ok) {
+         const filtered = (connectionsData.connections || []).filter(c => c.provider === providerId);
+         setConnections(filtered);
+@@ -429,6 +435,39 @@ export default function ProviderDetailPage() {
+     saveProviderStrategy("round-robin", value);
+   };
+ 
++  const saveOpenrouterModelProvider = (modelId, value) => {
++    const provider = typeof value === "string" ? value.trim() : "";
++    setOpenrouterModelProviders((current) => {
++      const updated = { ...current };
++      if (provider) updated[modelId] = provider;
++      else delete updated[modelId];
++      return updated;
++    });
++    setOpenrouterSaveError("");
++    // Serialize read-modify-write cycles so saves for different models cannot overwrite each other.
++    openrouterSaveQueueRef.current = openrouterSaveQueueRef.current.then(async () => {
++      try {
++        const settingsRes = await fetch("/api/settings", { cache: "no-store" });
++        if (!settingsRes.ok) throw new Error("Failed to load settings");
++        const settingsData = await settingsRes.json();
++        const current = settingsData.openrouterModelProviders;
++        const updated = { ...(current && typeof current === "object" && !Array.isArray(current) ? current : {}) };
++        if (provider) updated[modelId] = provider;
++        else delete updated[modelId];
++        const saveRes = await fetch("/api/settings", {
++          method: "PATCH",
++          headers: { "Content-Type": "application/json" },
++          body: JSON.stringify({ openrouterModelProviders: updated }),
++        });
++        if (!saveRes.ok) throw new Error("Failed to save OpenRouter provider");
++      } catch (error) {
++        console.log("Error saving OpenRouter model provider:", error);
++        setOpenrouterSaveError(translate("Could not save OpenRouter provider. Try again."));
++      }
++    });
++    return openrouterSaveQueueRef.current;
++  };
++
+   const saveThinkingConfig = async (mode) => {
+     try {
+       const settingsRes = await fetch("/api/settings", { cache: "no-store" });
+@@ -1187,6 +1226,32 @@ export default function ProviderDetailPage() {
+     }
+   };
+ 
++  const renderOpenrouterProviderControl = (modelId) => {
++    if (providerId !== "openrouter") return null;
++    const provider = typeof openrouterModelProviders[modelId] === "string" ? openrouterModelProviders[modelId] : "";
++    return (
++      <details className="w-full rounded-md border border-border px-2 py-1 text-[11px] sm:w-auto sm:min-w-[220px]">
++        <summary className="cursor-pointer break-words text-text-muted">
++          {translate("OpenRouter provider")}: {provider || translate("Automatic")}
++        </summary>
++        <label className="mt-2 flex flex-col gap-1 text-text-muted">
++          <span>{translate("Provider name or slug")}</span>
++          <input
++            value={provider}
++            onChange={(event) => setOpenrouterModelProviders((current) => ({ ...current, [modelId]: event.target.value }))}
++            onBlur={(event) => saveOpenrouterModelProvider(modelId, event.currentTarget.value)}
++            onKeyDown={(event) => {
++              if (event.key === "Enter") event.currentTarget.blur();
++            }}
++            maxLength={100}
++            placeholder={translate("Automatic")}
++            className="w-full rounded-md border border-border bg-surface-2 px-2 py-1 text-xs text-text-main focus:border-primary focus:outline-none"
++          />
++        </label>
++      </details>
++    );
++  };
++
+   const renderModelsSection = () => {
+     if (isCompatible) {
+       return (
+@@ -1225,56 +1290,63 @@ export default function ProviderDetailPage() {
+ 
+     return (
+       <div className="flex flex-wrap gap-3">
++        {providerId === "openrouter" && openrouterSaveError && (
++          <p role="alert" className="w-full text-xs text-danger">{openrouterSaveError}</p>
++        )}
+         {/* Custom models first */}
+         {customModelRows.map((model) => (
+-          <ModelRow
+-            key={`${model.source}-${model.fullModel}`}
+-            model={{ id: model.id, name: model.name }}
+-            fullModel={`${providerDisplayAlias}/${model.id}`}
+-            alias={model.alias}
+-            copied={copied}
+-            onCopy={copy}
+-            onSetAlias={() => {}}
+-            onDeleteAlias={() => {
+-              if (model.source === "custom") {
+-                handleDeleteCustomModel(model.id, "llm", providerStorageAlias);
+-              } else {
+-                handleDeleteAlias(model.alias);
+-              }
+-            }}
+-            testStatus={modelTestResults[model.id]}
+-            onTest={connections.length > 0 || isFreeNoAuth ? () => handleTestModel(model.id) : undefined}
+-            isTesting={testingModelIds.has(model.id)}
+-            isCustom
+-            isFree={false}
+-            caps={getCaps(`${providerId}/${model.id}`)}
+-            thinkingSuffix={resolveThinkingSuffix(model.id)}
+-          />
+-        ))}
+-
+-        {displayModels.map((model) => {
+-          const fullModel = `${providerStorageAlias}/${model.id}`;
+-          const oldFormatModel = `${providerId}/${model.id}`;
+-          const existingAlias = Object.entries(modelAliases).find(
+-            ([, m]) => m === fullModel || m === oldFormatModel
+-          )?.[0];
+-          return (
++          <div key={`${model.source}-${model.fullModel}`} className="flex w-full min-w-0 flex-col gap-1 sm:w-auto">
+             <ModelRow
+-              key={model.id}
+-              model={model}
++              model={{ id: model.id, name: model.name }}
+               fullModel={`${providerDisplayAlias}/${model.id}`}
+-              alias={existingAlias}
++              alias={model.alias}
+               copied={copied}
+               onCopy={copy}
+-              onSetAlias={(alias) => handleSetAlias(model.id, alias, providerStorageAlias)}
+-              onDeleteAlias={() => handleDeleteAlias(existingAlias)}
++              onSetAlias={() => {}}
++              onDeleteAlias={() => {
++                if (model.source === "custom") {
++                  handleDeleteCustomModel(model.id, "llm", providerStorageAlias);
++                } else {
++                  handleDeleteAlias(model.alias);
++                }
++              }}
+               testStatus={modelTestResults[model.id]}
+               onTest={connections.length > 0 || isFreeNoAuth ? () => handleTestModel(model.id) : undefined}
+               isTesting={testingModelIds.has(model.id)}
+-              isFree={model.isFree}
+-              onDisable={() => handleDisableModel(model.id)}
++              isCustom
++              isFree={false}
+               caps={getCaps(`${providerId}/${model.id}`)}
+               thinkingSuffix={resolveThinkingSuffix(model.id)}
+             />
++            {renderOpenrouterProviderControl(model.id)}
++          </div>
++        ))}
++
++        {displayModels.map((model) => {
++          const fullModel = `${providerStorageAlias}/${model.id}`;
++          const oldFormatModel = `${providerId}/${model.id}`;
++          const existingAlias = Object.entries(modelAliases).find(
++            ([, m]) => m === fullModel || m === oldFormatModel
++          )?.[0];
++          return (
++            <div key={model.id} className="flex w-full min-w-0 flex-col gap-1 sm:w-auto">
++              <ModelRow
++                model={model}
++                fullModel={`${providerDisplayAlias}/${model.id}`}
++                alias={existingAlias}
++                copied={copied}
++                onCopy={copy}
++                onSetAlias={(alias) => handleSetAlias(model.id, alias, providerStorageAlias)}
++                onDeleteAlias={() => handleDeleteAlias(existingAlias)}
++                testStatus={modelTestResults[model.id]}
++                onTest={connections.length > 0 || isFreeNoAuth ? () => handleTestModel(model.id) : undefined}
++                isTesting={testingModelIds.has(model.id)}
++                isFree={model.isFree}
++                onDisable={() => handleDisableModel(model.id)}
++                caps={getCaps(`${providerId}/${model.id}`)}
++                thinkingSuffix={resolveThinkingSuffix(model.id)}
++              />
++              {renderOpenrouterProviderControl(model.id)}
++            </div>
+           );
+         })}

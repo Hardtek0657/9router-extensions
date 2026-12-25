@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
 const [commit, ...flags] = process.argv.slice(2);
-const known = ['--test', '--theme', '--components', '--usage', '--quotas', '--slots', '--shell'];
-const usage = 'Usage: stage.mjs <commit> [--test] [--theme] [--components] [--usage] [--quotas] [--slots] [--shell]';
+const known = ['--test', '--theme', '--components', '--usage', '--quotas', '--slots', '--shell', '--routing'];
+const usage = 'Usage: stage.mjs <commit> [--test] [--theme] [--components] [--usage] [--quotas] [--slots] [--shell] [--routing]';
 assert.match(commit ?? '', /^[a-f0-9]{40}$/, usage);
 assert.ok(flags.every(flag => known.includes(flag)) && new Set(flags).size === flags.length, usage);
 const test = flags.includes('--test');
@@ -17,6 +17,7 @@ const usageFlag = flags.includes('--usage');
 const quotas = flags.includes('--quotas');
 const slots = flags.includes('--slots');
 const shell = flags.includes('--shell');
+const routing = flags.includes('--routing');
 assert.ok(!components || theme, '--components requires --theme');
 assert.ok(!usageFlag || (theme && components), '--usage requires --theme and --components');
 assert.ok(!quotas || (theme && components), '--quotas requires --theme and --components');
@@ -184,6 +185,32 @@ try {
       }
     });
   }
+  if (routing) {
+    stagePatch(extension('routing-alias.patch'), () => {
+      assert.ok(read('open-sse/services/capacityAdapter.js').includes('resolveProviderAlias(modelStr.slice(0, slash))'));
+      assert.ok(read('open-sse/services/combo.js').includes('resolveProviderAlias(m.slice(0, slash))'));
+      assert.ok(read('src/app/api/v1/models/route.js').includes('capabilities: getCapabilitiesForModel(providerId, model.id),'));
+    });
+    stagePatch(extension('routing-openrouter.patch'), () => {
+      const chatCore = read('open-sse/handlers/chatCore.js');
+      assert.ok(read('open-sse/services/provider.js').includes('export function applyOpenRouterProviderSelection(body, selectedProvider)'));
+      assert.ok(chatCore.includes('applyOpenRouterProviderSelection(translatedBody, openrouterProvider)'));
+      assert.ok(read('src/sse/handlers/chat.js').includes('openrouterProvider: (chatSettings.openrouterModelProviders || {})[model] || null,'));
+      assert.ok(read('src/app/api/settings/route.js').includes('body.openrouterModelProviders = Object.fromEntries'));
+      assert.ok(read('src/lib/db/repos/settingsRepo.js').includes('openrouterModelProviders: {},'));
+    });
+    stagePatch(extension('routing-picker.patch'), () => {
+      const page = read('src/app/(dashboard)/dashboard/providers/[id]/page.js');
+      assert.ok(page.includes('const saveOpenrouterModelProvider ='));
+      assert.ok(page.includes('if (providerId !== "openrouter") return null;'));
+      assert.equal(page.split('{renderOpenrouterProviderControl(model.id)}').length - 1, 2);
+    });
+    stagePatch(extension('routing-translation.patch'), () => {
+      assert.ok(read('open-sse/rtk/systemInject.js').includes('body.instructions = curr ?'));
+      assert.ok(read('open-sse/translator/concerns/toolCall.js').includes('!nextMsg || !hasToolResults(nextMsg, toolCallIds)'));
+      assert.ok(read('open-sse/translator/index.js').includes('fixMissingToolResponses(result);'));
+    });
+  }
   if (test) {
     const before = git('-C', dir, 'write-tree');
     for (const file of applied) {
@@ -207,6 +234,10 @@ try {
   if (slots) console.log('Dashboard slots verified');
   if (shell) console.log('Slate shell verified');
   if (shell) console.log('Slate endpoint verified');
+  if (routing) console.log('Routing alias verified');
+  if (routing) console.log('OpenRouter provider pinning verified');
+  if (routing) console.log('OpenRouter model picker verified');
+  if (routing) console.log('Routing translation verified');
 } finally {
   if (test) git('worktree', 'remove', '--force', dir);
 }
