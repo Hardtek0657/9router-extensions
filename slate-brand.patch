@@ -1,0 +1,1912 @@
+diff --git a/public/favicon.svg b/public/favicon.svg
+index a72e45be..74984057 100644
+--- a/public/favicon.svg
++++ b/public/favicon.svg
+@@ -1,11 +1,10 @@
+ <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+-  <rect width="32" height="32" rx="6" fill="url(#gradient)"/>
++  <rect width="32" height="32" rx="7" fill="url(#gradient)"/>
+   <text x="16" y="24" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" fill="white" text-anchor="middle">9</text>
+   <defs>
+     <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+-      <stop stop-color="#f97815"/>
+-      <stop offset="1" stop-color="#c2590a"/>
++      <stop stop-color="#6366f1"/>
++      <stop offset="1" stop-color="#4f46e5"/>
+     </linearGradient>
+   </defs>
+ </svg>
+-
+diff --git a/public/icons/icon-192.svg b/public/icons/icon-192.svg
+index e7978910..0ca6a074 100644
+--- a/public/icons/icon-192.svg
++++ b/public/icons/icon-192.svg
+@@ -1,4 +1,10 @@
+ <svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+-  <rect width="192" height="192" rx="24" fill="#0a0a0a"/>
+-  <text x="96" y="120" font-family="Arial, sans-serif" font-size="80" font-weight="bold" fill="#ffffff" text-anchor="middle">9R</text>
++  <defs>
++    <linearGradient id="g" x1="0" y1="0" x2="192" y2="192" gradientUnits="userSpaceOnUse">
++      <stop stop-color="#6366f1"/>
++      <stop offset="1" stop-color="#4f46e5"/>
++    </linearGradient>
++  </defs>
++  <rect width="192" height="192" rx="42" fill="url(#g)"/>
++  <text x="96" y="122" font-family="Arial, sans-serif" font-size="80" font-weight="bold" fill="#ffffff" text-anchor="middle">9R</text>
+ </svg>
+diff --git a/public/icons/icon-512.svg b/public/icons/icon-512.svg
+index 6fef45af..af3db8c7 100644
+--- a/public/icons/icon-512.svg
++++ b/public/icons/icon-512.svg
+@@ -1,4 +1,10 @@
+ <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+-  <rect width="512" height="512" rx="64" fill="#0a0a0a"/>
+-  <text x="256" y="320" font-family="Arial, sans-serif" font-size="200" font-weight="bold" fill="#ffffff" text-anchor="middle">9R</text>
++  <defs>
++    <linearGradient id="g" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
++      <stop stop-color="#6366f1"/>
++      <stop offset="1" stop-color="#4f46e5"/>
++    </linearGradient>
++  </defs>
++  <rect width="512" height="512" rx="112" fill="url(#g)"/>
++  <text x="256" y="326" font-family="Arial, sans-serif" font-size="200" font-weight="bold" fill="#ffffff" text-anchor="middle">9R</text>
+ </svg>
+diff --git a/src/app/callback/page.js b/src/app/callback/page.js
+index df7bbbc3..00598e3d 100644
+--- a/src/app/callback/page.js
++++ b/src/app/callback/page.js
+@@ -85,25 +85,37 @@ function CallbackContent() {
+   }, [searchParams]);
+ 
+   return (
+-    <div className="min-h-screen flex items-center justify-center bg-bg">
+-      <div className="text-center p-8 max-w-md">
++    <div className="w-full max-w-sm">
++      <div className="flex flex-col items-center text-center">
+         {status === "processing" && (
+           <>
+-            <div className="size-16 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
+-              <span className="material-symbols-outlined text-3xl text-primary animate-spin">progress_activity</span>
+-            </div>
+-            <h1 className="text-xl font-semibold mb-2">Processing...</h1>
+-            <p className="text-text-muted">Please wait while we complete the authorization.</p>
++            <span
++              className="mb-5 flex size-12 items-center justify-center rounded-brand-lg border border-primary/30 bg-primary/10"
++              aria-hidden="true"
++            >
++              <span className="material-symbols-outlined animate-spin text-[24px] text-primary">
++                progress_activity
++              </span>
++            </span>
++            <h1 className="text-lg font-semibold tracking-tight text-text-main">Processing...</h1>
++            <p className="mt-1.5 text-sm text-text-muted">
++              Please wait while we complete the authorization.
++            </p>
+           </>
+         )}
+ 
+         {(status === "success" || status === "done") && (
+           <>
+-            <div className="size-16 mx-auto mb-4 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+-              <span className="material-symbols-outlined text-3xl text-green-600">check_circle</span>
+-            </div>
+-            <h1 className="text-xl font-semibold mb-2">Authorization Successful!</h1>
+-            <p className="text-text-muted">
++            <span
++              className="mb-5 flex size-12 items-center justify-center rounded-brand-lg border border-success/30 bg-success/10 text-success"
++              aria-hidden="true"
++            >
++              <span className="material-symbols-outlined text-[24px]">check_circle</span>
++            </span>
++            <h1 className="text-lg font-semibold tracking-tight text-text-main">
++              Authorization Successful!
++            </h1>
++            <p className="mt-1.5 text-sm text-text-muted">
+               {status === "success" ? "This window will close automatically..." : "You can close this tab now."}
+             </p>
+           </>
+@@ -111,15 +123,20 @@ function CallbackContent() {
+ 
+         {status === "manual" && (
+           <>
+-            <div className="size-16 mx-auto mb-4 rounded-full bg-yellow-100 dark:bg-yellow-900/30 flex items-center justify-center">
+-              <span className="material-symbols-outlined text-3xl text-yellow-600">info</span>
+-            </div>
+-            <h1 className="text-xl font-semibold mb-2">Copy This URL</h1>
+-            <p className="text-text-muted mb-4">
++            <span
++              className="mb-5 flex size-12 items-center justify-center rounded-brand-lg border border-warning/30 bg-warning/10 text-warning"
++              aria-hidden="true"
++            >
++              <span className="material-symbols-outlined text-[24px]">info</span>
++            </span>
++            <h1 className="text-lg font-semibold tracking-tight text-text-main">Copy This URL</h1>
++            <p className="mt-1.5 mb-5 text-sm text-text-muted">
+               Please copy the URL from the address bar and paste it in the application.
+             </p>
+-            <div className="bg-surface border border-border rounded-lg p-3 text-left">
+-              <code className="text-xs break-all">{typeof window !== "undefined" ? window.location.href : ""}</code>
++            <div className="w-full rounded-brand border border-border bg-surface p-3 text-left">
++              <code className="break-all font-mono text-xs text-text-main">
++                {typeof window !== "undefined" ? window.location.href : ""}
++              </code>
+             </div>
+           </>
+         )}
+@@ -134,17 +151,28 @@ function CallbackContent() {
+  */
+ export default function CallbackPage() {
+   return (
+-    <Suspense fallback={
+-      <div className="min-h-screen flex items-center justify-center bg-bg">
+-        <div className="text-center p-8">
+-          <div className="size-16 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
+-            <span className="material-symbols-outlined text-3xl text-primary animate-spin">progress_activity</span>
+-          </div>
+-          <p className="text-text-muted">Loading...</p>
+-        </div>
++    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-bg p-4">
++      <div className="landing-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
++
++      <div className="relative z-10 flex w-full max-w-sm justify-center rounded-brand-lg border border-border bg-surface p-8 shadow-[var(--shadow-elevated)]">
++        <Suspense
++          fallback={
++            <div className="flex flex-col items-center text-center">
++              <span
++                className="mb-5 flex size-12 items-center justify-center rounded-brand-lg border border-primary/30 bg-primary/10"
++                aria-hidden="true"
++              >
++                <span className="material-symbols-outlined animate-spin text-[24px] text-primary">
++                  progress_activity
++                </span>
++              </span>
++              <p className="text-sm text-text-muted">Loading...</p>
++            </div>
++          }
++        >
++          <CallbackContent />
++        </Suspense>
+       </div>
+-    }>
+-      <CallbackContent />
+-    </Suspense>
++    </main>
+   );
+ }
+diff --git a/src/app/landing/components/AnimatedBackground.js b/src/app/landing/components/AnimatedBackground.js
+index 9251aafc..b5afe50d 100644
+--- a/src/app/landing/components/AnimatedBackground.js
++++ b/src/app/landing/components/AnimatedBackground.js
+@@ -1,57 +1,32 @@
+ "use client";
+ 
++/**
++ * Static landing backdrop: base surface + one accent bloom + faint grid.
++ * Deliberately motionless — the hero carries the only animation budget.
++ */
+ export default function AnimatedBackground() {
+   return (
+-    <>
+-      {/* Animated Background */}
+-      <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+-        {/* Grid pattern */}
+-        <div 
+-          className="absolute inset-0 opacity-[0.08]" 
+-          style={{
+-            backgroundImage: `linear-gradient(to right, #f97815 1px, transparent 1px), linear-gradient(to bottom, #f97815 1px, transparent 1px)`,
+-            backgroundSize: '50px 50px'
+-          }}
+-        />
+-        
+-        {/* Animated gradient orbs */}
+-        <div className="absolute -top-20 left-1/4 w-[600px] h-[600px] bg-[#f97815]/20 rounded-full blur-[120px] animate-blob" />
+-        <div className="absolute top-1/3 -right-20 w-[500px] h-[500px] bg-purple-500/15 rounded-full blur-[120px] animate-blob-delayed-1" />
+-        <div className="absolute -bottom-20 left-1/2 w-[550px] h-[550px] bg-blue-500/12 rounded-full blur-[120px] animate-blob-delayed-2" />
+-        
+-        {/* Vignette effect */}
+-        <div 
+-          className="absolute inset-0" 
+-          style={{
+-            background: 'radial-gradient(circle at center, transparent 0%, rgba(24, 20, 17, 0.4) 100%)'
+-          }}
+-        />
+-      </div>
++    <div className="fixed inset-0 -z-10 overflow-hidden bg-bg pointer-events-none" aria-hidden="true">
++      {/* Accent bloom — token colour, no palette hex */}
++      <div
++        className="absolute -top-56 left-1/2 h-[520px] w-[880px] -translate-x-1/2 rounded-full blur-[140px]"
++        style={{
++          background:
++            "radial-gradient(closest-side, color-mix(in srgb, var(--color-accent) 22%, transparent), transparent)",
++        }}
++      />
+ 
+-      {/* CSS Animations */}
+-      <style jsx global>{`
+-        @keyframes blob {
+-          0%, 100% { 
+-            transform: translate(0, 0) scale(1);
+-          }
+-          33% { 
+-            transform: translate(30px, -50px) scale(1.1);
+-          }
+-          66% { 
+-            transform: translate(-20px, 20px) scale(0.9);
+-          }
+-        }
+-        .animate-blob {
+-          animation: blob 20s ease-in-out infinite;
+-        }
+-        .animate-blob-delayed-1 {
+-          animation: blob 22s ease-in-out 2s infinite;
+-        }
+-        .animate-blob-delayed-2 {
+-          animation: blob 25s ease-in-out 4s infinite;
+-        }
+-      `}</style>
+-    </>
++      {/* Faint grid on top of the bloom */}
++      <div className="landing-grid absolute inset-0" />
++
++      {/* Vignette — fades the grid out at the edges */}
++      <div
++        className="absolute inset-0"
++        style={{
++          background:
++            "radial-gradient(circle at 50% 0%, transparent 0%, color-mix(in srgb, var(--color-bg) 85%, transparent) 78%)",
++        }}
++      />
++    </div>
+   );
+ }
+-
+diff --git a/src/app/landing/components/Features.js b/src/app/landing/components/Features.js
+index 37c29ab6..d6db0335 100644
+--- a/src/app/landing/components/Features.js
++++ b/src/app/landing/components/Features.js
+@@ -1,128 +1,46 @@
+ "use client";
+ 
+ const FEATURES = [
+-  { 
+-    icon: "link", 
+-    title: "Unified Endpoint", 
+-    desc: "Access all providers via a single standard API URL.", 
+-    colors: {
+-      border: "hover:border-blue-500/50",
+-      bg: "hover:bg-blue-500/5",
+-      iconBg: "bg-blue-500/10",
+-      iconText: "text-blue-500",
+-      titleHover: "group-hover:text-blue-400"
+-    }
+-  },
+-  { 
+-    icon: "bolt", 
+-    title: "Easy Setup", 
+-    desc: "Get up and running in minutes with npx command.", 
+-    colors: {
+-      border: "hover:border-orange-500/50",
+-      bg: "hover:bg-orange-500/5",
+-      iconBg: "bg-orange-500/10",
+-      iconText: "text-orange-500",
+-      titleHover: "group-hover:text-orange-400"
+-    }
+-  },
+-  { 
+-    icon: "shield_with_heart", 
+-    title: "Model Fallback", 
+-    desc: "Automatically switch providers on failure or high latency.", 
+-    colors: {
+-      border: "hover:border-rose-500/50",
+-      bg: "hover:bg-rose-500/5",
+-      iconBg: "bg-rose-500/10",
+-      iconText: "text-rose-500",
+-      titleHover: "group-hover:text-rose-400"
+-    }
+-  },
+-  { 
+-    icon: "monitoring", 
+-    title: "Usage Tracking", 
+-    desc: "Detailed analytics and cost monitoring across all models.", 
+-    colors: {
+-      border: "hover:border-purple-500/50",
+-      bg: "hover:bg-purple-500/5",
+-      iconBg: "bg-purple-500/10",
+-      iconText: "text-purple-500",
+-      titleHover: "group-hover:text-purple-400"
+-    }
+-  },
+-  { 
+-    icon: "key", 
+-    title: "OAuth & API Keys", 
+-    desc: "Securely manage credentials in one vault.", 
+-    colors: {
+-      border: "hover:border-amber-500/50",
+-      bg: "hover:bg-amber-500/5",
+-      iconBg: "bg-amber-500/10",
+-      iconText: "text-amber-500",
+-      titleHover: "group-hover:text-amber-400"
+-    }
+-  },
+-  { 
+-    icon: "cloud_sync", 
+-    title: "Cloud Sync", 
+-    desc: "Sync your configurations across devices instantly.", 
+-    colors: {
+-      border: "hover:border-sky-500/50",
+-      bg: "hover:bg-sky-500/5",
+-      iconBg: "bg-sky-500/10",
+-      iconText: "text-sky-500",
+-      titleHover: "group-hover:text-sky-400"
+-    }
+-  },
+-  { 
+-    icon: "terminal", 
+-    title: "CLI Support", 
+-    desc: "Works with Claude Code, Codex, Cline, Cursor, and more.", 
+-    colors: {
+-      border: "hover:border-emerald-500/50",
+-      bg: "hover:bg-emerald-500/5",
+-      iconBg: "bg-emerald-500/10",
+-      iconText: "text-emerald-500",
+-      titleHover: "group-hover:text-emerald-400"
+-    }
+-  },
+-  { 
+-    icon: "dashboard", 
+-    title: "Dashboard", 
+-    desc: "Visual dashboard for real-time traffic analysis.", 
+-    colors: {
+-      border: "hover:border-fuchsia-500/50",
+-      bg: "hover:bg-fuchsia-500/5",
+-      iconBg: "bg-fuchsia-500/10",
+-      iconText: "text-fuchsia-500",
+-      titleHover: "group-hover:text-fuchsia-400"
+-    }
+-  },
++  { icon: "link", title: "Unified Endpoint", desc: "Access all providers via a single standard API URL." },
++  { icon: "bolt", title: "Easy Setup", desc: "Get up and running in minutes with npx command." },
++  { icon: "shield_with_heart", title: "Model Fallback", desc: "Automatically switch providers on failure or high latency." },
++  { icon: "monitoring", title: "Usage Tracking", desc: "Detailed analytics and cost monitoring across all models." },
++  { icon: "key", title: "OAuth & API Keys", desc: "Securely manage credentials in one vault." },
++  { icon: "cloud_sync", title: "Cloud Sync", desc: "Sync your configurations across devices instantly." },
++  { icon: "terminal", title: "CLI Support", desc: "Works with Claude Code, Codex, Cline, Cursor, and more." },
++  { icon: "dashboard", title: "Dashboard", desc: "Visual dashboard for real-time traffic analysis." },
+ ];
+ 
+ export default function Features() {
+   return (
+-    <section className="py-24 px-6" id="features">
+-      <div className="max-w-7xl mx-auto">
+-        <div className="mb-16">
+-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Powerful Features</h2>
+-          <p className="text-gray-400 max-w-xl text-lg">
++    <section className="border-t border-border px-6 py-24" id="features">
++      <div className="mx-auto max-w-7xl">
++        <div className="mb-12 max-w-xl">
++          <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-text-subtle">
++            Capabilities
++          </p>
++          <h2 className="mt-3 text-3xl font-bold tracking-tight text-text-main md:text-4xl">
++            Powerful Features
++          </h2>
++          <p className="mt-3 text-base text-text-muted md:text-lg">
+             Everything you need to manage your AI infrastructure in one place, built for scale.
+           </p>
+         </div>
+-        
+-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
++
++        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-brand-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+           {FEATURES.map((feature) => (
+-            <div 
++            <div
+               key={feature.title}
+-              className={`p-6 rounded-xl bg-[#23180f] border border-[#3a2f27] ${feature.colors.border} ${feature.colors.bg} transition-all duration-300 group`}
++              className="group bg-surface p-6 transition-colors hover:bg-surface-2"
+             >
+-              <div className={`w-10 h-10 rounded-lg ${feature.colors.iconBg} flex items-center justify-center mb-4 ${feature.colors.iconText} group-hover:scale-110 transition-transform duration-300`}>
+-                <span className="material-symbols-outlined">{feature.icon}</span>
+-              </div>
+-              <h3 className={`text-lg font-bold mb-2 ${feature.colors.titleHover} transition-colors`}>
+-                {feature.title}
+-              </h3>
+-              <p className="text-sm text-gray-400 leading-relaxed">{feature.desc}</p>
++              <span
++                className="mb-4 flex size-9 items-center justify-center rounded-brand border border-border bg-surface-2 text-primary transition-colors group-hover:border-primary/40"
++                aria-hidden="true"
++              >
++                <span className="material-symbols-outlined text-[20px]">{feature.icon}</span>
++              </span>
++              <h3 className="mb-1.5 text-sm font-semibold text-text-main">{feature.title}</h3>
++              <p className="text-sm leading-relaxed text-text-muted">{feature.desc}</p>
+             </div>
+           ))}
+         </div>
+@@ -130,4 +48,3 @@ export default function Features() {
+     </section>
+   );
+ }
+-
+diff --git a/src/app/landing/components/FlowAnimation.js b/src/app/landing/components/FlowAnimation.js
+index 4209cc0f..54ef2836 100644
+--- a/src/app/landing/components/FlowAnimation.js
++++ b/src/app/landing/components/FlowAnimation.js
+@@ -10,30 +10,10 @@ const CLI_TOOLS = [
+ ];
+ 
+ const PROVIDERS = [
+-  {
+-    id: "openai",
+-    name: "OpenAI",
+-    color: "bg-emerald-500",
+-    textColor: "text-white",
+-  },
+-  {
+-    id: "anthropic",
+-    name: "Anthropic",
+-    color: "bg-orange-400",
+-    textColor: "text-white",
+-  },
+-  {
+-    id: "gemini",
+-    name: "Gemini",
+-    color: "bg-blue-500",
+-    textColor: "text-white",
+-  },
+-  {
+-    id: "github",
+-    name: "GitHub Copilot",
+-    color: "bg-gray-700",
+-    textColor: "text-white",
+-  },
++  { id: "openai", name: "OpenAI" },
++  { id: "anthropic", name: "Anthropic" },
++  { id: "gemini", name: "Gemini" },
++  { id: "github", name: "GitHub Copilot" },
+ ];
+ 
+ export default function FlowAnimation() {
+@@ -47,129 +27,107 @@ export default function FlowAnimation() {
+   }, []);
+ 
+   return (
+-    <div className="mt-16 w-full max-w-4xl relative h-[360px] hidden md:flex items-center justify-center animate-[float_6s_ease-in-out_infinite]">
+-      {/* 9Router Hub - Center */}
+-      <div className="relative z-20 w-32 h-32 rounded-full bg-[#23180f] border-2 border-[#f97815] shadow-[0_0_40px_rgba(249,120,21,0.3)] flex flex-col items-center justify-center gap-1 group cursor-pointer hover:scale-105 transition-transform duration-500">
+-        <span className="material-symbols-outlined text-4xl text-[#f97815]">
+-          hub
+-        </span>
+-        <span className="text-xs font-bold text-white tracking-widest uppercase">
+-          9Router
+-        </span>
+-        <div className="absolute inset-0 rounded-full border border-[#f97815]/30 animate-ping opacity-20"></div>
+-      </div>
++    <div className="w-full max-w-4xl">
++      {/* Desktop diagram */}
++      <div className="hidden md:block">
++        <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.08em] text-text-subtle">
++          Request routing
++        </p>
++        <div className="relative flex h-[360px] items-center justify-center rounded-brand-lg border border-border bg-surface/60">
++          {/* 9Router Hub - Center */}
++          <div className="relative z-20 flex size-32 flex-col items-center justify-center gap-1 rounded-full border border-border bg-surface-2 shadow-[var(--shadow-soft)]">
++            <span className="material-symbols-outlined text-4xl text-primary" aria-hidden="true">
++              hub
++            </span>
++            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-text-muted">
++              9Router
++            </span>
++          </div>
+ 
+-      {/* CLI Tools - Left side */}
+-      <div className="absolute left-0 top-1/2 -translate-y-1/2 flex flex-col gap-7">
+-        {CLI_TOOLS.map((tool) => (
+-          <div
+-            key={tool.id}
+-            className="flex items-center gap-3 opacity-70 hover:opacity-100 transition-opacity group"
+-          >
+-            <div className="w-16 h-16 rounded-2xl bg-[#23180f] border border-[#3a2f27] flex items-center justify-center overflow-hidden p-2 hover:border-[#f97815]/50 transition-all hover:scale-105">
+-              <ProviderIcon
+-                src={tool.image}
+-                alt={tool.name}
+-                size={48}
+-                className="object-contain rounded-xl max-w-[48px] max-h-[48px]"
+-                fallbackText={tool.name.slice(0, 2).toUpperCase()}
+-              />
+-            </div>
++          {/* CLI Tools - Left side */}
++          <div className="absolute left-6 top-1/2 flex -translate-y-1/2 flex-col gap-5">
++            {CLI_TOOLS.map((tool) => (
++              <div
++                key={tool.id}
++                className="flex size-14 items-center justify-center overflow-hidden rounded-brand-lg border border-border bg-surface p-2 transition-colors hover:border-primary/40"
++              >
++                <ProviderIcon
++                  src={tool.image}
++                  alt={`${tool.name} logo`}
++                  size={40}
++                  className="max-h-[40px] max-w-[40px] rounded-brand-sm object-contain"
++                  fallbackText={tool.name.slice(0, 2).toUpperCase()}
++                />
++              </div>
++            ))}
+           </div>
+-        ))}
+-      </div>
+ 
+-      {/* SVG Lines from CLI to 9Router */}
+-      <svg
+-        className="absolute inset-0 w-full h-full z-10 pointer-events-none stroke-yellow-700"
+-        xmlns="http://www.w3.org/2000/svg"
+-      >
+-        <path
+-          className="animate-[dash_2s_linear_infinite]"
+-          d="M 60 50 C 250 70, 250 180, 360 180"
+-          fill="none"
+-          strokeDasharray="5,5"
+-          strokeWidth="2"
+-        ></path>
+-        <path
+-          className="animate-[dash_2s_linear_infinite]"
+-          d="M 60 140 C 250 140, 250 180, 360 180"
+-          fill="none"
+-          strokeDasharray="5,5"
+-          strokeWidth="2"
+-        ></path>
+-        <path
+-          className="animate-[dash_2s_linear_infinite]"
+-          d="M 60 210 C 250 210, 250 180, 360 180"
+-          fill="none"
+-          strokeDasharray="5,5"
+-          strokeWidth="2"
+-        ></path>
+-        <path
+-          className="animate-[dash_2s_linear_infinite]"
+-          d="M 60 300 C 250 280, 250 180, 360 180"
+-          fill="none"
+-          strokeDasharray="5,5"
+-          strokeWidth="2"
+-        ></path>
+-      </svg>
++          {/* SVG lines — decorative connective mesh, viewBox 800x360 matches the grid */}
++          <svg
++            className="pointer-events-none absolute inset-0 z-10 h-full w-full overflow-visible"
++            viewBox="0 0 800 360"
++            preserveAspectRatio="none"
++            aria-hidden="true"
++          >
++            {/* CLI tools -> hub */}
++            {[60, 140, 220, 300].map((y) => (
++              <path
++                key={`in-${y}`}
++                d={`M 150 ${y} L 380 180`}
++                fill="none"
++                stroke="var(--color-border)"
++                strokeWidth="1.5"
++                vectorEffect="non-scaling-stroke"
++              />
++            ))}
+ 
+-      {/* SVG Lines from 9Router to Providers */}
+-      <svg
+-        className="absolute inset-0 w-full h-full z-10 pointer-events-none"
+-        xmlns="http://www.w3.org/2000/svg"
+-      >
+-        <path
+-          d="M 440 180 C 550 180, 550 50, 740 50"
+-          fill="none"
+-          stroke={activeFlow === 0 ? "#f97815" : "rgb(75, 85, 99)"}
+-          strokeWidth={activeFlow === 0 ? "3" : "2"}
+-          className={activeFlow === 0 ? "animate-pulse" : ""}
+-        ></path>
+-        <path
+-          d="M 440 180 C 550 180, 550 130, 740 130"
+-          fill="none"
+-          stroke={activeFlow === 1 ? "#f97815" : "rgb(75, 85, 99)"}
+-          strokeWidth={activeFlow === 1 ? "3" : "2"}
+-          className={activeFlow === 1 ? "animate-pulse" : ""}
+-        ></path>
+-        <path
+-          d="M 440 180 C 550 180, 550 230, 740 230"
+-          fill="none"
+-          stroke={activeFlow === 2 ? "#f97815" : "rgb(75, 85, 99)"}
+-          strokeWidth={activeFlow === 2 ? "3" : "2"}
+-          className={activeFlow === 2 ? "animate-pulse" : ""}
+-        ></path>
+-        <path
+-          d="M 440 180 C 550 180, 550 310, 740 310"
+-          fill="none"
+-          stroke={activeFlow === 3 ? "#f97815" : "rgb(75, 85, 99)"}
+-          strokeWidth={activeFlow === 3 ? "3" : "2"}
+-          className={activeFlow === 3 ? "animate-pulse" : ""}
+-        ></path>
+-      </svg>
++            {/* hub -> providers, active route highlighted */}
++            {[60, 140, 220, 300].map((y, idx) => (
++              <path
++                key={`out-${y}`}
++                d={`M 420 180 C 560 180, 560 ${y}, 740 ${y}`}
++                fill="none"
++                stroke={activeFlow === idx ? "var(--color-primary)" : "var(--color-border)"}
++                strokeWidth={activeFlow === idx ? 2 : 1.5}
++                vectorEffect="non-scaling-stroke"
++                className={activeFlow === idx ? "animate-pulse" : ""}
++              />
++            ))}
++          </svg>
+ 
+-      {/* AI Providers - Right side */}
+-      <div className="absolute right-0 top-0 bottom-0 flex flex-col justify-between py-6">
+-        {PROVIDERS.map((provider, idx) => (
+-          <div
+-            key={provider.id}
+-            className={`px-4 py-2 rounded-lg ${provider.color} ${provider.textColor} flex items-center justify-center font-bold text-xs shadow-lg hover:scale-110 transition-all cursor-help min-w-[140px] ${
+-              activeFlow === idx ? "ring-4 ring-[#f97815]/50 scale-110" : ""
+-            }`}
+-            title={provider.name}
+-          >
+-            {provider.name}
++          {/* AI Providers - Right side */}
++          <div className="absolute right-6 top-1/2 flex -translate-y-1/2 flex-col gap-5">
++            {PROVIDERS.map((provider, idx) => {
++              const active = activeFlow === idx;
++              return (
++                <div
++                  key={provider.id}
++                  className={`flex min-w-[168px] items-center justify-between gap-3 rounded-brand-lg border bg-surface px-3 py-2 transition-colors ${
++                    active ? "border-primary/50" : "border-border"
++                  }`}
++                >
++                  <span className="font-mono text-xs text-text-main">{provider.name}</span>
++                  {active ? (
++                    <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-primary">
++                      <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
++                      routing
++                    </span>
++                  ) : (
++                    <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-text-subtle">
++                      idle
++                    </span>
++                  )}
++                </div>
++              );
++            })}
+           </div>
+-        ))}
++        </div>
+       </div>
+ 
+       {/* Mobile fallback */}
+-      <div className="md:hidden mt-8 w-full p-4 rounded-lg bg-[#23180f] border border-[#3a2f27]">
+-        <p className="text-sm text-center text-gray-400">
+-          Interactive diagram visible on desktop
+-        </p>
+-      </div>
++      <p className="rounded-brand-lg border border-border bg-surface p-4 text-center text-sm text-text-muted md:hidden">
++        Interactive diagram visible on desktop
++      </p>
+     </div>
+   );
+ }
+diff --git a/src/app/landing/components/Footer.js b/src/app/landing/components/Footer.js
+index 91209a5a..5b225b9e 100644
+--- a/src/app/landing/components/Footer.js
++++ b/src/app/landing/components/Footer.js
+@@ -2,60 +2,139 @@
+ 
+ export default function Footer() {
+   return (
+-    <footer className="border-t border-[#3a2f27] bg-[#120f0d] pt-16 pb-8 px-6">
+-      <div className="max-w-7xl mx-auto">
+-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 mb-16">
++    <footer className="border-t border-border bg-bg-alt px-6 pt-16 pb-8">
++      <div className="mx-auto max-w-7xl">
++        <div className="mb-14 grid grid-cols-2 gap-8 md:grid-cols-4 lg:grid-cols-5">
+           {/* Brand */}
+           <div className="col-span-2 lg:col-span-2">
+-            <div className="flex items-center gap-3 mb-6">
+-              <div className="size-6 rounded bg-[#f97815] flex items-center justify-center text-white">
++            <div className="mb-5 flex items-center gap-2.5">
++              <span
++                className="flex size-7 items-center justify-center rounded-brand border border-primary/30 bg-primary/10 text-primary"
++                aria-hidden="true"
++              >
+                 <span className="material-symbols-outlined text-[16px]">hub</span>
+-              </div>
+-              <h3 className="text-white text-lg font-bold">9Router</h3>
++              </span>
++              <span className="text-base font-bold tracking-tight text-text-main">9Router</span>
+             </div>
+-            <p className="text-gray-500 text-sm max-w-xs mb-6">
+-              The unified endpoint for AI generation. Connect, route, and manage your AI providers with ease.
++            <p className="mb-5 max-w-xs text-sm text-text-muted">
++              The unified endpoint for AI generation. Connect, route, and manage your AI providers
++              with ease.
+             </p>
+-            <div className="flex gap-4">
+-              <a className="text-gray-400 hover:text-white transition-colors" href="https://github.com/decolua/9router" target="_blank" rel="noopener noreferrer">
+-                <span className="material-symbols-outlined">code</span>
++            <div className="flex gap-2">
++              <a
++                className="flex size-9 items-center justify-center rounded-brand border border-border bg-surface text-text-muted transition-colors hover:border-primary/40 hover:text-primary"
++                href="https://github.com/decolua/9router"
++                target="_blank"
++                rel="noopener noreferrer"
++                aria-label="9Router on GitHub"
++              >
++                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
++                  code
++                </span>
+               </a>
+             </div>
+           </div>
+-          
++
+           {/* Product */}
+-          <div className="flex flex-col gap-4">
+-            <h4 className="font-bold text-white">Product</h4>
+-            <a className="text-gray-400 hover:text-[#f97815] text-sm transition-colors" href="#features">Features</a>
+-            <a className="text-gray-400 hover:text-[#f97815] text-sm transition-colors" href="/dashboard">Dashboard</a>
+-            <a className="text-gray-400 hover:text-[#f97815] text-sm transition-colors" href="https://github.com/decolua/9router" target="_blank" rel="noopener noreferrer">Changelog</a>
+-          </div>
+-          
++          <nav className="flex flex-col gap-3" aria-labelledby="footer-product">
++            <h3
++              id="footer-product"
++              className="text-[10px] font-semibold uppercase tracking-[0.08em] text-text-subtle"
++            >
++              Product
++            </h3>
++            <a className="text-sm text-text-muted transition-colors hover:text-text-main" href="#features">
++              Features
++            </a>
++            <a className="text-sm text-text-muted transition-colors hover:text-text-main" href="/dashboard">
++              Dashboard
++            </a>
++            <a
++              className="text-sm text-text-muted transition-colors hover:text-text-main"
++              href="https://github.com/decolua/9router"
++              target="_blank"
++              rel="noopener noreferrer"
++            >
++              Changelog
++            </a>
++          </nav>
++
+           {/* Resources */}
+-          <div className="flex flex-col gap-4">
+-            <h4 className="font-bold text-white">Resources</h4>
+-            <a className="text-gray-400 hover:text-[#f97815] text-sm transition-colors" href="https://github.com/decolua/9router#readme" target="_blank" rel="noopener noreferrer">Documentation</a>
+-            <a className="text-gray-400 hover:text-[#f97815] text-sm transition-colors" href="https://github.com/decolua/9router" target="_blank" rel="noopener noreferrer">GitHub</a>
+-            <a className="text-gray-400 hover:text-[#f97815] text-sm transition-colors" href="https://www.npmjs.com/package/9router" target="_blank" rel="noopener noreferrer">NPM</a>
+-          </div>
+-          
++          <nav className="flex flex-col gap-3" aria-labelledby="footer-resources">
++            <h3
++              id="footer-resources"
++              className="text-[10px] font-semibold uppercase tracking-[0.08em] text-text-subtle"
++            >
++              Resources
++            </h3>
++            <a
++              className="text-sm text-text-muted transition-colors hover:text-text-main"
++              href="https://github.com/decolua/9router#readme"
++              target="_blank"
++              rel="noopener noreferrer"
++            >
++              Documentation
++            </a>
++            <a
++              className="text-sm text-text-muted transition-colors hover:text-text-main"
++              href="https://github.com/decolua/9router"
++              target="_blank"
++              rel="noopener noreferrer"
++            >
++              GitHub
++            </a>
++            <a
++              className="text-sm text-text-muted transition-colors hover:text-text-main"
++              href="https://www.npmjs.com/package/9router"
++              target="_blank"
++              rel="noopener noreferrer"
++            >
++              NPM
++            </a>
++          </nav>
++
+           {/* Legal */}
+-          <div className="flex flex-col gap-4">
+-            <h4 className="font-bold text-white">Legal</h4>
+-            <a className="text-gray-400 hover:text-[#f97815] text-sm transition-colors" href="https://github.com/decolua/9router/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+-          </div>
++          <nav className="flex flex-col gap-3" aria-labelledby="footer-legal">
++            <h3
++              id="footer-legal"
++              className="text-[10px] font-semibold uppercase tracking-[0.08em] text-text-subtle"
++            >
++              Legal
++            </h3>
++            <a
++              className="text-sm text-text-muted transition-colors hover:text-text-main"
++              href="https://github.com/decolua/9router/blob/main/LICENSE"
++              target="_blank"
++              rel="noopener noreferrer"
++            >
++              MIT License
++            </a>
++          </nav>
+         </div>
+-        
++
+         {/* Bottom */}
+-        <div className="border-t border-[#3a2f27] pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+-          <p className="text-gray-600 text-sm">© 2025 9Router. All rights reserved.</p>
++        <div className="flex flex-col items-center justify-between gap-4 border-t border-border pt-8 md:flex-row">
++          <p className="text-xs text-text-subtle">© 2025 9Router. All rights reserved.</p>
+           <div className="flex gap-6">
+-            <a className="text-gray-600 hover:text-white text-sm transition-colors" href="https://github.com/decolua/9router" target="_blank" rel="noopener noreferrer">GitHub</a>
+-            <a className="text-gray-600 hover:text-white text-sm transition-colors" href="https://www.npmjs.com/package/9router" target="_blank" rel="noopener noreferrer">NPM</a>
++            <a
++              className="text-xs text-text-subtle transition-colors hover:text-text-main"
++              href="https://github.com/decolua/9router"
++              target="_blank"
++              rel="noopener noreferrer"
++            >
++              GitHub
++            </a>
++            <a
++              className="text-xs text-text-subtle transition-colors hover:text-text-main"
++              href="https://www.npmjs.com/package/9router"
++              target="_blank"
++              rel="noopener noreferrer"
++            >
++              NPM
++            </a>
+           </div>
+         </div>
+       </div>
+     </footer>
+   );
+ }
+-
+diff --git a/src/app/landing/components/GetStarted.js b/src/app/landing/components/GetStarted.js
+index 564213ab..e06085a1 100644
+--- a/src/app/landing/components/GetStarted.js
++++ b/src/app/landing/components/GetStarted.js
+@@ -1,6 +1,12 @@
+ "use client";
+ import { useCopyToClipboard } from "@/shared/hooks/useCopyToClipboard";
+ 
++const STEPS = [
++  { n: "1", title: "Install 9Router", desc: "Run npx command to start the server instantly" },
++  { n: "2", title: "Open Dashboard", desc: "Configure providers and API keys via web interface" },
++  { n: "3", title: "Route Requests", desc: "Point your CLI tools to http://localhost:20128" },
++];
++
+ export default function GetStarted() {
+   const { copied, copy } = useCopyToClipboard();
+ 
+@@ -9,82 +15,117 @@ export default function GetStarted() {
+   };
+ 
+   return (
+-    <section className="py-24 px-6 bg-[#120f0d]">
+-      <div className="max-w-7xl mx-auto">
+-        <div className="flex flex-col lg:flex-row gap-16 items-start">
++    <section className="px-6 py-24">
++      <div className="mx-auto max-w-7xl">
++        <div className="flex flex-col items-start gap-12 lg:flex-row lg:gap-16">
+           {/* Left: Steps */}
+           <div className="flex-1">
+-            <h2 className="text-3xl md:text-4xl font-bold mb-6">Get Started in 30 Seconds</h2>
+-            <p className="text-gray-400 text-lg mb-8">
+-              Install 9Router, configure your providers via web dashboard, and start routing AI requests.
++            <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-text-subtle">
++              Install
+             </p>
+-            
+-            <div className="flex flex-col gap-6">
+-              <div className="flex gap-4">
+-                <div className="flex-none w-8 h-8 rounded-full bg-[#f97815]/20 text-[#f97815] flex items-center justify-center font-bold">1</div>
+-                <div>
+-                  <h4 className="font-bold text-lg">Install 9Router</h4>
+-                  <p className="text-sm text-gray-500 mt-1">Run npx command to start the server instantly</p>
+-                </div>
+-              </div>
+-              
+-              <div className="flex gap-4">
+-                <div className="flex-none w-8 h-8 rounded-full bg-[#f97815]/20 text-[#f97815] flex items-center justify-center font-bold">2</div>
+-                <div>
+-                  <h4 className="font-bold text-lg">Open Dashboard</h4>
+-                  <p className="text-sm text-gray-500 mt-1">Configure providers and API keys via web interface</p>
+-                </div>
+-              </div>
+-              
+-              <div className="flex gap-4">
+-                <div className="flex-none w-8 h-8 rounded-full bg-[#f97815]/20 text-[#f97815] flex items-center justify-center font-bold">3</div>
+-                <div>
+-                  <h4 className="font-bold text-lg">Route Requests</h4>
+-                  <p className="text-sm text-gray-500 mt-1">Point your CLI tools to http://localhost:20128</p>
+-                </div>
+-              </div>
+-            </div>
++            <h2 className="mt-3 text-3xl font-bold tracking-tight text-text-main md:text-4xl">
++              Get Started in 30 Seconds
++            </h2>
++            <p className="mt-3 text-base text-text-muted md:text-lg">
++              Install 9Router, configure your providers via web dashboard, and start routing AI
++              requests.
++            </p>
++
++            <ol className="mt-10 flex flex-col gap-1">
++              {STEPS.map((step, idx) => (
++                <li
++                  key={step.n}
++                  className={`flex gap-4 py-4 ${idx > 0 ? "border-t border-border-subtle" : ""}`}
++                >
++                  <span
++                    className="flex size-7 shrink-0 items-center justify-center rounded-brand-sm border border-primary/30 bg-primary/10 font-mono text-xs font-semibold text-primary"
++                    aria-hidden="true"
++                  >
++                    {step.n}
++                  </span>
++                  <div>
++                    <h3 className="text-sm font-semibold text-text-main">{step.title}</h3>
++                    <p className="mt-1 text-sm text-text-muted">{step.desc}</p>
++                  </div>
++                </li>
++              ))}
++            </ol>
+           </div>
+ 
+           {/* Right: Code block */}
+-          <div className="flex-1 w-full">
+-            <div className="rounded-xl overflow-hidden bg-[#1e1e1e] border border-[#3a2f27] shadow-2xl">
++          <div className="w-full flex-1">
++            <div className="overflow-hidden rounded-brand-lg border border-border bg-surface shadow-[var(--shadow-soft)]">
+               {/* Terminal header */}
+-              <div className="flex items-center gap-2 px-4 py-3 bg-[#252526] border-b border-gray-700">
+-                <div className="w-3 h-3 rounded-full bg-red-500"></div>
+-                <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+-                <div className="w-3 h-3 rounded-full bg-green-500"></div>
+-                <div className="ml-2 text-xs text-gray-500 font-mono">terminal</div>
++              <div className="flex items-center gap-2 border-b border-border bg-surface-2 px-4 py-3">
++                <span className="size-2.5 rounded-full bg-text-subtle/40" aria-hidden="true" />
++                <span className="size-2.5 rounded-full bg-text-subtle/40" aria-hidden="true" />
++                <span className="size-2.5 rounded-full bg-text-subtle/40" aria-hidden="true" />
++                <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.08em] text-text-subtle">
++                  terminal
++                </span>
+               </div>
+-              
++
+               {/* Terminal content */}
+-              <div className="p-6 font-mono text-sm leading-relaxed overflow-x-auto">
+-                <div 
+-                  className="flex items-center gap-2 mb-4 group cursor-pointer"
+-                  onClick={() => handleCopy("npx 9router")}
+-                >
+-                  <span className="text-green-400">$</span>
+-                  <span className="text-white">npx 9router</span>
+-                  <span className="ml-auto text-gray-500 text-xs opacity-0 group-hover:opacity-100">
+-                    {copied === "landing" ? "✓ Copied" : "Copy"}
++              <div className="overflow-x-auto p-5 font-mono text-xs leading-relaxed sm:text-sm">
++                <div className="flex items-center gap-2">
++                  <span className="text-success" aria-hidden="true">
++                    $
+                   </span>
++                  <code className="text-text-main">npx 9router</code>
++                  <button
++                    type="button"
++                    onClick={() => handleCopy("npx 9router")}
++                    aria-label={copied === "landing" ? "Command copied" : "Copy command"}
++                    className="ml-auto flex size-7 items-center justify-center rounded-brand-sm text-text-subtle transition-colors hover:bg-surface-2 hover:text-text-main"
++                  >
++                    <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
++                      {copied === "landing" ? "check" : "content_copy"}
++                    </span>
++                  </button>
+                 </div>
+-                
+-                <div className="text-gray-400 mb-6">
+-                  <span className="text-[#f97815]">&gt;</span> Starting 9Router...<br/>
+-                  <span className="text-[#f97815]">&gt;</span> Server running on <span className="text-blue-400">http://localhost:20128</span><br/>
+-                  <span className="text-[#f97815]">&gt;</span> Dashboard: <span className="text-blue-400">http://localhost:20128/dashboard</span><br/>
+-                  <span className="text-green-400">&gt;</span> Ready to route! ✓
+-                </div>
+-                
+-                <div className="text-xs text-gray-500 mb-2 border-t border-gray-700 pt-4">
+-                  📝 Configure providers in dashboard or use environment variables
++
++                <div className="mt-5 flex flex-col gap-1 text-text-muted">
++                  <span>
++                    <span className="text-primary" aria-hidden="true">
++                      &gt;
++                    </span>{" "}
++                    Starting 9Router...
++                  </span>
++                  <span>
++                    <span className="text-primary" aria-hidden="true">
++                      &gt;
++                    </span>{" "}
++                    Server running on <span className="text-text-main">http://localhost:20128</span>
++                  </span>
++                  <span>
++                    <span className="text-primary" aria-hidden="true">
++                      &gt;
++                    </span>{" "}
++                    Dashboard:{" "}
++                    <span className="text-text-main">http://localhost:20128/dashboard</span>
++                  </span>
++                  <span>
++                    <span className="text-success" aria-hidden="true">
++                      &gt;
++                    </span>{" "}
++                    Ready to route! ✓
++                  </span>
+                 </div>
+-                
+-                <div className="text-gray-400 text-xs">
+-                  <span className="text-purple-400">Data Location:</span><br/>
+-                  <span className="text-gray-500">  macOS/Linux:</span> ~/.9router/db/data.sqlite<br/>
+-                  <span className="text-gray-500">  Windows:</span> %APPDATA%/9router/db/data.sqlite
++
++                <div className="mt-6 border-t border-border pt-4">
++                  <p className="text-text-subtle">
++                    Configure providers in dashboard or use environment variables
++                  </p>
++
++                  <p className="mt-4 text-text-muted">
++                    <span className="uppercase tracking-[0.08em] text-text-subtle">
++                      Data Location
++                    </span>
++                    <br />
++                    macOS/Linux: ~/.9router/db/data.sqlite
++                    <br />
++                    Windows: %APPDATA%/9router/db/data.sqlite
++                  </p>
+                 </div>
+               </div>
+             </div>
+@@ -94,4 +135,3 @@ export default function GetStarted() {
+     </section>
+   );
+ }
+-
+diff --git a/src/app/landing/components/HeroSection.js b/src/app/landing/components/HeroSection.js
+index cb69116a..3652df8a 100644
+--- a/src/app/landing/components/HeroSection.js
++++ b/src/app/landing/components/HeroSection.js
+@@ -1,47 +1,97 @@
+ "use client";
++import { useState } from "react";
++import { useRouter } from "next/navigation";
++
++const ENDPOINT = "http://localhost:20128/v1";
+ 
+ export default function HeroSection() {
++  const router = useRouter();
++  const [copied, setCopied] = useState(false);
++
++  async function copyEndpoint() {
++    try {
++      await navigator.clipboard.writeText(ENDPOINT);
++      setCopied(true);
++      setTimeout(() => setCopied(false), 2000);
++    } catch {
++      // Clipboard blocked (http origin / permissions) — the URL stays readable.
++      setCopied(false);
++    }
++  }
++
+   return (
+-    <section className="relative pt-32 pb-20 px-6 min-h-[90vh] flex flex-col items-center justify-center overflow-hidden">
+-      {/* Glow effect */}
+-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-[#f97815]/10 rounded-full blur-[120px] pointer-events-none"></div>
+-      
+-      <div className="relative z-10 max-w-4xl w-full text-center flex flex-col items-center gap-8">
+-        {/* Version badge */}
+-        <div className="inline-flex items-center gap-2 rounded-full border border-[#3a2f27] bg-[#23180f]/50 px-3 py-1 text-xs font-medium text-[#f97815]">
+-          <span className="flex h-2 w-2 rounded-full bg-[#f97815] animate-pulse"></span>
+-          v1.0 is now live
+-        </div>
+-
+-        {/* Main heading */}
+-        <h1 className="text-5xl md:text-7xl font-black leading-[1.1] tracking-tight">
+-          One Endpoint for <br/>
+-          <span className="text-[#f97815]">All AI Providers</span>
+-        </h1>
+-
+-        {/* Description */}
+-        <p className="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto font-light">
+-          AI endpoint proxy with web dashboard - A JavaScript port of CLIProxyAPI. Works seamlessly with Claude Code, OpenAI Codex, Cline, RooCode, and other CLI tools.
+-        </p>
+-
+-        {/* CTA Buttons */}
+-        <div className="flex flex-wrap items-center justify-center gap-4 w-full">
+-          <button className="h-12 px-8 rounded-lg bg-[#f97815] hover:bg-[#e0650a] text-[#181411] text-base font-bold transition-all shadow-[0_0_15px_rgba(249,120,21,0.4)] flex items-center gap-2">
+-            <span className="material-symbols-outlined">rocket_launch</span>
+-            Get Started
+-          </button>
+-          <a 
+-            href="https://github.com/decolua/9router" 
+-            target="_blank" 
+-            rel="noopener noreferrer"
+-            className="h-12 px-8 rounded-lg border border-[#3a2f27] bg-[#23180f] hover:bg-[#3a2f27] text-white text-base font-bold transition-all flex items-center gap-2"
+-          >
+-            <span className="material-symbols-outlined">code</span>
+-            View on GitHub
+-          </a>
+-        </div>
++    <section className="relative mx-auto flex max-w-4xl flex-col items-center gap-8 px-6 pt-36 pb-16 text-center">
++      {/* Version badge */}
++      <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 font-mono text-xs text-text-muted shadow-[var(--shadow-soft)]">
++        <span className="size-1.5 rounded-full bg-primary animate-pulse" aria-hidden="true" />
++        v1.0 is now live
++      </p>
++
++      {/* Main heading */}
++      <h1 className="text-4xl font-bold leading-[1.1] tracking-tight text-text-main sm:text-5xl md:text-6xl">
++        One Endpoint for{" "}
++        <span className="text-primary">All AI Providers</span>
++      </h1>
++
++      {/* Description */}
++      <p className="max-w-2xl text-base text-text-muted md:text-lg">
++        AI endpoint proxy with web dashboard - A JavaScript port of CLIProxyAPI. Works seamlessly
++        with Claude Code, OpenAI Codex, Cline, RooCode, and other CLI tools.
++      </p>
++
++      {/* Endpoint motif */}
++      <div className="flex w-full max-w-xl items-center gap-2 rounded-brand border border-border bg-surface px-3 py-2 shadow-[var(--shadow-soft)]">
++        <span
++          className="material-symbols-outlined text-[18px] text-text-subtle"
++          aria-hidden="true"
++        >
++          terminal
++        </span>
++        <span className="sr-only">OpenAI-compatible base URL</span>
++        <code className="flex-1 truncate text-left font-mono text-xs text-text-main sm:text-sm">
++          {ENDPOINT}
++        </code>
++        <button
++          type="button"
++          onClick={copyEndpoint}
++          aria-label="Copy endpoint URL"
++          className="flex size-8 items-center justify-center rounded-brand-sm text-text-muted transition-colors hover:bg-surface-2 hover:text-text-main"
++        >
++          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
++            {copied ? "check" : "content_copy"}
++          </span>
++        </button>
++        {copied && (
++          <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-success">
++            Copied
++          </span>
++        )}
++      </div>
++
++      {/* CTA Buttons */}
++      <div className="flex w-full flex-wrap items-center justify-center gap-3">
++        <button
++          type="button"
++          onClick={() => router.push("/dashboard")}
++          className="inline-flex h-11 items-center justify-center gap-2 rounded-brand bg-primary px-6 text-sm font-semibold text-white shadow-[var(--shadow-soft)] transition-colors hover:bg-primary-hover"
++        >
++          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
++            rocket_launch
++          </span>
++          Get Started
++        </button>
++        <a
++          href="https://github.com/decolua/9router"
++          target="_blank"
++          rel="noopener noreferrer"
++          className="inline-flex h-11 items-center justify-center gap-2 rounded-brand border border-border bg-surface px-6 text-sm font-semibold text-text-main transition-colors hover:border-primary/40 hover:bg-surface-2"
++        >
++          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
++            code
++          </span>
++          View on GitHub
++        </a>
+       </div>
+     </section>
+   );
+ }
+-
+diff --git a/src/app/landing/components/HowItWorks.js b/src/app/landing/components/HowItWorks.js
+index c9b2b7a7..6352847d 100644
+--- a/src/app/landing/components/HowItWorks.js
++++ b/src/app/landing/components/HowItWorks.js
+@@ -1,66 +1,90 @@
+ "use client";
+ 
++const STEPS = [
++  {
++    step: "01",
++    icon: "terminal",
++    title: "CLI & SDKs",
++    desc: "Your requests start from your favorite tools or our unified SDK. Just change the base URL.",
++    align: "md:items-start md:text-left",
++  },
++  {
++    step: "02",
++    icon: "hub",
++    title: "9Router Hub",
++    desc: "Our engine analyzes the prompt, checks provider health, and routes for lowest latency or cost.",
++    align: "md:items-center md:text-center",
++    accent: true,
++  },
++  {
++    step: "03",
++    icon: "dns",
++    title: "AI Providers",
++    desc: "The request is fulfilled by OpenAI, Anthropic, Gemini, or others instantly.",
++    align: "md:items-end md:text-right",
++  },
++];
++
+ export default function HowItWorks() {
+   return (
+-    <section className="py-24 border-y border-[#3a2f27] bg-[#23180f]/30" id="how-it-works">
+-      <div className="max-w-7xl mx-auto px-6">
+-        <div className="mb-16">
+-          <h2 className="text-3xl md:text-4xl font-bold mb-4">How 9Router Works</h2>
+-          <p className="text-gray-400 max-w-xl text-lg">
+-            Data flows seamlessly from your application through our intelligent routing layer to the best provider for the job.
++    <section
++      className="border-y border-border bg-bg-alt px-6 py-24"
++      id="how-it-works"
++    >
++      <div className="mx-auto max-w-7xl">
++        <div className="mb-12 max-w-xl">
++          <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-text-subtle">
++            Architecture
++          </p>
++          <h2 className="mt-3 text-3xl font-bold tracking-tight text-text-main md:text-4xl">
++            How 9Router Works
++          </h2>
++          <p className="mt-3 text-base text-text-muted md:text-lg">
++            Data flows seamlessly from your application through our intelligent routing layer to the
++            best provider for the job.
+           </p>
+         </div>
+-        
+-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+-          {/* Connection line */}
+-          <div className="hidden md:block absolute top-12 left-[16%] right-[16%] h-[2px] bg-linear-to-r from-gray-700 via-[#f97815] to-gray-700 -z-10"></div>
+-          
+-          {/* Step 1: CLI & SDKs */}
+-          <div className="flex flex-col gap-6 relative group">
+-            <div className="w-24 h-24 rounded-2xl bg-[#181411] border border-[#3a2f27] flex items-center justify-center shadow-xl group-hover:border-gray-500 transition-colors z-10 mx-auto md:mx-0">
+-              <span className="material-symbols-outlined text-4xl text-gray-300">terminal</span>
+-            </div>
+-            <div>
+-              <h3 className="text-xl font-bold mb-2">1. CLI &amp; SDKs</h3>
+-              <p className="text-sm text-gray-400">
+-                Your requests start from your favorite tools or our unified SDK. Just change the base URL.
+-              </p>
+-            </div>
+-          </div>
+ 
+-          {/* Step 2: 9Router Hub */}
+-          <div className="flex flex-col gap-6 relative group md:items-center md:text-center">
+-            <div className="w-24 h-24 rounded-2xl bg-[#181411] border-2 border-[#f97815] flex items-center justify-center shadow-[0_0_30px_rgba(249,120,21,0.2)] z-10 mx-auto">
+-              <span className="material-symbols-outlined text-4xl text-[#f97815] animate-pulse">hub</span>
+-            </div>
+-            <div>
+-              <h3 className="text-xl font-bold mb-2 text-[#f97815]">2. 9Router Hub</h3>
+-              <p className="text-sm text-gray-400">
+-                Our engine analyzes the prompt, checks provider health, and routes for lowest latency or cost.
+-              </p>
+-            </div>
+-          </div>
++        <div className="relative grid grid-cols-1 gap-10 md:grid-cols-3">
++          {/* Hairline connector between the step markers */}
++          <div
++            className="pointer-events-none absolute left-[16%] right-[16%] top-[22px] hidden h-px bg-border md:block"
++            aria-hidden="true"
++          />
+ 
+-          {/* Step 3: AI Providers */}
+-          <div className="flex flex-col gap-6 relative group md:items-end md:text-right">
+-            <div className="w-24 h-24 rounded-2xl bg-[#181411] border border-[#3a2f27] flex items-center justify-center shadow-xl group-hover:border-gray-500 transition-colors z-10 mx-auto md:mx-0">
+-              <div className="grid grid-cols-2 gap-2">
+-                <div className="w-6 h-6 rounded bg-white/10"></div>
+-                <div className="w-6 h-6 rounded bg-white/10"></div>
+-                <div className="w-6 h-6 rounded bg-white/10"></div>
+-                <div className="w-6 h-6 rounded bg-white/10"></div>
++          {STEPS.map((item) => (
++            <div key={item.title} className={`relative flex flex-col gap-5 ${item.align}`}>
++              <div className="flex items-center gap-3">
++                <span
++                  className="flex size-11 shrink-0 items-center justify-center rounded-brand-lg border border-border bg-surface text-text-muted shadow-[var(--shadow-soft)]"
++                  aria-hidden="true"
++                >
++                  <span
++                    className={`material-symbols-outlined text-[22px] ${
++                      item.accent ? "text-primary" : ""
++                    }`}
++                  >
++                    {item.icon}
++                  </span>
++                </span>
++                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-text-subtle">
++                  Step {item.step}
++                </span>
++              </div>
++              <div>
++                <h3
++                  className={`mb-2 text-lg font-semibold ${
++                    item.accent ? "text-primary" : "text-text-main"
++                  }`}
++                >
++                  {item.title}
++                </h3>
++                <p className="text-sm leading-relaxed text-text-muted">{item.desc}</p>
+               </div>
+             </div>
+-            <div>
+-              <h3 className="text-xl font-bold mb-2">3. AI Providers</h3>
+-              <p className="text-sm text-gray-400">
+-                The request is fulfilled by OpenAI, Anthropic, Gemini, or others instantly.
+-              </p>
+-            </div>
+-          </div>
++          ))}
+         </div>
+       </div>
+     </section>
+   );
+ }
+-
+diff --git a/src/app/landing/components/Navigation.js b/src/app/landing/components/Navigation.js
+index ba552d63..db9c678f 100644
+--- a/src/app/landing/components/Navigation.js
++++ b/src/app/landing/components/Navigation.js
+@@ -2,64 +2,121 @@
+ import { useState } from "react";
+ import { useRouter } from "next/navigation";
+ 
++const NAV_LINKS = [
++  { label: "Features", href: "#features" },
++  { label: "How it Works", href: "#how-it-works" },
++  {
++    label: "Docs",
++    href: "https://github.com/decolua/9router#readme",
++    external: true,
++  },
++  {
++    label: "GitHub",
++    href: "https://github.com/decolua/9router",
++    external: true,
++    trailingIcon: "open_in_new",
++  },
++];
++
+ export default function Navigation() {
+   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+   const router = useRouter();
+ 
++  const linkClass =
++    "text-sm font-medium text-text-muted transition-colors hover:text-text-main";
++
+   return (
+-    <nav className="fixed top-0 z-50 w-full bg-[#181411]/80 backdrop-blur-md border-b border-[#3a2f27]">
+-      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
++    <nav className="fixed top-0 z-50 w-full border-b border-border bg-bg/80 backdrop-blur-md">
++      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+         {/* Logo */}
+         <button
+           type="button"
+-          className="flex items-center gap-3 cursor-pointer bg-transparent border-none p-0"
++          className="flex items-center gap-2.5 border-none bg-transparent p-0"
+           onClick={() => router.push("/")}
+           aria-label="Navigate to home"
+         >
+-          <div className="size-8 rounded bg-linear-to-br from-[#f97815] to-orange-700 flex items-center justify-center text-white">
++          <span
++            className="flex size-8 items-center justify-center rounded-brand border border-primary/30 bg-primary/10 text-primary"
++            aria-hidden="true"
++          >
+             <span className="material-symbols-outlined text-[20px]">hub</span>
+-          </div>
+-          <h2 className="text-white text-xl font-bold tracking-tight">9Router</h2>
++          </span>
++          <span className="text-lg font-bold tracking-tight text-text-main">9Router</span>
+         </button>
+ 
+         {/* Desktop menu */}
+-        <div className="hidden md:flex items-center gap-8">
+-          <a className="text-gray-300 hover:text-white text-sm font-medium transition-colors" href="#features">Features</a>
+-          <a className="text-gray-300 hover:text-white text-sm font-medium transition-colors" href="#how-it-works">How it Works</a>
+-          <a className="text-gray-300 hover:text-white text-sm font-medium transition-colors" href="https://github.com/decolua/9router#readme" target="_blank" rel="noopener noreferrer">Docs</a>
+-          <a className="text-gray-300 hover:text-white text-sm font-medium transition-colors flex items-center gap-1" href="https://github.com/decolua/9router" target="_blank" rel="noopener noreferrer">
+-            GitHub <span className="material-symbols-outlined text-[14px]">open_in_new</span>
+-          </a>
++        <div className="hidden items-center gap-8 md:flex">
++          {NAV_LINKS.map((link) => (
++            <a
++              key={link.label}
++              className={`${linkClass} flex items-center gap-1`}
++              href={link.href}
++              {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
++            >
++              {link.label}
++              {link.trailingIcon && (
++                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
++                  {link.trailingIcon}
++                </span>
++              )}
++            </a>
++          ))}
+         </div>
+ 
+         {/* CTA + Mobile menu */}
+-        <div className="flex items-center gap-4">
+-          <button 
++        <div className="flex items-center gap-2">
++          <button
++            type="button"
+             onClick={() => router.push("/dashboard")}
+-            className="hidden sm:flex h-9 items-center justify-center rounded-lg px-4 bg-[#f97815] hover:bg-[#e0650a] transition-all text-[#181411] text-sm font-bold shadow-[0_0_15px_rgba(249,120,21,0.4)] hover:shadow-[0_0_20px_rgba(249,120,21,0.6)]"
++            className="hidden h-9 items-center justify-center rounded-brand bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover sm:flex"
+           >
+             Get Started
+           </button>
+-          <button 
+-            className="md:hidden text-white"
++          <button
++            type="button"
++            className="-mr-2 flex size-11 items-center justify-center rounded-brand text-text-main transition-colors hover:bg-surface-2 md:hidden"
+             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
++            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
++            aria-expanded={mobileMenuOpen}
++            aria-controls="landing-mobile-menu"
+           >
+-            <span className="material-symbols-outlined">{mobileMenuOpen ? "close" : "menu"}</span>
++            <span className="material-symbols-outlined" aria-hidden="true">
++              {mobileMenuOpen ? "close" : "menu"}
++            </span>
+           </button>
+         </div>
+       </div>
+ 
+       {/* Mobile menu dropdown */}
+       {mobileMenuOpen && (
+-        <div className="md:hidden border-t border-[#3a2f27] bg-[#181411]/95 backdrop-blur-md">
+-          <div className="flex flex-col gap-4 p-6">
+-            <a className="text-gray-300 hover:text-white text-sm font-medium transition-colors" href="#features" onClick={() => setMobileMenuOpen(false)}>Features</a>
+-            <a className="text-gray-300 hover:text-white text-sm font-medium transition-colors" href="#how-it-works" onClick={() => setMobileMenuOpen(false)}>How it Works</a>
+-            <a className="text-gray-300 hover:text-white text-sm font-medium transition-colors" href="https://github.com/decolua/9router#readme" target="_blank" rel="noopener noreferrer">Docs</a>
+-            <a className="text-gray-300 hover:text-white text-sm font-medium transition-colors" href="https://github.com/decolua/9router" target="_blank" rel="noopener noreferrer">GitHub</a>
+-            <button 
+-              onClick={() => router.push("/dashboard")}
+-              className="h-9 rounded-lg bg-[#f97815] hover:bg-[#e0650a] text-[#181411] text-sm font-bold"
++        <div
++          id="landing-mobile-menu"
++          className="fade-in border-t border-border bg-surface md:hidden"
++        >
++          <div className="flex flex-col gap-1 p-4">
++            {NAV_LINKS.map((link) => (
++              <a
++                key={link.label}
++                className="flex min-h-11 items-center rounded-brand px-3 text-sm font-medium text-text-muted transition-colors hover:bg-surface-2 hover:text-text-main"
++                href={link.href}
++                onClick={() => setMobileMenuOpen(false)}
++                {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
++              >
++                {link.label}
++                {link.trailingIcon && (
++                  <span className="material-symbols-outlined ml-1 text-[14px]" aria-hidden="true">
++                    {link.trailingIcon}
++                  </span>
++                )}
++              </a>
++            ))}
++            <button
++              type="button"
++              onClick={() => {
++                setMobileMenuOpen(false);
++                router.push("/dashboard");
++              }}
++              className="mt-2 flex h-11 w-full items-center justify-center rounded-brand bg-primary text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+             >
+               Get Started
+             </button>
+@@ -69,4 +126,3 @@ export default function Navigation() {
+     </nav>
+   );
+ }
+-
+diff --git a/src/app/landing/page.js b/src/app/landing/page.js
+index 78b09050..327b3fdd 100644
+--- a/src/app/landing/page.js
++++ b/src/app/landing/page.js
+@@ -2,6 +2,7 @@
+ import { useRouter } from "next/navigation";
+ import Navigation from "./components/Navigation";
+ import HeroSection from "./components/HeroSection";
++import AnimatedBackground from "./components/AnimatedBackground";
+ import FlowAnimation from "./components/FlowAnimation";
+ import HowItWorks from "./components/HowItWorks";
+ import Features from "./components/Features";
+@@ -11,96 +12,69 @@ import Footer from "./components/Footer";
+ export default function LandingPage() {
+   const router = useRouter();
+   return (
+-    <div className="relative text-white font-sans overflow-x-hidden antialiased selection:bg-[#f97815] selection:text-white">
+-      {/* Animated Background */}
+-      <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none bg-[#181411]">
+-        {/* Grid pattern */}
+-        <div className="absolute inset-0 opacity-[0.06]" style={{
+-          backgroundImage: `linear-gradient(to right, #f97815 1px, transparent 1px), linear-gradient(to bottom, #f97815 1px, transparent 1px)`,
+-          backgroundSize: '50px 50px'
+-        }}></div>
+-        
+-        {/* Animated gradient orbs */}
+-        <div className="absolute top-0 left-1/4 w-[700px] h-[700px] bg-[#f97815]/12 rounded-full blur-[130px] animate-blob"></div>
+-        <div className="absolute top-1/3 right-1/4 w-[600px] h-[600px] bg-purple-500/10 rounded-full blur-[130px] animate-blob" style={{ animationDelay: '2s', animationDuration: '22s' }}></div>
+-        <div className="absolute bottom-0 left-1/2 w-[650px] h-[650px] bg-blue-500/8 rounded-full blur-[130px] animate-blob" style={{ animationDelay: '4s', animationDuration: '25s' }}></div>
+-        
+-        {/* Vignette effect */}
+-        <div className="absolute inset-0" style={{
+-          background: 'radial-gradient(circle at center, transparent 0%, rgba(24, 20, 17, 0.4) 100%)'
+-        }}></div>
+-      </div>
++    <div className="relative min-h-screen bg-bg font-sans text-text-main antialiased overflow-x-hidden">
++      <AnimatedBackground />
+ 
+       <div className="relative z-10">
+         <Navigation />
+-        
++
+         <main>
+-          {/* Hero with Flow Animation */}
+-          <div className="relative">
+-          <HeroSection />
+-          <div className="flex justify-center pb-20">
+-            <FlowAnimation />
+-          </div>
+-        </div>
+-        
+-        <GetStarted />
+-        <HowItWorks />
+-        <Features />
+-        
+-        {/* CTA Section */}
+-        <section className="py-32 px-6 relative overflow-hidden">
+-          <div className="absolute inset-0 bg-linear-to-t from-[#f97815]/5 to-transparent pointer-events-none"></div>
+-          <div className="max-w-4xl mx-auto text-center relative z-10">
+-            <h2 className="text-4xl md:text-5xl font-black mb-6">Ready to Simplify Your AI Infrastructure?</h2>
+-            <p className="text-xl text-gray-400 mb-10 max-w-2xl mx-auto">
+-              Join developers who are streamlining their AI integrations with 9Router. Open source and free to start.
+-            </p>
+-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+-              <button 
+-                onClick={() => router.push("/dashboard")}
+-                className="w-full sm:w-auto h-14 px-10 rounded-lg bg-[#f97815] hover:bg-[#e0650a] text-[#181411] text-lg font-bold transition-all shadow-[0_0_20px_rgba(249,120,21,0.5)]"
+-              >
+-                Start Free
+-              </button>
+-              <button 
+-                onClick={() => window.open("https://github.com/decolua/9router#readme", "_blank")}
+-                className="w-full sm:w-auto h-14 px-10 rounded-lg border border-[#3a2f27] hover:bg-[#23180f] text-white text-lg font-bold transition-all"
+-              >
+-                Read Documentation
+-              </button>
++          {/* Hero with Flow Animation — gets the faint grid backdrop */}
++          <div className="relative border-b border-border">
++            <div className="landing-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
++            <div className="relative">
++              <HeroSection />
++              <div className="flex justify-center px-6 pb-20">
++                <FlowAnimation />
++              </div>
+             </div>
+           </div>
+-        </section>
++
++          <GetStarted />
++          <HowItWorks />
++          <Features />
++
++          {/* CTA Section */}
++          <section className="relative border-t border-border bg-bg-alt px-6 py-28">
++            <div className="mx-auto max-w-3xl text-center">
++              <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-text-subtle">
++                Get Started
++              </p>
++              <h2 className="mt-4 text-3xl font-bold tracking-tight text-text-main md:text-4xl">
++                Ready to Simplify Your AI Infrastructure?
++              </h2>
++              <p className="mx-auto mt-4 max-w-2xl text-base text-text-muted md:text-lg">
++                Join developers who are streamlining their AI integrations with 9Router. Open source
++                and free to start.
++              </p>
++              <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
++                <button
++                  type="button"
++                  onClick={() => router.push("/dashboard")}
++                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-brand bg-primary px-6 text-sm font-semibold text-white shadow-[var(--shadow-soft)] transition-colors hover:bg-primary-hover sm:w-auto"
++                >
++                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
++                    rocket_launch
++                  </span>
++                  Start Free
++                </button>
++                <button
++                  type="button"
++                  onClick={() => window.open("https://github.com/decolua/9router#readme", "_blank")}
++                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-brand border border-border bg-surface px-6 text-sm font-semibold text-text-main transition-colors hover:border-primary/40 hover:bg-surface-2 sm:w-auto"
++                >
++                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
++                    menu_book
++                  </span>
++                  Read Documentation
++                </button>
++              </div>
++            </div>
++          </section>
+         </main>
+-        
++
+         <Footer />
+       </div>
+-      
+-      {/* Global styles for keyframes */}
+-      <style jsx global>{`
+-        @keyframes float {
+-          0%, 100% { transform: translateY(0); }
+-          50% { transform: translateY(-10px); }
+-        }
+-        @keyframes dash {
+-          to { stroke-dashoffset: -20; }
+-        }
+-        @keyframes blob {
+-          0%, 100% { 
+-            transform: translate(0, 0) scale(1);
+-          }
+-          33% { 
+-            transform: translate(30px, -50px) scale(1.1);
+-          }
+-          66% { 
+-            transform: translate(-20px, 20px) scale(0.9);
+-          }
+-        }
+-        .animate-blob {
+-          animation: blob 20s ease-in-out infinite;
+-        }
+-      `}</style>
+     </div>
+   );
+ }
+-
+diff --git a/src/app/layout.js b/src/app/layout.js
+index a6534188..4b9b63b2 100644
+--- a/src/app/layout.js
++++ b/src/app/layout.js
+@@ -25,7 +25,7 @@ export const metadata = {
+ };
+ 
+ export const viewport = {
+-  themeColor: "#0a0a0a",
++  themeColor: "#0b0f14",
+ };
+ 
+ export default function RootLayout({ children }) {
+diff --git a/src/app/login/page.js b/src/app/login/page.js
+index a1762678..e7e27a8f 100644
+--- a/src/app/login/page.js
++++ b/src/app/login/page.js
+@@ -140,23 +140,33 @@ export default function LoginPage() {
+   // Show loading state while checking password
+   if (hasPassword === null) {
+     return (
+-      <div className="min-h-screen flex items-center justify-center bg-bg p-4">
+-        <div className="text-center">
+-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+-          <p className="text-text-muted mt-4">Loading...</p>
++      <main className="flex min-h-screen items-center justify-center bg-bg p-4">
++        <div className="flex flex-col items-center gap-3">
++          <span
++            className="size-8 animate-spin rounded-full border-2 border-border border-t-primary"
++            aria-hidden="true"
++          />
++          <p className="text-sm text-text-muted">Loading...</p>
+         </div>
+-      </div>
++      </main>
+     );
+   }
+ 
+   return (
+-    <div className="min-h-screen flex items-center justify-center bg-bg p-4 relative overflow-hidden">
++    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-bg p-4">
+       {/* Faint grid background */}
+       <div className="landing-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
+-      <div className="relative z-10 w-full max-w-md">
+-        <div className="text-center mb-8">
+-          <h1 className="text-3xl font-bold text-primary mb-2">9Router</h1>
+-          <p className="text-text-muted">
++
++      <div className="relative z-10 w-full max-w-sm">
++        <div className="mb-6 flex flex-col items-center text-center">
++          <span
++            className="mb-3 flex size-10 items-center justify-center rounded-brand-lg border border-primary/30 bg-primary/10 text-primary"
++            aria-hidden="true"
++          >
++            <span className="material-symbols-outlined text-[22px]">hub</span>
++          </span>
++          <h1 className="text-xl font-bold tracking-tight text-text-main">9Router</h1>
++          <p className="mt-1 text-sm text-text-muted">
+             {samlAvailable
+               ? "Sign in with SAML 2.0 Single Sign-On"
+               : oidcAvailable
+@@ -165,15 +175,21 @@ export default function LoginPage() {
+           </p>
+         </div>
+ 
+-        <Card>
++        <Card padding="md" className="border-border shadow-[var(--shadow-elevated)]">
+           {mustChange ? (
+             <form onSubmit={handleSetNewPassword} className="flex flex-col gap-4">
+-              <p className="text-sm text-amber-600 dark:text-amber-400 text-center">
++              <p className="flex items-start gap-2 rounded-brand border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">
++                <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
++                  shield
++                </span>
+                 Set a new password before accessing the dashboard remotely.
+               </p>
+               <div className="flex flex-col gap-2">
+-                <label className="text-sm font-medium">New password</label>
++                <label htmlFor="new-password" className="text-sm font-medium text-text-main">
++                  New password
++                </label>
+                 <Input
++                  id="new-password"
+                   type="password"
+                   placeholder="Enter new password"
+                   value={newPassword}
+@@ -181,7 +197,14 @@ export default function LoginPage() {
+                   required
+                   autoFocus
+                 />
+-                {error && <p className="text-xs text-red-500">{error}</p>}
++                {error && (
++                  <p className="flex items-center gap-1 text-xs text-danger">
++                    <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
++                      error
++                    </span>
++                    {error}
++                  </p>
++                )}
+               </div>
+               <Button type="submit" variant="primary" className="w-full" loading={loading} disabled={!newPassword}>
+                 Set password
+@@ -201,25 +224,28 @@ export default function LoginPage() {
+               </Button>
+             )}
+ 
+-            {ssoAvailable && passwordAvailable && <div className="h-px bg-border/60" />}
++            {ssoAvailable && passwordAvailable && <div className="h-px bg-border" />}
+ 
+             {passwordAvailable ? (
+               <form onSubmit={handleLogin} className="flex flex-col gap-4">
+                 {isSsoEnabled && !ssoAvailable && (
+-                  <p className="text-xs text-amber-600 dark:text-amber-400 text-center">
++                  <p className="rounded-brand border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">
+                     {activeSsoType === "saml" ? "SAML SSO" : "OIDC"} login is enabled, but configuration is incomplete. Password login is still available for recovery.
+                   </p>
+                 )}
+ 
+                 {authMode === "both" && ssoAvailable && (
+-                  <p className="text-xs text-text-muted text-center">
++                  <p className="text-center text-xs text-text-muted">
+                     Password and {activeSsoType === "saml" ? "SAML SSO" : "OIDC"} login are both enabled.
+                   </p>
+                 )}
+ 
+                 <div className="flex flex-col gap-2">
+-                  <label className="text-sm font-medium">Password</label>
++                  <label htmlFor="password" className="text-sm font-medium text-text-main">
++                    Password
++                  </label>
+                   <Input
++                    id="password"
+                     type="password"
+                     placeholder="Enter password"
+                     value={password}
+@@ -227,15 +253,26 @@ export default function LoginPage() {
+                     required
+                     autoFocus={!oidcAvailable}
+                   />
+-                  {error && <p className="text-xs text-red-500">{error}</p>}
++                  {error && (
++                    <p className="flex items-center gap-1 text-xs text-danger" role="alert">
++                      <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
++                        error
++                      </span>
++                      {error}
++                    </p>
++                  )}
+                   {retryAfter > 0 && (
+-                    <p className="text-xs text-amber-600 dark:text-amber-400">
++                    <p className="text-xs text-warning">
+                       Locked. Retry in <span className="font-mono">{retryAfter}s</span>.
+                     </p>
+                   )}
+                   {resetHint && (
+                     <p className="text-xs text-text-muted">
+-                      Forgot password? Open <code className="bg-sidebar px-1 rounded">9router</code> CLI on the host → <b>Settings</b> → <b>Reset Password to Default</b>.
++                      Forgot password? Open{" "}
++                      <code className="rounded-brand-sm bg-surface-2 px-1 font-mono text-[11px] text-text-main">
++                        9router
++                      </code>{" "}
++                      CLI on the host → <b>Settings</b> → <b>Reset Password to Default</b>.
+                     </p>
+                   )}
+                 </div>
+@@ -250,22 +287,40 @@ export default function LoginPage() {
+                   {retryAfter > 0 ? `Wait ${retryAfter}s` : "Login"}
+                 </Button>
+ 
+-                <p className="text-xs text-center text-text-muted mt-2">
+-                  Default password is <code className="bg-sidebar px-1 rounded">123456</code>
++                <p className="mt-1 text-center text-xs text-text-muted">
++                  Default password is{" "}
++                  <code className="rounded-brand-sm bg-surface-2 px-1 font-mono text-[11px] text-text-main">
++                    123456
++                  </code>
+                 </p>
+                 {hasPassword === false && (
+-                  <p className="text-xs text-center text-amber-600 dark:text-amber-400">
+-                    Security risk: no password set. You will be asked to set one when logging in remotely.
++                  <p className="flex items-start gap-2 rounded-brand border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
++                    <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
++                      warning
++                    </span>
++                    Security risk: no password set. You will be asked to set one when logging in
++                    remotely.
+                   </p>
+                 )}
+               </form>
+             ) : (
+-              error && <p className="text-xs text-red-500">{error}</p>
++              error && (
++                <p className="flex items-center gap-1 text-xs text-danger" role="alert">
++                  <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
++                    error
++                  </span>
++                  {error}
++                </p>
++              )
+             )}
+           </div>
+           )}
+         </Card>
++
++        <p className="mt-6 text-center font-mono text-[10px] uppercase tracking-[0.08em] text-text-subtle">
++          OpenAI-compatible · /v1
++        </p>
+       </div>
+-    </div>
++    </main>
+   );
+ }
+diff --git a/src/app/manifest.js b/src/app/manifest.js
+index 6ad46da7..075417fd 100644
+--- a/src/app/manifest.js
++++ b/src/app/manifest.js
+@@ -5,8 +5,8 @@ export default function manifest() {
+     description: 'One endpoint for all your AI providers. Manage keys, monitor usage, and scale effortlessly.',
+     start_url: '/',
+     display: 'standalone',
+-    background_color: '#0a0a0a',
+-    theme_color: '#0a0a0a',
++    background_color: '#0b0f14',
++    theme_color: '#0b0f14',
+     orientation: 'portrait-primary',
+     icons: [
+       {
