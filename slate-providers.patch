@@ -1,0 +1,940 @@
+diff --git a/src/app/(dashboard)/dashboard/combos/page.js b/src/app/(dashboard)/dashboard/combos/page.js
+index 3250718d..f6ca3f41 100644
+--- a/src/app/(dashboard)/dashboard/combos/page.js
++++ b/src/app/(dashboard)/dashboard/combos/page.js
+@@ -693,7 +693,7 @@ function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], cop
+                 <span className="text-xs text-text-muted italic">No models</span>
+               ) : (
+                 combo.models.slice(0, 3).map((model, index) => (
+-                  <code key={index} className="inline-flex items-center gap-1 rounded bg-black/5 px-1.5 py-0.5 font-mono text-xs text-text-muted dark:bg-white/5">
++                  <code key={index} className="inline-flex items-center gap-1 rounded bg-surface-2 px-1.5 py-0.5 font-mono text-xs text-text-muted">
+                     <span>{model}</span>
+                     <CapacityBadges caps={
+                       comboByName[model]
+@@ -729,7 +729,7 @@ function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], cop
+                 {judge && (
+                   <button
+                     onClick={() => onSetStrategy({ judgeModel: "" })}
+-                    className="p-0.5 rounded text-text-muted hover:text-red-500 hover:bg-red-500/10 transition-colors"
++                    className="p-0.5 rounded text-text-muted hover:text-danger hover:bg-danger/10 transition-colors"
+                     title="Reset judge to Auto"
+                   >
+                     <span className="material-symbols-outlined text-[13px]">close</span>
+@@ -804,7 +804,7 @@ function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], cop
+           <div className="grid grid-cols-3 gap-1 sm:flex">
+             <button
+               onClick={(e) => { e.stopPropagation(); onCopy(combo.name, `combo-${combo.id}`); }}
+-              className="flex flex-col items-center rounded px-2 py-1 text-text-muted transition-colors hover:bg-black/5 hover:text-primary dark:hover:bg-white/5"
++              className="flex flex-col items-center rounded px-2 py-1 text-text-muted transition-colors hover:bg-surface-3 hover:text-primary"
+               title="Copy combo name"
+             >
+               <span className="material-symbols-outlined text-[18px]">
+@@ -814,7 +814,7 @@ function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], cop
+             </button>
+             <button
+               onClick={onEdit}
+-              className="flex flex-col items-center rounded px-2 py-1 text-text-muted transition-colors hover:bg-black/5 hover:text-primary dark:hover:bg-white/5"
++              className="flex flex-col items-center rounded px-2 py-1 text-text-muted transition-colors hover:bg-surface-3 hover:text-primary"
+               title="Edit"
+             >
+               <span className="material-symbols-outlined text-[18px]">edit</span>
+@@ -822,7 +822,7 @@ function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], cop
+             </button>
+             <button
+               onClick={onDelete}
+-              className="flex flex-col items-center rounded px-2 py-1 text-red-500 transition-colors hover:bg-red-500/10"
++              className="flex flex-col items-center rounded px-2 py-1 text-danger transition-colors hover:bg-danger/10"
+               title="Delete"
+             >
+               <span className="material-symbols-outlined text-[18px]">delete</span>
+@@ -1105,7 +1105,7 @@ function ModelItem({ id, index, model, isFirst, isLast, onEdit, onMoveUp, onMove
+     <div
+       ref={setNodeRef}
+       style={style}
+-      className={`group flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 bg-black/[0.02] hover:bg-black/[0.04] dark:bg-white/[0.02] dark:hover:bg-white/[0.04] transition-colors ${isDragging ? "shadow-md ring-1 ring-primary/30" : ""}`}
++      className={`group flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 bg-surface-2 hover:bg-surface-3 transition-colors ${isDragging ? "shadow-md ring-1 ring-primary/30" : ""}`}
+     >
+       {/* Drag handle */}
+       <button
+@@ -1133,11 +1133,11 @@ function ModelItem({ id, index, model, isFirst, isLast, onEdit, onMoveUp, onMove
+           onChange={(e) => setDraft(e.target.value)}
+           onBlur={commit}
+           onKeyDown={handleKeyDown}
+-          className="min-w-0 flex-1 rounded border border-primary/40 bg-white px-1.5 py-0.5 font-mono text-xs text-text-main outline-none dark:bg-black/20"
++          className="min-w-0 flex-1 rounded border border-primary/40 bg-surface px-1.5 py-0.5 font-mono text-xs text-text-main outline-none"
+         />
+       ) : (
+         <div
+-          className="min-w-0 flex-1 cursor-text truncate rounded px-1.5 py-0.5 font-mono text-xs text-text-main hover:bg-black/5 dark:hover:bg-white/5"
++          className="min-w-0 flex-1 cursor-text truncate rounded px-1.5 py-0.5 font-mono text-xs text-text-main hover:bg-surface-3"
+           onClick={() => setEditing(true)}
+           title="Click to edit"
+         >
+@@ -1150,7 +1150,7 @@ function ModelItem({ id, index, model, isFirst, isLast, onEdit, onMoveUp, onMove
+         <button
+           onClick={onMoveUp}
+           disabled={isFirst}
+-          className={`p-0.5 rounded ${isFirst ? "text-text-muted/20 cursor-not-allowed" : "text-text-muted hover:text-primary hover:bg-black/5 dark:hover:bg-white/5"}`}
++          className={`p-0.5 rounded ${isFirst ? "text-text-muted/20 cursor-not-allowed" : "text-text-muted hover:text-primary hover:bg-surface-3"}`}
+           title="Move up"
+         >
+           <span className="material-symbols-outlined text-[12px]">arrow_upward</span>
+@@ -1158,7 +1158,7 @@ function ModelItem({ id, index, model, isFirst, isLast, onEdit, onMoveUp, onMove
+         <button
+           onClick={onMoveDown}
+           disabled={isLast}
+-          className={`p-0.5 rounded ${isLast ? "text-text-muted/20 cursor-not-allowed" : "text-text-muted hover:text-primary hover:bg-black/5 dark:hover:bg-white/5"}`}
++          className={`p-0.5 rounded ${isLast ? "text-text-muted/20 cursor-not-allowed" : "text-text-muted hover:text-primary hover:bg-surface-3"}`}
+           title="Move down"
+         >
+           <span className="material-symbols-outlined text-[12px]">arrow_downward</span>
+@@ -1168,7 +1168,7 @@ function ModelItem({ id, index, model, isFirst, isLast, onEdit, onMoveUp, onMove
+       {/* Remove */}
+       <button
+         onClick={onRemove}
+-        className="p-0.5 hover:bg-red-500/10 rounded text-text-muted hover:text-red-500 transition-all"
++        className="p-0.5 hover:bg-danger/10 rounded text-text-muted hover:text-danger transition-all"
+         title="Remove"
+       >
+         <span className="material-symbols-outlined text-[12px]">close</span>
+@@ -1304,7 +1304,7 @@ function ComboFormModal({ isOpen, combo, onClose, onSave, activeProviders, kindF
+             <label className="text-sm font-medium mb-1.5 block">Models</label>
+ 
+             {models.length === 0 ? (
+-              <div className="text-center py-4 border border-dashed border-black/10 dark:border-white/10 rounded-lg bg-black/[0.01] dark:bg-white/[0.01]">
++              <div className="text-center py-4 border border-dashed border-border rounded-lg bg-surface-2">
+                 <span className="material-symbols-outlined text-text-muted text-xl mb-1">layers</span>
+                 <p className="text-xs text-text-muted">No models added yet</p>
+               </div>
+@@ -1338,7 +1338,7 @@ function ComboFormModal({ isOpen, combo, onClose, onSave, activeProviders, kindF
+             {/* Add Model button */}
+             <button
+               onClick={() => setShowModelSelect(true)}
+-              className="w-full mt-2 py-2 border border-dashed border-black/10 dark:border-white/10 rounded-lg text-xs text-primary font-medium hover:text-primary hover:border-primary/50 transition-colors flex items-center justify-center gap-1"
++              className="w-full mt-2 py-2 border border-dashed border-border rounded-lg text-xs text-primary font-medium hover:text-primary hover:border-primary/50 transition-colors flex items-center justify-center gap-1"
+             >
+               <span className="material-symbols-outlined text-[16px]">add</span>
+               Add Model
+diff --git a/src/app/(dashboard)/dashboard/providers/[id]/AddApiKeyModal.js b/src/app/(dashboard)/dashboard/providers/[id]/AddApiKeyModal.js
+index b6b92795..d745772c 100644
+--- a/src/app/(dashboard)/dashboard/providers/[id]/AddApiKeyModal.js
++++ b/src/app/(dashboard)/dashboard/providers/[id]/AddApiKeyModal.js
+@@ -274,7 +274,7 @@ export default function AddApiKeyModal({ isOpen, provider, providerName, isCompa
+               onChange={(e) => setBulkText(e.target.value)}
+             />
+             {bulkResult && (
+-              <div className={`text-sm font-medium ${bulkResult.failed > 0 ? "text-yellow-400" : "text-green-400"}`}>
++              <div className={`text-sm font-medium ${bulkResult.failed > 0 ? "text-warning" : "text-success"}`}>
+                 ✓ {bulkResult.success} added{bulkResult.failed > 0 ? `, ✗ ${bulkResult.failed} failed` : ""}
+               </div>
+             )}
+@@ -389,7 +389,7 @@ export default function AddApiKeyModal({ isOpen, provider, providerName, isCompa
+           </Badge>
+         )}
+         {error && (
+-          <p className="text-xs text-red-500 break-words">{error}</p>
++          <p className="text-xs text-danger break-words">{error}</p>
+         )}
+         {isCompatible && (
+           <p className="text-xs text-text-muted">
+diff --git a/src/app/(dashboard)/dashboard/providers/[id]/AddCustomModelModal.js b/src/app/(dashboard)/dashboard/providers/[id]/AddCustomModelModal.js
+index 5ebd9dde..97df965f 100644
+--- a/src/app/(dashboard)/dashboard/providers/[id]/AddCustomModelModal.js
++++ b/src/app/(dashboard)/dashboard/providers/[id]/AddCustomModelModal.js
+@@ -94,7 +94,7 @@ export default function AddCustomModelModal({ isOpen, providerAlias, providerDis
+               onChange={(e) => { setModelId(e.target.value); setTestStatus(null); setTestError(""); }}
+               onKeyDown={handleKeyDown}
+               placeholder="e.g. claude-opus-4-5"
+-              className="flex-1 px-3 py-2 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++              className="flex-1 px-3 py-2 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+               autoFocus
+             />
+             <Button
+@@ -143,13 +143,13 @@ export default function AddCustomModelModal({ isOpen, providerAlias, providerDis
+ 
+         {/* Test result */}
+         {testStatus === "ok" && (
+-          <div className="flex items-center gap-2 text-sm text-green-600">
++          <div className="flex items-center gap-2 text-sm text-success">
+             <span className="material-symbols-outlined text-base">check_circle</span>
+             Model is reachable
+           </div>
+         )}
+         {testStatus === "error" && (
+-          <div className="flex items-start gap-2 text-sm text-red-500">
++          <div className="flex items-start gap-2 text-sm text-danger">
+             <span className="material-symbols-outlined text-base shrink-0">cancel</span>
+             <span>{testError || "Model not reachable"}</span>
+           </div>
+diff --git a/src/app/(dashboard)/dashboard/providers/[id]/BulkImportCodexModal.js b/src/app/(dashboard)/dashboard/providers/[id]/BulkImportCodexModal.js
+index d18abefe..84a0c7c2 100644
+--- a/src/app/(dashboard)/dashboard/providers/[id]/BulkImportCodexModal.js
++++ b/src/app/(dashboard)/dashboard/providers/[id]/BulkImportCodexModal.js
+@@ -101,14 +101,14 @@ export default function BulkImportCodexModal({ isOpen, onClose, onSuccess }) {
+         />
+ 
+         {parseError && (
+-          <p className="text-xs text-red-500 break-words">{parseError}</p>
++          <p className="text-xs text-danger break-words">{parseError}</p>
+         )}
+ 
+         {result && (
+           <div className="flex flex-col gap-2">
+             <div
+               className={`text-sm font-medium ${
+-                result.failed > 0 ? "text-yellow-400" : "text-green-400"
++                result.failed > 0 ? "text-warning" : "text-success"
+               }`}
+             >
+               ✓ {result.success} {translate("added")}
+@@ -117,7 +117,7 @@ export default function BulkImportCodexModal({ isOpen, onClose, onSuccess }) {
+             {failedItems.length > 0 && (
+               <ul className="rounded border border-accent/20 bg-sidebar/50 p-2 text-xs font-mono max-h-40 overflow-y-auto">
+                 {failedItems.map((item) => (
+-                  <li key={item.index} className="text-red-400">
++                  <li key={item.index} className="text-danger">
+                     [{item.index}] {item.error}
+                   </li>
+                 ))}
+diff --git a/src/app/(dashboard)/dashboard/providers/[id]/CompatibleModelsSection.js b/src/app/(dashboard)/dashboard/providers/[id]/CompatibleModelsSection.js
+index bfc12a13..691bb7d0 100644
+--- a/src/app/(dashboard)/dashboard/providers/[id]/CompatibleModelsSection.js
++++ b/src/app/(dashboard)/dashboard/providers/[id]/CompatibleModelsSection.js
+@@ -6,9 +6,9 @@ import { Button } from "@/shared/components";
+ import { getProviderCustomModelRows } from "@/shared/utils/providerCustomModels";
+ function CompatibleModelRow({ modelId, fullModel, copied, onCopy, onDeleteAlias, onTest, testStatus, isTesting }) {
+   const borderColor = testStatus === "ok"
+-    ? "border-green-500/40"
++    ? "border-success/40"
+     : testStatus === "error"
+-    ? "border-red-500/40"
++    ? "border-danger/40"
+     : "border-border";
+ 
+   const iconColor = testStatus === "ok"
+@@ -62,7 +62,7 @@ function CompatibleModelRow({ modelId, fullModel, copied, onCopy, onDeleteAlias,
+       </div>
+       <button
+         onClick={onDeleteAlias}
+-        className="p-1 hover:bg-red-50 rounded text-red-500"
++        className="p-1 hover:bg-danger/10 rounded text-danger"
+         title="Remove model"
+       >
+         <span className="material-symbols-outlined text-sm">delete</span>
+@@ -176,7 +176,7 @@ export default function CompatibleModelsSection({ providerStorageAlias, provider
+             onChange={(e) => setNewModel(e.target.value)}
+             onKeyDown={(e) => e.key === "Enter" && handleAdd()}
+             placeholder={isAnthropic ? "claude-3-opus-20240229" : "gpt-4o"}
+-            className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++            className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+           />
+         </div>
+         <Button size="sm" icon="add" onClick={handleAdd} disabled={!newModel.trim() || adding}>
+diff --git a/src/app/(dashboard)/dashboard/providers/[id]/ConnectionRow.js b/src/app/(dashboard)/dashboard/providers/[id]/ConnectionRow.js
+index 73eabd9c..ae3d3af1 100644
+--- a/src/app/(dashboard)/dashboard/providers/[id]/ConnectionRow.js
++++ b/src/app/(dashboard)/dashboard/providers/[id]/ConnectionRow.js
+@@ -183,7 +183,7 @@ export default function ConnectionRow({ connection, proxyPools, isOAuth, isFirst
+   };
+ 
+   return (
+-    <div className={`group flex min-w-0 flex-col gap-3 rounded-lg p-2 transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.02] sm:flex-row sm:items-center sm:justify-between ${connection.isActive === false ? "opacity-60" : ""}`}>
++    <div className={`group flex min-w-0 flex-col gap-3 rounded-lg p-2 transition-colors hover:bg-surface-2 sm:flex-row sm:items-center sm:justify-between ${connection.isActive === false ? "opacity-60" : ""}`}>
+       <div className="flex min-w-0 flex-1 items-start gap-2 sm:items-center sm:gap-3">
+         {/* Priority arrows */}
+         <div className="flex shrink-0 flex-col">
+@@ -224,7 +224,7 @@ export default function ConnectionRow({ connection, proxyPools, isOAuth, isFirst
+             )}
+             {isCooldown && connection.isActive !== false && <CooldownTimer until={modelLockUntil} />}
+             {connection.lastError && connection.isActive !== false && (
+-              <span className="max-w-full truncate text-xs text-red-500 sm:max-w-[300px]" title={connection.lastError}>
++              <span className="max-w-full truncate text-xs text-danger sm:max-w-[300px]" title={connection.lastError}>
+                 {connection.lastError}
+               </span>
+             )}
+@@ -244,7 +244,7 @@ export default function ConnectionRow({ connection, proxyPools, isOAuth, isFirst
+                 {proxyDisplayText}
+               </span>
+               {maskedProxyUrl && (
+-                <code className="max-w-full truncate rounded bg-black/5 px-1 py-0.5 font-mono text-[10px] text-text-muted dark:bg-white/5 sm:max-w-[260px]">
++                <code className="max-w-full truncate rounded bg-surface-2 px-1 py-0.5 font-mono text-[10px] text-text-muted sm:max-w-[260px]">
+                   {maskedProxyUrl}
+                 </code>
+               )}
+@@ -265,7 +265,7 @@ export default function ConnectionRow({ connection, proxyPools, isOAuth, isFirst
+               <button
+                 ref={proxyBtnRef}
+                 onClick={toggleProxyDropdown}
+-                className={`flex w-full flex-col items-center rounded px-2 py-1 transition-colors hover:bg-black/5 dark:hover:bg-white/5 ${hasAnyProxy ? "text-primary" : "text-text-muted hover:text-primary"}`}
++                className={`flex w-full flex-col items-center rounded px-2 py-1 transition-colors hover:bg-surface-2 ${hasAnyProxy ? "text-primary" : "text-text-muted hover:text-primary"}`}
+                 disabled={updatingProxy}
+               >
+                 <span className="material-symbols-outlined text-[18px]">
+@@ -281,7 +281,7 @@ export default function ConnectionRow({ connection, proxyPools, isOAuth, isFirst
+                 >
+                   <button
+                     onClick={() => handleSelectProxy("__none__")}
+-                    className={`w-full text-left px-3 py-1.5 text-sm hover:bg-black/5 dark:hover:bg-white/5 ${!boundProxyPoolId ? "text-primary font-medium" : "text-text-main"}`}
++                    className={`w-full text-left px-3 py-1.5 text-sm hover:bg-surface-2 ${!boundProxyPoolId ? "text-primary font-medium" : "text-text-main"}`}
+                   >
+                     None
+                   </button>
+@@ -289,7 +289,7 @@ export default function ConnectionRow({ connection, proxyPools, isOAuth, isFirst
+                     <button
+                       key={pool.id}
+                       onClick={() => handleSelectProxy(pool.id)}
+-                      className={`w-full text-left px-3 py-1.5 text-sm hover:bg-black/5 dark:hover:bg-white/5 ${boundProxyPoolId === pool.id ? "text-primary font-medium" : "text-text-main"}`}
++                      className={`w-full text-left px-3 py-1.5 text-sm hover:bg-surface-2 ${boundProxyPoolId === pool.id ? "text-primary font-medium" : "text-text-main"}`}
+                     >
+                       {pool.name}
+                     </button>
+@@ -303,18 +303,18 @@ export default function ConnectionRow({ connection, proxyPools, isOAuth, isFirst
+             <Tooltip text={autoPingTooltip}>
+               <button
+                 onClick={autoPing.onConfigure}
+-                className={`flex w-full flex-col items-center rounded px-2 py-1 transition-colors hover:bg-black/5 dark:hover:bg-white/5 ${autoPing.isActive ? "text-primary" : "text-text-muted hover:text-primary"}`}
++                className={`flex w-full flex-col items-center rounded px-2 py-1 transition-colors hover:bg-surface-2 ${autoPing.isActive ? "text-primary" : "text-text-muted hover:text-primary"}`}
+               >
+                 <span className="material-symbols-outlined text-[18px]">bolt</span>
+                 <span className="text-[10px] leading-tight">Auto-ping</span>
+               </button>
+             </Tooltip>
+           )}
+-          <button onClick={onEdit} className="flex flex-col items-center rounded px-2 py-1 text-text-muted hover:bg-black/5 hover:text-primary dark:hover:bg-white/5">
++          <button onClick={onEdit} className="flex flex-col items-center rounded px-2 py-1 text-text-muted hover:bg-surface-2 hover:text-primary">
+             <span className="material-symbols-outlined text-[18px]">edit</span>
+             <span className="text-[10px] leading-tight">Edit</span>
+           </button>
+-          <button onClick={onDelete} className="flex flex-col items-center rounded px-2 py-1 text-red-500 hover:bg-red-500/10">
++          <button onClick={onDelete} className="flex flex-col items-center rounded px-2 py-1 text-danger hover:bg-danger/10">
+             <span className="material-symbols-outlined text-[18px]">delete</span>
+             <span className="text-[10px] leading-tight">Delete</span>
+           </button>
+diff --git a/src/app/(dashboard)/dashboard/providers/[id]/CooldownTimer.js b/src/app/(dashboard)/dashboard/providers/[id]/CooldownTimer.js
+index 50e99dad..e3a2291d 100644
+--- a/src/app/(dashboard)/dashboard/providers/[id]/CooldownTimer.js
++++ b/src/app/(dashboard)/dashboard/providers/[id]/CooldownTimer.js
+@@ -31,7 +31,7 @@ export default function CooldownTimer({ until }) {
+   if (!remaining) return null;
+ 
+   return (
+-    <span className="text-xs text-orange-500 font-mono">
++    <span className="text-xs text-warning font-mono">
+       ⏱ {remaining}
+     </span>
+   );
+diff --git a/src/app/(dashboard)/dashboard/providers/[id]/ModelRow.js b/src/app/(dashboard)/dashboard/providers/[id]/ModelRow.js
+index 5a3fda40..cdc2d671 100644
+--- a/src/app/(dashboard)/dashboard/providers/[id]/ModelRow.js
++++ b/src/app/(dashboard)/dashboard/providers/[id]/ModelRow.js
+@@ -4,9 +4,9 @@ import { CapacityBadges } from "@/shared/components";
+ export default function ModelRow({ model, fullModel, alias, copied, onCopy, testStatus, isCustom, isFree, onDeleteAlias, onTest, isTesting, onDisable, caps, thinkingSuffix }) {
+   const displayModel = thinkingSuffix ? `${fullModel}(${thinkingSuffix})` : fullModel;
+   const borderColor = testStatus === "ok"
+-    ? "border-green-500/40"
++    ? "border-success/40"
+     : testStatus === "error"
+-    ? "border-red-500/40"
++    ? "border-danger/40"
+     : "border-border";
+ 
+   const iconColor = testStatus === "ok"
+diff --git a/src/app/(dashboard)/dashboard/providers/[id]/PassthroughModelsSection.js b/src/app/(dashboard)/dashboard/providers/[id]/PassthroughModelsSection.js
+index 606db9e7..9645f538 100644
+--- a/src/app/(dashboard)/dashboard/providers/[id]/PassthroughModelsSection.js
++++ b/src/app/(dashboard)/dashboard/providers/[id]/PassthroughModelsSection.js
+@@ -7,9 +7,9 @@ import { getProviderCustomModelRows } from "@/shared/utils/providerCustomModels"
+ 
+ function PassthroughModelRow({ modelId, fullModel, copied, onCopy, onDeleteAlias, onTest, testStatus, isTesting }) {
+   const borderColor = testStatus === "ok"
+-    ? "border-green-500/40"
++    ? "border-success/40"
+     : testStatus === "error"
+-    ? "border-red-500/40"
++    ? "border-danger/40"
+     : "border-border";
+ 
+   const iconColor = testStatus === "ok"
+@@ -67,7 +67,7 @@ function PassthroughModelRow({ modelId, fullModel, copied, onCopy, onDeleteAlias
+       {/* Delete button */}
+       <button
+         onClick={onDeleteAlias}
+-        className="p-1 hover:bg-red-50 rounded text-red-500"
++        className="p-1 hover:bg-danger/10 rounded text-danger"
+         title="Remove model"
+       >
+         <span className="material-symbols-outlined text-sm">delete</span>
+@@ -135,7 +135,7 @@ export default function PassthroughModelsSection({ providerAlias, modelAliases,
+             onChange={(e) => setNewModel(e.target.value)}
+             onKeyDown={(e) => e.key === "Enter" && handleAdd()}
+             placeholder="anthropic/claude-3-opus"
+-            className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++            className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+           />
+         </div>
+         <Button size="sm" icon="add" onClick={handleAdd} disabled={!newModel.trim() || adding}>
+diff --git a/src/app/(dashboard)/dashboard/providers/[id]/page.js b/src/app/(dashboard)/dashboard/providers/[id]/page.js
+index 9ac79189..21df14e3 100644
+--- a/src/app/(dashboard)/dashboard/providers/[id]/page.js
++++ b/src/app/(dashboard)/dashboard/providers/[id]/page.js
+@@ -1055,7 +1055,7 @@ export default function ProviderDetailPage() {
+   const isSelected = (connectionId) => selectedConnectionIds.includes(connectionId);
+ 
+   const connectionsList = (
+-    <div className="flex min-w-0 flex-col divide-y divide-black/[0.03] dark:divide-white/[0.03] max-h-[500px] overflow-y-auto pr-1">
++    <div className="flex min-w-0 flex-col divide-y divide-border-subtle max-h-[500px] overflow-y-auto pr-1">
+       {connections
+         .map((conn, index) => (
+           <div key={conn.id} className="flex min-w-0 items-stretch">
+@@ -1064,7 +1064,7 @@ export default function ProviderDetailPage() {
+                 type="checkbox"
+                 checked={isSelected(conn.id)}
+                 onChange={() => toggleSelectConnection(conn.id)}
+-                className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
++                className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+               />
+             </div>
+             <div className="flex-1 min-w-0">
+@@ -1129,7 +1129,7 @@ export default function ProviderDetailPage() {
+           <button
+             onClick={handleApplyOneToOne}
+             disabled={bulkUpdatingProxy || activePools.length === 0}
+-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.04] disabled:cursor-not-allowed disabled:opacity-50"
++            className="flex items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50"
+           >
+             <span className="material-symbols-outlined text-text-muted text-[18px]">sync_alt</span>
+             <span className="text-sm text-text-main">One-to-one (rotate)</span>
+@@ -1137,7 +1137,7 @@ export default function ProviderDetailPage() {
+           <button
+             onClick={() => handleApplySinglePool(null)}
+             disabled={bulkUpdatingProxy}
+-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.04] disabled:cursor-not-allowed disabled:opacity-50"
++            className="flex items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50"
+           >
+             <span className="material-symbols-outlined text-text-muted text-[18px]">link_off</span>
+             <span className="text-sm text-text-main">None (unbind all)</span>
+@@ -1147,7 +1147,7 @@ export default function ProviderDetailPage() {
+               key={pool.id}
+               onClick={() => handleApplySinglePool(pool.id)}
+               disabled={bulkUpdatingProxy || pool.isActive !== true}
+-              className="flex items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.04] disabled:cursor-not-allowed disabled:opacity-50"
++              className="flex items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50"
+             >
+               <span className="material-symbols-outlined text-text-muted text-[18px]">lan</span>
+               <span className="truncate text-sm text-text-main">{pool.name}</span>
+@@ -1293,7 +1293,7 @@ export default function ProviderDetailPage() {
+           <button
+             onClick={handleImportQoderModels}
+             disabled={importingQoderModels}
+-            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-blue-500/40 px-3 py-2 text-xs text-blue-600 dark:text-blue-400 transition-colors hover:border-blue-500 hover:bg-blue-500/5 sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
++            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-primary/40 px-3 py-2 text-xs text-primary transition-colors hover:border-primary hover:bg-primary/5 sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
+           >
+             <span className="material-symbols-outlined text-sm" style={importingQoderModels ? { animation: "spin 1s linear infinite" } : undefined}>
+               {importingQoderModels ? "progress_activity" : "download"}
+@@ -1337,7 +1337,7 @@ export default function ProviderDetailPage() {
+                     onClick={async () => {
+                       await handleAddCustomModel(m.id, "llm", providerStorageAlias);
+                     }}
+-                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-black/10 dark:border-white/10 text-xs text-text-muted hover:text-primary hover:border-primary/40 hover:bg-primary/5 transition-colors"
++                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-xs text-text-muted hover:text-primary hover:border-primary/40 hover:bg-primary/5 transition-colors"
+                     title={`${m.name} · ${(m.contextLength / 1000).toFixed(0)}k ctx`}
+                   >
+                     <span className="material-symbols-outlined text-[13px]">add</span>
+@@ -1358,7 +1358,7 @@ export default function ProviderDetailPage() {
+                 <button
+                   key={m.id}
+                   onClick={() => handleEnableModel(m.id)}
+-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-dashed border-black/10 dark:border-white/10 text-xs text-text-muted hover:text-primary hover:border-primary/40 hover:bg-primary/5 transition-colors"
++                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-dashed border-border text-xs text-text-muted hover:text-primary hover:border-primary/40 hover:bg-primary/5 transition-colors"
+                   title="Restore model"
+                 >
+                   <span className="material-symbols-outlined text-[13px]">add</span>
+@@ -1463,22 +1463,22 @@ export default function ProviderDetailPage() {
+       </div>
+ 
+       {providerInfo.deprecated && (
+-        <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-yellow-500/10 border border-yellow-500/30">
+-          <span className="material-symbols-outlined text-[16px] text-yellow-500 mt-0.5 shrink-0">warning</span>
+-          <p className="text-xs text-red-600 dark:text-yellow-400 leading-relaxed">{providerInfo.deprecationNotice}</p>
++        <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-warning/10 border border-warning/30">
++          <span className="material-symbols-outlined text-[16px] text-warning mt-0.5 shrink-0">warning</span>
++          <p className="text-xs text-warning leading-relaxed">{providerInfo.deprecationNotice}</p>
+         </div>
+       )}
+ 
+       {providerInfo.notice?.text && !providerInfo.deprecated && (
+-        <div className="flex flex-col gap-2 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 sm:flex-row sm:items-center">
+-          <span className="material-symbols-outlined text-[16px] text-blue-500 shrink-0">info</span>
+-          <p className="min-w-0 flex-1 text-xs leading-relaxed text-blue-600 dark:text-blue-400">{providerInfo.notice.text}</p>
++        <div className="flex flex-col gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 sm:flex-row sm:items-center">
++          <span className="material-symbols-outlined text-[16px] text-primary shrink-0">info</span>
++          <p className="min-w-0 flex-1 text-xs leading-relaxed text-primary">{providerInfo.notice.text}</p>
+           {providerInfo.notice.apiKeyUrl && (
+             <a
+               href={providerInfo.notice.apiKeyUrl}
+               target="_blank"
+               rel="noopener noreferrer"
+-              className="inline-flex justify-center rounded bg-blue-500 px-2 py-1 text-xs font-medium text-white transition-colors hover:bg-blue-600 sm:py-0.5"
++              className="inline-flex justify-center rounded bg-primary px-2 py-1 text-xs font-medium text-white transition-colors hover:bg-primary-hover sm:py-0.5"
+             >
+               Get API Key →
+             </a>
+@@ -1615,7 +1615,7 @@ export default function ProviderDetailPage() {
+                       value={providerStickyLimit}
+                       onChange={(e) => handleStickyLimitChange(e.target.value)}
+                       placeholder="1"
+-                      className="w-14 px-2 py-1 text-xs border border-border rounded-md bg-background focus:outline-none focus:border-primary"
++                      className="w-14 px-2 py-1 text-xs border border-border rounded-md bg-surface-2 focus:outline-none focus:border-primary"
+                     />
+                   </div>
+                 )}
+@@ -1685,14 +1685,14 @@ export default function ProviderDetailPage() {
+           ) : (
+             <>
+               {oneByOneSummary && (
+-                <div className="mb-4 rounded-lg border border-black/10 bg-black/[0.02] px-3 py-2 text-xs text-text-muted dark:border-white/10 dark:bg-white/[0.03]">
++                <div className="mb-4 rounded-lg border border-border bg-bg-alt px-3 py-2 text-xs text-text-muted">
+                   <div className="flex flex-wrap items-center gap-3">
+                     <span>Total: {oneByOneSummary.total}</span>
+                     <span>Completed: {oneByOneSummary.completed}</span>
+                     <span>Passed: {oneByOneSummary.passed}</span>
+                     <span>Failed: {oneByOneSummary.failed}</span>
+                     {oneByOneSummary.stopped && (
+-                      <span className="text-amber-600 dark:text-amber-400">Stopped</span>
++                      <span className="text-warning">Stopped</span>
+                     )}
+                     {oneByOneRunning && oneByOneCurrentConnectionId && (
+                       <span>Running: {connections.find((conn) => conn.id === oneByOneCurrentConnectionId)?.name || oneByOneCurrentConnectionId}</span>
+@@ -1701,13 +1701,13 @@ export default function ProviderDetailPage() {
+                 </div>
+               )}
+               {connections.length > 0 && (
+-                <div className="mb-3 flex items-center gap-2 border-b border-black/[0.03] pb-2 dark:border-white/[0.03]">
++                <div className="mb-3 flex items-center gap-2 border-b border-border-subtle pb-2">
+                   <label className="flex cursor-pointer items-center gap-1.5 text-xs text-text-muted hover:text-primary">
+                     <input
+                       type="checkbox"
+                       checked={allSelected}
+                       onChange={toggleSelectAllConnections}
+-                      className="h-3.5 w-3.5 rounded border-gray-300 text-primary focus:ring-primary"
++                      className="h-3.5 w-3.5 rounded border-border text-primary focus:ring-primary"
+                     />
+                     Select All
+                   </label>
+@@ -1810,7 +1810,7 @@ export default function ProviderDetailPage() {
+                 value={thinkingMode}
+                 onChange={(e) => handleThinkingModeChange(e.target.value)}
+                 title="Appends (level) suffix to copied model names"
+-                className="rounded-md border border-border bg-background px-2 py-1 text-xs focus:border-primary focus:outline-none"
++                className="rounded-md border border-border bg-surface-2 px-2 py-1 text-xs focus:border-primary focus:outline-none"
+               >
+                 {providerThinkingLevels.map((opt) => (
+                   <option key={opt} value={opt}>{`Thinking: ${opt.charAt(0).toUpperCase() + opt.slice(1)}`}</option>
+@@ -1842,7 +1842,7 @@ export default function ProviderDetailPage() {
+         </div>
+         {!!modelsTestError && (
+           <div className="mb-3">
+-            <p className="text-xs text-red-500 break-words">{modelsTestError}</p>
++            <p className="text-xs text-danger break-words">{modelsTestError}</p>
+             {/RegionError|hosted in China|regionNotAllowed/i.test(modelsTestError) && (() => {
+               const str = typeof modelsTestError === "string" ? modelsTestError : JSON.stringify(modelsTestError);
+               const linkMatch = str.match(/https:\/\/opencode\.ai\/workspace\/[^\s"')]+/);
+@@ -1870,7 +1870,7 @@ export default function ProviderDetailPage() {
+           </div>
+         )}
+         {providerId === "zed" && !!liveModelsError && (
+-          <p className="text-xs text-red-500 mb-3 break-words">{liveModelsError}</p>
++          <p className="text-xs text-danger mb-3 break-words">{liveModelsError}</p>
+         )}
+         {renderModelsSection()}
+       </Card>
+diff --git a/src/app/(dashboard)/dashboard/providers/components/AddCompatibleModal.js b/src/app/(dashboard)/dashboard/providers/components/AddCompatibleModal.js
+index d0951d71..0a26d301 100644
+--- a/src/app/(dashboard)/dashboard/providers/components/AddCompatibleModal.js
++++ b/src/app/(dashboard)/dashboard/providers/components/AddCompatibleModal.js
+@@ -128,7 +128,7 @@ function AddCompatibleModal({ variant, isOpen, onClose, onCreated }) {
+     return (
+       <div className="flex flex-col gap-1">
+         <Badge variant="error">Invalid</Badge>
+-        {error && <span className="text-sm text-red-500">{error}</span>}
++        {error && <span className="text-sm text-danger">{error}</span>}
+       </div>
+     );
+   };
+diff --git a/src/app/(dashboard)/dashboard/providers/components/ConnectionsCard.js b/src/app/(dashboard)/dashboard/providers/components/ConnectionsCard.js
+index 5d9f3548..f2316929 100644
+--- a/src/app/(dashboard)/dashboard/providers/components/ConnectionsCard.js
++++ b/src/app/(dashboard)/dashboard/providers/components/ConnectionsCard.js
+@@ -25,7 +25,7 @@ function CooldownTimer({ until }) {
+   }, [until]);
+ 
+   if (!remaining) return null;
+-  return <span className="text-xs text-orange-500 font-mono">⏱ {remaining}</span>;
++  return <span className="text-xs text-warning font-mono">⏱ {remaining}</span>;
+ }
+ 
+ CooldownTimer.propTypes = { until: PropTypes.string.isRequired };
+@@ -101,7 +101,7 @@ function ConnectionRow({ connection, proxyPools, isOAuth, isFirst, isLast, onMov
+   };
+ 
+   return (
+-    <div className={`group flex flex-col gap-3 p-2 rounded-lg sm:flex-row sm:items-center sm:justify-between hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors ${connection.isActive === false ? "opacity-60" : ""}`}>
++    <div className={`group flex flex-col gap-3 p-2 rounded-lg sm:flex-row sm:items-center sm:justify-between hover:bg-surface-2 transition-colors ${connection.isActive === false ? "opacity-60" : ""}`}>
+       <div className="flex w-full min-w-0 flex-1 items-start gap-3 sm:items-center">
+         <div className="flex flex-col">
+           <button onClick={onMoveUp} disabled={isFirst} className={`p-0.5 rounded ${isFirst ? "text-text-muted/30 cursor-not-allowed" : "hover:bg-sidebar text-text-muted hover:text-primary"}`}>
+@@ -121,14 +121,14 @@ function ConnectionRow({ connection, proxyPools, isOAuth, isFirst, isLast, onMov
+             {hasAnyProxy && <Badge variant={proxyBadgeVariant} size="sm">Proxy</Badge>}
+             {isCooldown && connection.isActive !== false && <CooldownTimer until={modelLockUntil} />}
+             {connection.lastError && connection.isActive !== false && (
+-              <span className="text-xs text-red-500 truncate max-w-[300px]" title={connection.lastError}>{connection.lastError}</span>
++              <span className="text-xs text-danger truncate max-w-[300px]" title={connection.lastError}>{connection.lastError}</span>
+             )}
+             <span className="text-xs text-text-muted">#{connection.priority}</span>
+           </div>
+           {hasAnyProxy && (
+             <div className="mt-1 flex flex-wrap items-center gap-2">
+               <span className="text-[11px] text-text-muted truncate max-w-[420px]" title={proxyDisplayText}>{proxyDisplayText}</span>
+-              {maskedProxyUrl && <code className="text-[10px] font-mono bg-black/5 dark:bg-white/5 px-1 py-0.5 rounded text-text-muted">{maskedProxyUrl}</code>}
++              {maskedProxyUrl && <code className="text-[10px] font-mono bg-surface-2 px-1 py-0.5 rounded text-text-muted">{maskedProxyUrl}</code>}
+               {noProxyText && <span className="text-[11px] text-text-muted truncate max-w-[320px]" title={noProxyText}>no_proxy: {noProxyText}</span>}
+             </div>
+           )}
+@@ -140,7 +140,7 @@ function ConnectionRow({ connection, proxyPools, isOAuth, isFirst, isLast, onMov
+             <div className="relative" ref={proxyDropdownRef}>
+               <button
+                 onClick={() => setShowProxyDropdown((v) => !v)}
+-                className={`flex flex-col items-center px-2 py-1 rounded hover:bg-black/5 dark:hover:bg-white/5 transition-colors ${hasAnyProxy ? "text-primary" : "text-text-muted hover:text-primary"}`}
++                className={`flex flex-col items-center px-2 py-1 rounded hover:bg-surface-2 transition-colors ${hasAnyProxy ? "text-primary" : "text-text-muted hover:text-primary"}`}
+                 disabled={updatingProxy}
+               >
+                 <span className="material-symbols-outlined text-[18px]">{updatingProxy ? "progress_activity" : "lan"}</span>
+@@ -148,19 +148,19 @@ function ConnectionRow({ connection, proxyPools, isOAuth, isFirst, isLast, onMov
+               </button>
+               {showProxyDropdown && (
+                 <div className="absolute right-0 top-full mt-1 z-50 bg-bg border border-border rounded-lg shadow-lg py-1 min-w-[160px]">
+-                  <button onClick={() => handleSelectProxy("__none__")} className={`w-full text-left px-3 py-1.5 text-sm hover:bg-black/5 dark:hover:bg-white/5 ${!boundProxyPoolId ? "text-primary font-medium" : "text-text-main"}`}>None</button>
++                  <button onClick={() => handleSelectProxy("__none__")} className={`w-full text-left px-3 py-1.5 text-sm hover:bg-surface-2 ${!boundProxyPoolId ? "text-primary font-medium" : "text-text-main"}`}>None</button>
+                   {(proxyPools || []).map((pool) => (
+-                    <button key={pool.id} onClick={() => handleSelectProxy(pool.id)} className={`w-full text-left px-3 py-1.5 text-sm hover:bg-black/5 dark:hover:bg-white/5 ${boundProxyPoolId === pool.id ? "text-primary font-medium" : "text-text-main"}`}>{pool.name}</button>
++                    <button key={pool.id} onClick={() => handleSelectProxy(pool.id)} className={`w-full text-left px-3 py-1.5 text-sm hover:bg-surface-2 ${boundProxyPoolId === pool.id ? "text-primary font-medium" : "text-text-main"}`}>{pool.name}</button>
+                   ))}
+                 </div>
+               )}
+             </div>
+           )}
+-          <button onClick={onEdit} className="flex flex-col items-center px-2 py-1 rounded hover:bg-black/5 dark:hover:bg-white/5 text-text-muted hover:text-primary">
++          <button onClick={onEdit} className="flex flex-col items-center px-2 py-1 rounded hover:bg-surface-2 text-text-muted hover:text-primary">
+             <span className="material-symbols-outlined text-[18px]">edit</span>
+             <span className="text-[10px] leading-tight">Edit</span>
+           </button>
+-          <button onClick={onDelete} className="flex flex-col items-center px-2 py-1 rounded hover:bg-red-500/10 text-red-500">
++          <button onClick={onDelete} className="flex flex-col items-center px-2 py-1 rounded hover:bg-danger/10 text-danger">
+             <span className="material-symbols-outlined text-[18px]">delete</span>
+             <span className="text-[10px] leading-tight">Delete</span>
+           </button>
+@@ -250,12 +250,12 @@ function AddApiKeyModal({ isOpen, provider, providerName, proxyPools, onSave, on
+       <div className="flex flex-col gap-4">
+         <div>
+           <label className="text-xs text-text-muted mb-1 block">Name</label>
+-          <input className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder="Production Key" />
++          <input className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder="Production Key" />
+         </div>
+         <div className="flex gap-2">
+           <div className="flex-1">
+             <label className="text-xs text-text-muted mb-1 block">API Key</label>
+-            <input type="password" className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary" value={formData.apiKey} onChange={(e) => setFormData({ ...formData, apiKey: e.target.value })} />
++            <input type="password" className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary" value={formData.apiKey} onChange={(e) => setFormData({ ...formData, apiKey: e.target.value })} />
+           </div>
+           <div className="pt-6">
+             <Button onClick={handleValidate} disabled={!formData.apiKey || validating || saving} variant="secondary">
+@@ -270,7 +270,7 @@ function AddApiKeyModal({ isOpen, provider, providerName, proxyPools, onSave, on
+         )}
+         <div>
+           <label className="text-xs text-text-muted mb-1 block">Priority</label>
+-          <input type="number" className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary" value={formData.priority} onChange={(e) => setFormData({ ...formData, priority: Number.parseInt(e.target.value) || 1 })} />
++          <input type="number" className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary" value={formData.priority} onChange={(e) => setFormData({ ...formData, priority: Number.parseInt(e.target.value) || 1 })} />
+         </div>
+         <Select label="Proxy Pool" value={formData.proxyPoolId} onChange={(e) => setFormData({ ...formData, proxyPoolId: e.target.value })}
+           options={[{ value: NONE, label: "None" }, ...(proxyPools || []).map((p) => ({ value: p.id, label: p.name }))]} />
+@@ -397,7 +397,7 @@ export default function ConnectionsCard({ providerId, isOAuth, loginProviderId =
+     } catch (e) { console.log("update connection error:", e); }
+   };
+ 
+-  if (loading) return <Card><div className="h-20 animate-pulse bg-black/5 rounded-lg" /></Card>;
++  if (loading) return <Card><div className="h-20 animate-pulse bg-surface-2 rounded-lg" /></Card>;
+ 
+   return (
+     <>
+@@ -421,7 +421,7 @@ export default function ConnectionsCard({ providerId, isOAuth, loginProviderId =
+                 <input
+                   type="number" min={1} value={providerStickyLimit}
+                   onChange={(e) => { setProviderStickyLimit(e.target.value); saveStrategy("round-robin", e.target.value); }}
+-                  className="w-16 px-2 py-1 text-xs border border-border rounded-md bg-background focus:outline-none focus:border-primary"
++                  className="w-16 px-2 py-1 text-xs border border-border rounded-md bg-surface-2 focus:outline-none focus:border-primary"
+                 />
+               </div>
+             )}
+@@ -440,7 +440,7 @@ export default function ConnectionsCard({ providerId, isOAuth, loginProviderId =
+           </div>
+         ) : (
+           <>
+-            <div className="flex flex-col divide-y divide-black/[0.03] dark:divide-white/[0.03] max-h-[500px] overflow-y-auto pr-1">
++            <div className="flex flex-col divide-y divide-border-subtle max-h-[500px] overflow-y-auto pr-1">
+               {connections.map((conn, idx) => (
+                 <ConnectionRow
+                   key={conn.id}
+diff --git a/src/app/(dashboard)/dashboard/providers/components/ModelAvailabilityBadge.js b/src/app/(dashboard)/dashboard/providers/components/ModelAvailabilityBadge.js
+index 9150bef1..2825b3ab 100644
+--- a/src/app/(dashboard)/dashboard/providers/components/ModelAvailabilityBadge.js
++++ b/src/app/(dashboard)/dashboard/providers/components/ModelAvailabilityBadge.js
+@@ -12,10 +12,10 @@ import { Button } from "@/shared/components";
+ import { useNotificationStore } from "@/store/notificationStore";
+ 
+ const STATUS_CONFIG = {
+-  available: { icon: "check_circle", color: "#22c55e", label: "Available" },
+-  cooldown: { icon: "schedule", color: "#f59e0b", label: "Cooldown" },
+-  unavailable: { icon: "error", color: "#ef4444", label: "Unavailable" },
+-  unknown: { icon: "help", color: "#6b7280", label: "Unknown" },
++  available: { icon: "check_circle", color: "var(--color-success)", label: "Available" },
++  cooldown: { icon: "schedule", color: "var(--color-warning)", label: "Cooldown" },
++  unavailable: { icon: "error", color: "var(--color-danger)", label: "Unavailable" },
++  unknown: { icon: "help", color: "var(--color-text-muted)", label: "Unknown" },
+ };
+ 
+ export default function ModelAvailabilityBadge() {
+@@ -93,29 +93,13 @@ export default function ModelAvailabilityBadge() {
+ 
+   return (
+     <div className="relative" ref={ref}>
+-      {/* <button
+-        onClick={() => setExpanded(!expanded)}
+-        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+-          isHealthy
+-            ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-500 hover:bg-emerald-500/15"
+-            : "bg-amber-500/10 border-amber-500/20 text-amber-500 hover:bg-amber-500/15"
+-        }`}
+-      >
+-        <span className="material-symbols-outlined text-[14px]">
+-          {isHealthy ? "verified" : "warning"}
+-        </span>
+-        {isHealthy
+-          ? "All models operational"
+-          : `${unavailableCount} model${unavailableCount !== 1 ? "s" : ""} with issues`}
+-      </button> */}
+-
+       {expanded && (
+         <div className="absolute top-full right-0 mt-2 w-80 bg-surface border border-border rounded-xl shadow-2xl z-50 overflow-hidden">
+           <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-bg">
+             <div className="flex items-center gap-2">
+               <span
+                 className="material-symbols-outlined text-[16px]"
+-                style={{ color: isHealthy ? "#22c55e" : "#f59e0b" }}
++                style={{ color: isHealthy ? "var(--color-success)" : "var(--color-warning)" }}
+               >
+                 {isHealthy ? "verified" : "warning"}
+               </span>
+diff --git a/src/app/(dashboard)/dashboard/providers/components/ModelsCard.js b/src/app/(dashboard)/dashboard/providers/components/ModelsCard.js
+index 5f57660f..c714f35a 100644
+--- a/src/app/(dashboard)/dashboard/providers/components/ModelsCard.js
++++ b/src/app/(dashboard)/dashboard/providers/components/ModelsCard.js
+@@ -11,8 +11,8 @@ import { useCopyToClipboard } from "@/shared/hooks/useCopyToClipboard";
+ 
+ // ── ModelRow ───────────────────────────────────────────────────
+ export function ModelRow({ model, fullModel, copied, onCopy, testStatus, isCustom, isFree, onDeleteAlias, onTest, isTesting }) {
+-  const borderColor = testStatus === "ok" ? "border-green-500/40" : testStatus === "error" ? "border-red-500/40" : "border-border";
+-  const iconColor = testStatus === "ok" ? "#22c55e" : testStatus === "error" ? "#ef4444" : undefined;
++  const borderColor = testStatus === "ok" ? "border-success/40" : testStatus === "error" ? "border-danger/40" : "border-border";
++  const iconColor = testStatus === "ok" ? "var(--color-success)" : testStatus === "error" ? "var(--color-danger)" : undefined;
+ 
+   return (
+     <div className={`group px-3 py-2 rounded-lg border ${borderColor} hover:bg-sidebar/50`}>
+@@ -44,9 +44,9 @@ export function ModelRow({ model, fullModel, copied, onCopy, testStatus, isCusto
+             {copied === `model-${model.id}` ? "Copied!" : "Copy"}
+           </span>
+         </div>
+-        {isFree && <span className="text-[10px] font-bold text-green-500 bg-green-500/10 px-1.5 py-0.5 rounded">FREE</span>}
++        {isFree && <span className="text-[10px] font-bold text-success bg-success/10 px-1.5 py-0.5 rounded">FREE</span>}
+         {isCustom && (
+-          <button onClick={onDeleteAlias} className="p-0.5 hover:bg-red-500/10 rounded text-text-muted hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity ml-auto" title="Remove custom model">
++          <button onClick={onDeleteAlias} className="p-0.5 hover:bg-danger/10 rounded text-text-muted hover:text-danger opacity-0 group-hover:opacity-100 transition-opacity ml-auto" title="Remove custom model">
+             <span className="material-symbols-outlined text-sm">close</span>
+           </button>
+         )}
+@@ -84,7 +84,7 @@ function AddCustomModelModal({ isOpen, onSave, onClose }) {
+         <div>
+           <label className="text-xs text-text-muted mb-1 block">Model ID</label>
+           <input
+-            className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++            className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+             value={modelId}
+             onChange={(e) => setModelId(e.target.value)}
+             onKeyDown={(e) => e.key === "Enter" && handleSave()}
+@@ -223,7 +223,7 @@ export default function ModelsCard({ providerId, kindFilter, providerAliasOverri
+         <div className="flex items-center justify-between mb-4">
+           <h2 className="text-lg font-semibold">Models{kindFilter ? ` — ${kindFilter.toUpperCase()}` : ""}</h2>
+         </div>
+-        {testError && <p className="text-xs text-red-500 mb-3 break-words">{testError}</p>}
++        {testError && <p className="text-xs text-danger mb-3 break-words">{testError}</p>}
+ 
+         <div className="flex flex-wrap gap-3">
+           {displayModels.map((model) => {
+@@ -265,7 +265,7 @@ export default function ModelsCard({ providerId, kindFilter, providerAliasOverri
+ 
+           <button
+             onClick={() => setShowAddCustomModel(true)}
+-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-dashed border-black/15 dark:border-white/15 text-xs text-text-muted hover:text-primary hover:border-primary/40 transition-colors"
++            className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-dashed border-border text-xs text-text-muted hover:text-primary hover:border-primary/40 transition-colors"
+           >
+             <span className="material-symbols-outlined text-sm">add</span>
+             Add Model
+diff --git a/src/app/(dashboard)/dashboard/providers/new/page.js b/src/app/(dashboard)/dashboard/providers/new/page.js
+index 57d0a7f5..7b19575a 100644
+--- a/src/app/(dashboard)/dashboard/providers/new/page.js
++++ b/src/app/(dashboard)/dashboard/providers/new/page.js
+@@ -128,7 +128,7 @@ export default function NewProviderPage() {
+           {/* Auth Method */}
+           <div className="flex flex-col gap-3">
+             <label className="text-sm font-medium">
+-              Authentication Method <span className="text-red-500">*</span>
++              Authentication Method <span className="text-danger">*</span>
+             </label>
+             <div className="flex gap-3">
+               {authMethodOptions.map((method) => (
+@@ -196,7 +196,7 @@ export default function NewProviderPage() {
+ 
+           {/* Error Message */}
+           {errors.submit && (
+-            <div className="p-4 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm">
++            <div className="p-4 rounded-lg bg-danger/10 border border-danger/30 text-danger text-sm">
+               {errors.submit}
+             </div>
+           )}
+diff --git a/src/app/(dashboard)/dashboard/providers/page.js b/src/app/(dashboard)/dashboard/providers/page.js
+index f03d1b4a..5fd2d27b 100644
+--- a/src/app/(dashboard)/dashboard/providers/page.js
++++ b/src/app/(dashboard)/dashboard/providers/page.js
+@@ -450,7 +450,7 @@ export default function ProvidersPage() {
+               variant="secondary"
+               icon="add"
+               onClick={() => setShowAddCompatibleModal(true)}
+-              className="w-full !bg-white !text-black hover:!bg-gray-100 sm:w-auto"
++              className="w-full !bg-white !text-black hover:!bg-bg-alt sm:w-auto"
+             >
+               Add OpenAI Compatible
+             </Button>
+@@ -675,7 +675,7 @@ export default function ProvidersPage() {
+           className="fixed inset-0 z-50 flex items-start justify-center px-3 pt-[6vh] sm:pt-[10vh]"
+           onClick={() => setTestResults(null)}
+         >
+-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
++          <div className="absolute inset-0 bg-overlay backdrop-blur-sm" />
+           <div
+             className="relative bg-surface border border-border rounded-xl w-full max-w-[600px] max-h-[86vh] sm:max-h-[80vh] overflow-y-auto shadow-2xl"
+             onClick={(e) => e.stopPropagation()}
+@@ -704,24 +704,11 @@ function ProviderCard({ providerId, provider, stats, authType, onToggle }) {
+   const { connected, error, errorCode, errorTime, allDisabled } = stats;
+   const isNoAuth = !!provider.noAuth;
+ 
+-  const dotColors = {
+-    free: "bg-green-500",
+-    oauth: "bg-blue-500",
+-    apikey: "bg-amber-500",
+-    compatible: "bg-orange-500",
+-  };
+-  const dotLabels = {
+-    free: "Free",
+-    oauth: "OAuth",
+-    apikey: "API Key",
+-    compatible: "Compatible",
+-  };
+-
+   return (
+     <Link href={`/dashboard/providers/${providerId}`} className="group min-w-0">
+       <Card
+         padding="xs"
+-        className={`h-full hover:bg-black/[0.01] dark:hover:bg-white/[0.01] transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}
++        className={`h-full hover:bg-surface-2 transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}
+       >
+         <div className="flex min-w-0 items-center justify-between gap-3">
+           <div className="flex min-w-0 items-center gap-3">
+@@ -823,19 +810,6 @@ function ApiKeyProviderCard({
+     ANTHROPIC_COMPATIBLE_PREFIX,
+   );
+ 
+-  const dotColors = {
+-    free: "bg-green-500",
+-    oauth: "bg-blue-500",
+-    apikey: "bg-amber-500",
+-    compatible: "bg-orange-500",
+-  };
+-  const dotLabels = {
+-    free: "Free",
+-    oauth: "OAuth",
+-    apikey: "API Key",
+-    compatible: "Compatible",
+-  };
+-
+   const getIconPath = () => {
+     if (isCompatible && provider.apiType)
+       return provider.apiType === "responses"
+@@ -849,7 +823,7 @@ function ApiKeyProviderCard({
+     <Link href={`/dashboard/providers/${providerId}`} className="group min-w-0">
+       <Card
+         padding="xs"
+-        className={`h-full hover:bg-black/[0.01] dark:hover:bg-white/[0.01] transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}
++        className={`h-full hover:bg-surface-2 transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}
+       >
+         <div className="flex min-w-0 items-center justify-between gap-3">
+           <div className="flex min-w-0 items-center gap-3">
+@@ -953,10 +927,10 @@ function ProviderTestResultsView({ results }) {
+   if (results.error && !results.results) {
+     return (
+       <div className="text-center py-6">
+-        <span className="material-symbols-outlined text-red-500 text-[32px] mb-2 block">
++        <span className="material-symbols-outlined text-danger text-[32px] mb-2 block">
+           error
+         </span>
+-        <p className="text-sm text-red-400">{results.error}</p>
++        <p className="text-sm text-danger">{results.error}</p>
+       </div>
+     );
+   }
+@@ -977,11 +951,11 @@ function ProviderTestResultsView({ results }) {
+       {summary && (
+         <div className="flex flex-wrap items-center gap-2 text-xs mb-1 sm:gap-3">
+           <span className="text-text-muted">{modeLabel} Test</span>
+-          <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-medium">
++          <span className="px-2 py-0.5 rounded bg-success/15 text-success font-medium">
+             {summary.passed} passed
+           </span>
+           {summary.failed > 0 && (
+-            <span className="px-2 py-0.5 rounded bg-red-500/15 text-red-400 font-medium">
++            <span className="px-2 py-0.5 rounded bg-danger/15 text-danger font-medium">
+               {summary.failed} failed
+             </span>
+           )}
+@@ -993,10 +967,10 @@ function ProviderTestResultsView({ results }) {
+       {items.map((r, i) => (
+         <div
+           key={r.connectionId || i}
+-          className="flex min-w-0 flex-wrap items-center gap-2 rounded-lg bg-black/[0.03] px-3 py-2 text-xs dark:bg-white/[0.03] sm:flex-nowrap"
++          className="flex min-w-0 flex-wrap items-center gap-2 rounded-lg bg-surface-2 px-3 py-2 text-xs sm:flex-nowrap"
+         >
+           <span
+-            className={`material-symbols-outlined text-[16px] ${r.valid ? "text-emerald-500" : "text-red-500"}`}
++            className={`material-symbols-outlined text-[16px] ${r.valid ? "text-success" : "text-danger"}`}
+           >
+             {r.valid ? "check_circle" : "error"}
+           </span>
+@@ -1016,8 +990,8 @@ function ProviderTestResultsView({ results }) {
+           <span
+             className={`shrink-0 text-[10px] uppercase font-bold px-1.5 py-0.5 rounded ${
+               r.valid
+-                ? "bg-emerald-500/15 text-emerald-400"
+-                : "bg-red-500/15 text-red-400"
++                ? "bg-success/15 text-success"
++                : "bg-danger/15 text-danger"
+             }`}
+           >
+             {r.valid ? "OK" : r.diagnosis?.type || "ERROR"}

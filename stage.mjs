@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
 const [commit, ...flags] = process.argv.slice(2);
-const known = ['--test', '--theme', '--components', '--usage', '--quotas', '--slots', '--shell', '--routing', '--oauth', '--embeddings'];
-const usage = 'Usage: stage.mjs <commit> [--test] [--theme] [--components] [--usage] [--quotas] [--slots] [--shell] [--routing] [--oauth] [--embeddings]';
+const known = ['--test', '--theme', '--components', '--usage', '--quotas', '--slots', '--shell', '--pages', '--routing', '--oauth', '--embeddings'];
+const usage = 'Usage: stage.mjs <commit> [--test] [--theme] [--components] [--usage] [--quotas] [--slots] [--shell] [--pages] [--routing] [--oauth] [--embeddings]';
 assert.match(commit ?? '', /^[a-f0-9]{40}$/, usage);
 assert.ok(flags.every(flag => known.includes(flag)) && new Set(flags).size === flags.length, usage);
 const test = flags.includes('--test');
@@ -17,6 +17,7 @@ const usageFlag = flags.includes('--usage');
 const quotas = flags.includes('--quotas');
 const slots = flags.includes('--slots');
 const shell = flags.includes('--shell');
+const pages = flags.includes('--pages');
 const routing = flags.includes('--routing');
 const oauth = flags.includes('--oauth');
 const embeddings = flags.includes('--embeddings');
@@ -24,6 +25,7 @@ assert.ok(!components || theme, '--components requires --theme');
 assert.ok(!usageFlag || (theme && components), '--usage requires --theme and --components');
 assert.ok(!quotas || (theme && components), '--quotas requires --theme and --components');
 assert.ok(!shell || (components && slots), '--shell requires --components and --slots');
+assert.ok(!pages || (shell && usageFlag && quotas), '--pages requires --shell, --usage, and --quotas');
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 assert.equal(git('rev-parse', '--verify', `${commit}^{commit}`), commit);
 const dir = mkdtempSync(join(tmpdir(), '9router-stage-'));
@@ -41,6 +43,10 @@ const quotaTablePatch = extension('quota-table.patch');
 const slotsPatch = extension('dashboard-slots.patch');
 const shellPatch = extension('slate-shell.patch');
 const endpointPatch = extension('slate-endpoint.patch');
+const slateProvidersPatch = extension('slate-providers.patch');
+const slatePagesPatch = extension('slate-pages.patch');
+const slateSharedPatch = extension('slate-shared.patch');
+const slateBrandPatch = extension('slate-brand.patch');
 const slotSource = extension('DashboardSlot.js');
 const cssPath = 'src/app/slate-console.css';
 const slotPath = 'src/shared/components/DashboardSlot.js';
@@ -187,6 +193,48 @@ try {
       }
     });
   }
+  if (pages) {
+    stagePatch(slateProvidersPatch, () => {
+      const providers = 'src/app/(dashboard)/dashboard/providers';
+      assert.ok(read(`${providers}/[id]/page.js`).includes('hover:bg-primary-hover'));
+      assert.ok(read(`${providers}/components/ModelAvailabilityBadge.js`).includes('var(--color-success)'));
+      assert.ok(read(`${providers}/page.js`).includes('bg-overlay backdrop-blur-sm'));
+      assert.ok(read('src/app/(dashboard)/dashboard/combos/page.js').includes('border-dashed border-border rounded-lg bg-surface-2'));
+    });
+    stagePatch(slatePagesPatch, () => {
+      const usageDir = 'src/app/(dashboard)/dashboard/usage/components';
+      assert.ok(read(`${usageDir}/ProviderTopology.js`).includes('topology-router-core border-brand-400 bg-gradient-to-br from-primary/30 via-brand-400/25 to-brand-300/25'));
+      assert.ok(read(`${usageDir}/UsageChart.js`).includes('border-border bg-surface-2 p-1 sm:w-auto sm:self-start'));
+      assert.ok(read(`${usageDir}/UsageTable.js`).includes('hover:bg-surface-2/50 transition-colors'));
+      assert.ok(read('src/app/(dashboard)/dashboard/console-log/ConsoleLogClient.js').includes('LOG: "text-success",'));
+    });
+    stagePatch(slateSharedPatch, () => {
+      assert.ok(read('src/shared/components/Footer.js').includes('border-t border-border bg-bg-alt pt-16 pb-12'));
+      assert.ok(read('src/shared/components/ChangelogModal.js').includes('className="absolute inset-0 bg-overlay backdrop-blur-sm"'));
+      assert.ok(read('src/shared/components/layouts/AuthLayout.js').includes('bg-warning/20 dark:bg-warning/10'));
+      assert.ok(!read('src/shared/constants/index.js').includes('export * from "./colors";'));
+      assert.throws(() => read('src/shared/constants/colors.js'), { code: 'ENOENT' });
+      assert.ok(read('src/shared/constants/models.js').includes('color: "text-primary"'));
+    });
+    stagePatch(slateBrandPatch, () => {
+      const manifest = read('src/app/manifest.js');
+      assert.ok(manifest.includes("background_color: '#0b0f14',"));
+      assert.ok(manifest.includes("theme_color: '#0b0f14',"));
+      assert.ok(read('src/app/layout.js').includes('themeColor: "#0b0f14",'));
+      const landing = read('src/app/landing/page.js');
+      assert.ok(landing.includes('import AnimatedBackground from "./components/AnimatedBackground";'));
+      assert.ok(landing.includes('bg-bg-alt px-6 py-28'));
+      const hero = read('src/app/landing/components/HeroSection.js');
+      assert.ok(hero.includes('const ENDPOINT = "http://localhost:20128/v1";'));
+      assert.ok(hero.includes('aria-label="Copy endpoint URL"'));
+      const login = read('src/app/login/page.js');
+      assert.ok(login.includes('htmlFor="password"'));
+      assert.ok(login.includes('htmlFor="new-password"'));
+      const callback = read('src/app/callback/page.js');
+      assert.ok(callback.includes('rounded-brand-lg border border-success/30 bg-success/10 text-success'));
+      assert.ok(callback.includes('rounded-brand-lg border border-primary/30 bg-primary/10'));
+    });
+  }
   if (routing) {
     stagePatch(extension('routing-alias.patch'), () => {
       assert.ok(read('open-sse/services/capacityAdapter.js').includes('resolveProviderAlias(modelStr.slice(0, slash))'));
@@ -264,6 +312,10 @@ try {
   if (slots) console.log('Dashboard slots verified');
   if (shell) console.log('Slate shell verified');
   if (shell) console.log('Slate endpoint verified');
+  if (pages) console.log('Slate providers verified');
+  if (pages) console.log('Slate pages verified');
+  if (pages) console.log('Slate shared verified');
+  if (pages) console.log('Slate brand verified');
   if (routing) console.log('Routing alias verified');
   if (routing) console.log('OpenRouter provider pinning verified');
   if (routing) console.log('OpenRouter model picker verified');

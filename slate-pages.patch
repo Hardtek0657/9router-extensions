@@ -1,0 +1,1185 @@
+diff --git a/src/app/(dashboard)/dashboard/basic-chat/BasicChatPageClient.js b/src/app/(dashboard)/dashboard/basic-chat/BasicChatPageClient.js
+index f9331074..2a045f62 100644
+--- a/src/app/(dashboard)/dashboard/basic-chat/BasicChatPageClient.js
++++ b/src/app/(dashboard)/dashboard/basic-chat/BasicChatPageClient.js
+@@ -765,7 +765,7 @@ export default function BasicChatPageClient() {
+                 </div>
+                 <div className="max-h-[60vh] overflow-y-auto p-2 custom-scrollbar">
+                   {providerGroups.map((group) => (
+-                    <div key={group.providerId} className="mb-2 rounded-[16px] border border-white/10 bg-black/20 p-2">
++                    <div key={group.providerId} className="mb-2 rounded-brand-lg border border-white/10 bg-surface-2 p-2">
+                       <div className="flex items-center justify-between px-2 py-2">
+                         <p className="text-sm font-semibold text-white">{group.providerName}</p>
+                         <Badge size="sm" variant="default">{group.models.length}</Badge>
+@@ -778,14 +778,14 @@ export default function BasicChatPageClient() {
+                               key={model.id}
+                               type="button"
+                               onClick={() => handleSelectModel(model.id)}
+-                              className={`rounded-[14px] border px-3 py-3 text-left transition ${isActive ? "border-blue-400/40 bg-blue-500/15" : "border-white/10 bg-white/5 hover:bg-white/8"}`}
++                              className={`rounded-brand-lg border px-3 py-3 text-left transition ${isActive ? "border-primary/40 bg-primary/15" : "border-white/10 bg-white/5 hover:bg-white/8"}`}
+                             >
+                               <div className="flex items-start justify-between gap-3">
+                                 <div className="min-w-0">
+                                   <p className="truncate text-sm font-medium text-white">{model.name}</p>
+                                   <p className="truncate text-[11px] text-white/45">{model.requestModel}</p>
+                                 </div>
+-                                {isActive ? <span className="material-symbols-outlined text-[18px] text-blue-300">check_circle</span> : null}
++                                {isActive ? <span className="material-symbols-outlined text-[18px] text-primary">check_circle</span> : null}
+                               </div>
+                             </button>
+                           );
+@@ -830,7 +830,7 @@ export default function BasicChatPageClient() {
+                     key={session.id}
+                     type="button"
+                     onClick={() => handleSelectSession(session.id)}
+-                    className={`w-full rounded-[16px] border px-3 py-3 text-left transition ${isActive ? "border-blue-400/40 bg-blue-500/15" : "border-white/10 bg-white/5 hover:bg-white/8"}`}
++                    className={`w-full rounded-brand-lg border px-3 py-3 text-left transition ${isActive ? "border-primary/40 bg-primary/15" : "border-white/10 bg-white/5 hover:bg-white/8"}`}
+                   >
+                     <div className="flex items-start justify-between gap-3">
+                       <div className="min-w-0 flex-1">
+@@ -847,7 +847,7 @@ export default function BasicChatPageClient() {
+         ) : null}
+ 
+         {loadError ? (
+-          <div className="mt-4 rounded-[18px] border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-rose-100">
++          <div className="mt-4 rounded-brand-lg border border-danger/20 bg-danger/10 px-4 py-3 text-danger">
+             <div className="flex items-start gap-3">
+               <span className="material-symbols-outlined text-[20px]">error</span>
+               <p className="text-sm leading-6">{loadError}</p>
+@@ -890,7 +890,7 @@ export default function BasicChatPageClient() {
+                       {message.attachments?.length ? (
+                         <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-3 mt-2">
+                           {message.attachments.map((attachment) => (
+-                            <a key={attachment.id} href={attachment.dataUrl} target="_blank" rel="noreferrer" className="overflow-hidden rounded-[18px] border border-white/10 bg-black/20">
++                            <a key={attachment.id} href={attachment.dataUrl} target="_blank" rel="noreferrer" className="overflow-hidden rounded-brand-lg border border-white/10 bg-surface-2">
+                               <img src={attachment.dataUrl} alt={attachment.name} className="h-28 w-full object-cover" loading="lazy" decoding="async" />
+                             </a>
+                           ))}
+diff --git a/src/app/(dashboard)/dashboard/console-log/ConsoleLogClient.js b/src/app/(dashboard)/dashboard/console-log/ConsoleLogClient.js
+index 01a8a757..42f3584b 100644
+--- a/src/app/(dashboard)/dashboard/console-log/ConsoleLogClient.js
++++ b/src/app/(dashboard)/dashboard/console-log/ConsoleLogClient.js
+@@ -5,17 +5,17 @@ import { Card, Button } from "@/shared/components";
+ import { CONSOLE_LOG_CONFIG } from "@/shared/constants/config";
+ 
+ const LOG_LEVEL_COLORS = {
+-  LOG: "text-green-400",
+-  INFO: "text-blue-400",
+-  WARN: "text-yellow-400",
+-  ERROR: "text-red-400",
+-  DEBUG: "text-purple-400",
++  LOG: "text-success",
++  INFO: "text-primary",
++  WARN: "text-warning",
++  ERROR: "text-danger",
++  DEBUG: "text-brand-300",
+ };
+ 
+ function colorLine(line) {
+   const match = line.match(/\[(\w+)\]/g);
+   const levelTag = match ? match[1]?.replace(/\[|\]/g, "") : null;
+-  const color = LOG_LEVEL_COLORS[levelTag] || "text-green-400";
++  const color = LOG_LEVEL_COLORS[levelTag] || "text-success";
+   return <span className={color}>{line}</span>;
+ }
+ 
+@@ -78,7 +78,7 @@ export default function ConsoleLogClient() {
+         </div>
+         <div
+           ref={logRef}
+-          className="bg-black rounded-b-lg p-4 text-xs font-mono h-[calc(100vh-220px)] overflow-y-auto"
++          className="bg-bg rounded-b-lg p-4 text-xs font-mono h-[calc(100vh-220px)] overflow-y-auto"
+         >
+           {logs.length === 0 ? (
+             <span className="text-text-muted">No console logs yet.</span>
+diff --git a/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/EmbeddingExampleCard.js b/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/EmbeddingExampleCard.js
+index c5312a5a..aa4b5c97 100644
+--- a/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/EmbeddingExampleCard.js
++++ b/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/EmbeddingExampleCard.js
+@@ -122,13 +122,13 @@ export function EmbeddingExampleCard({ providerId, customAlias }) {
+               value={selectedModel}
+               onChange={(e) => setSelectedModel(e.target.value)}
+               placeholder="e.g. voyage-3, embed-english-v3.0, text-embedding-3-small"
+-              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary font-mono"
++              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary font-mono"
+             />
+           ) : (
+             <select
+               value={selectedModel}
+               onChange={(e) => setSelectedModel(e.target.value)}
+-              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+             >
+               {embeddingModels.map((m) => (
+                 <option key={m.id} value={m.id}>{m.name || m.id}</option>
+@@ -143,7 +143,7 @@ export function EmbeddingExampleCard({ providerId, customAlias }) {
+             <input
+               value={endpoint}
+               onChange={(e) => useTunnel ? setTunnelEndpoint(e.target.value) : setLocalEndpoint(e.target.value)}
+-              className="w-full min-w-0 flex-1 px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary font-mono"
++              className="w-full min-w-0 flex-1 px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary font-mono"
+               placeholder="http://localhost:3000"
+             />
+             {/* Tunnel toggle — only show if tunnel URL is available */}
+@@ -169,7 +169,7 @@ export function EmbeddingExampleCard({ providerId, customAlias }) {
+             value={apiKey}
+             onChange={(e) => setApiKey(e.target.value)}
+             placeholder="sk-..."
+-            className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary font-mono"
++            className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary font-mono"
+           />
+         </Row>
+ 
+@@ -179,7 +179,7 @@ export function EmbeddingExampleCard({ providerId, customAlias }) {
+             <input
+               value={input}
+               onChange={(e) => setInput(e.target.value)}
+-              className="w-full px-3 py-1.5 pr-7 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++              className="w-full px-3 py-1.5 pr-7 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+             />
+             {input && (
+               <button
+@@ -216,7 +216,7 @@ export function EmbeddingExampleCard({ providerId, customAlias }) {
+             value={dimensions}
+             onChange={(e) => setDimensions(e.target.value)}
+             placeholder="optional, e.g. 512, 1024 (leave empty for default)"
+-            className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++            className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+           />
+         </Row>
+ 
+@@ -248,7 +248,7 @@ export function EmbeddingExampleCard({ providerId, customAlias }) {
+         </div>
+ 
+         {/* Error */}
+-        {error && <p className="text-xs text-red-500 break-words">{error}</p>}
++        {error && <p className="text-xs text-danger break-words">{error}</p>}
+ 
+         {/* Response — default example or real result */}
+         <div>
+diff --git a/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/GenericExampleCard.js b/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/GenericExampleCard.js
+index 40c3517c..e1e3dd49 100644
+--- a/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/GenericExampleCard.js
++++ b/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/GenericExampleCard.js
+@@ -277,7 +277,7 @@ export function GenericExampleCard({ providerId, kind }) {
+             <select
+               value={selectedModel}
+               onChange={(e) => setSelectedModel(e.target.value)}
+-              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+             >
+               {kindModels.map((m) => (
+                 <option key={m.id} value={m.id}>{m.name || m.id}</option>
+@@ -290,7 +290,7 @@ export function GenericExampleCard({ providerId, kind }) {
+               value={selectedModel}
+               onChange={(e) => setSelectedModel(e.target.value)}
+               placeholder="Enter model id (provider-specific)"
+-              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary font-mono"
++              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary font-mono"
+             />
+           </Row>
+         ) : null}
+@@ -329,7 +329,7 @@ export function GenericExampleCard({ providerId, kind }) {
+             <select
+               value={pinnedConnectionId}
+               onChange={(e) => setPinnedConnectionId(e.target.value)}
+-              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+             >
+               <option value="">Auto (by priority)</option>
+               {connections.map((c) => {
+@@ -352,7 +352,7 @@ export function GenericExampleCard({ providerId, kind }) {
+               value={input}
+               onChange={(e) => setInput(e.target.value)}
+               placeholder={exConfig.inputPlaceholder}
+-              className="w-full px-3 py-1.5 pr-7 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++              className="w-full px-3 py-1.5 pr-7 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+             />
+             {input && (
+               <button
+@@ -398,7 +398,7 @@ export function GenericExampleCard({ providerId, kind }) {
+                   value={refImage}
+                   onChange={(e) => setRefImage(e.target.value)}
+                   placeholder={imageEditDefaults.image || "https://example.com/source.png"}
+-                  className="w-full px-3 py-1.5 pr-7 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++                  className="w-full px-3 py-1.5 pr-7 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+                 />
+                 {refImage && (
+                   <button
+@@ -433,7 +433,7 @@ export function GenericExampleCard({ providerId, kind }) {
+                   value={maskImage}
+                   onChange={(e) => setMaskImage(e.target.value)}
+                   placeholder={imageEditDefaults.mask_image || "https://example.com/mask.png"}
+-                  className="w-full px-3 py-1.5 pr-7 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++                  className="w-full px-3 py-1.5 pr-7 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+                 />
+                 {maskImage && (
+                   <button
+@@ -469,7 +469,7 @@ export function GenericExampleCard({ providerId, kind }) {
+               <select
+                 value={effectiveExtraValues[f.key] ?? ""}
+                 onChange={(e) => setExtraValues((s) => ({ ...s, [f.key]: e.target.value }))}
+-                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+               >
+                 {(f.options || []).map((opt) => (
+                   <option key={opt} value={opt}>{opt === "" ? "(default)" : opt}</option>
+@@ -481,7 +481,7 @@ export function GenericExampleCard({ providerId, kind }) {
+                 value={extraValues[f.key] ?? ""}
+                 placeholder={f.placeholder}
+                 onChange={(e) => setExtraValues((s) => ({ ...s, [f.key]: e.target.value }))}
+-                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+               />
+             ) : f.type === "image" ? (
+               <div className="flex gap-2 items-center">
+@@ -526,7 +526,7 @@ export function GenericExampleCard({ providerId, kind }) {
+                 min={f.min}
+                 max={f.max}
+                 onChange={(e) => setExtraValues((s) => ({ ...s, [f.key]: e.target.value === "" ? "" : Number(e.target.value) }))}
+-                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+               />
+             )}
+           </Row>
+@@ -538,7 +538,7 @@ export function GenericExampleCard({ providerId, kind }) {
+             <select
+               value={imageOutputFormat}
+               onChange={(e) => setImageOutputFormat(e.target.value)}
+-              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+             >
+               <option value="json">JSON (Base64)</option>
+               <option value="binary">Binary File</option>
+@@ -601,7 +601,7 @@ export function GenericExampleCard({ providerId, kind }) {
+         )}
+ 
+         {/* Error */}
+-        {error && <p className="text-xs text-red-500 break-words">{error}</p>}
++        {error && <p className="text-xs text-danger break-words">{error}</p>}
+ 
+         {/* Response */}
+         <div>
+diff --git a/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/SttExampleCard.js b/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/SttExampleCard.js
+index 1e0c3c22..a64e6431 100644
+--- a/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/SttExampleCard.js
++++ b/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/SttExampleCard.js
+@@ -132,7 +132,7 @@ export function SttExampleCard({ providerId }) {
+             <select
+               value={selectedModel}
+               onChange={(e) => setSelectedModel(e.target.value)}
+-              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+             >
+               {sttModels.map((m) => (
+                 <option key={m.id} value={m.id}>{m.name || m.id}</option>
+@@ -145,7 +145,7 @@ export function SttExampleCard({ providerId }) {
+               value={selectedModel}
+               onChange={(e) => setSelectedModel(e.target.value)}
+               placeholder="Enter model id"
+-              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary font-mono"
++              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary font-mono"
+             />
+           </Row>
+         )}
+@@ -185,7 +185,7 @@ export function SttExampleCard({ providerId }) {
+               type="file"
+               accept="audio/*,video/mp4,.m4a,.mp3,.wav,.ogg,.flac,.webm,.opus"
+               onChange={(e) => setAudioFile(e.target.files?.[0] || null)}
+-              className="w-full text-xs text-text-muted file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border file:border-border file:bg-background file:text-text-main hover:file:bg-sidebar file:cursor-pointer"
++              className="w-full text-xs text-text-muted file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border file:border-border file:bg-surface-2 file:text-text-main hover:file:bg-sidebar file:cursor-pointer"
+             />
+             {audioFile && (
+               <span className="text-xs text-text-muted font-mono">
+@@ -202,7 +202,7 @@ export function SttExampleCard({ providerId }) {
+               value={language}
+               onChange={(e) => setLanguage(e.target.value)}
+               placeholder="e.g. en, vi, ja (auto-detect if empty)"
+-              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary font-mono"
++              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary font-mono"
+             />
+           </Row>
+         )}
+@@ -214,7 +214,7 @@ export function SttExampleCard({ providerId }) {
+               value={prompt}
+               onChange={(e) => setPrompt(e.target.value)}
+               placeholder="optional context to improve accuracy"
+-              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+             />
+           </Row>
+         )}
+@@ -230,7 +230,7 @@ export function SttExampleCard({ providerId }) {
+               value={temperature}
+               onChange={(e) => setTemperature(e.target.value)}
+               placeholder="0 - 1 (default 0)"
+-              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+             />
+           </Row>
+         )}
+@@ -241,7 +241,7 @@ export function SttExampleCard({ providerId }) {
+             <select
+               value={responseFormat}
+               onChange={(e) => setResponseFormat(e.target.value)}
+-              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+             >
+               {responseFormats.map((format) => <option key={format} value={format}>{format}</option>)}
+             </select>
+@@ -335,7 +335,7 @@ export function SttExampleCard({ providerId }) {
+           <pre className="bg-sidebar rounded-lg px-3 py-2.5 text-xs font-mono text-text-main overflow-x-auto whitespace-pre-wrap break-all">{curlSnippet}</pre>
+         </div>
+ 
+-        {error && <p className="text-xs text-red-500 break-words">{error}</p>}
++        {error && <p className="text-xs text-danger break-words">{error}</p>}
+ 
+         {/* Response */}
+         <div>
+diff --git a/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/TtsExampleCard.js b/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/TtsExampleCard.js
+index 2e8b2d77..58fabeb7 100644
+--- a/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/TtsExampleCard.js
++++ b/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/TtsExampleCard.js
+@@ -392,7 +392,7 @@ export function TtsExampleCard({ providerId }) {
+               <select
+                 value={selectedModel}
+                 onChange={(e) => setSelectedModel(e.target.value)}
+-                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+               >
+                 {(() => {
+                   const ttsModels = getModelsByProviderId(providerId).filter(m => getModelKind(m) === "tts");
+@@ -411,7 +411,7 @@ export function TtsExampleCard({ providerId }) {
+               <select
+                 value={languageHint}
+                 onChange={(e) => setLanguageHint(e.target.value)}
+-                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+               >
+                 <option value="">Auto-detect</option>
+                 {(config.languageOptions || GOOGLE_TTS_LANGUAGES).map((l) =>
+@@ -429,7 +429,7 @@ export function TtsExampleCard({ providerId }) {
+               <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+                 <button
+                   onClick={openModal}
+-                  className="w-full min-w-0 flex-1 px-3 py-1.5 text-sm border border-border rounded-lg bg-background font-mono truncate text-left hover:border-primary/40 transition-colors"
++                  className="w-full min-w-0 flex-1 px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 font-mono truncate text-left hover:border-primary/40 transition-colors"
+                 >
+                   {selectedLang
+                     ? <span className="text-text-main">{languages.find((l) => l.code === selectedLang)?.name || selectedLang}</span>
+@@ -468,10 +468,10 @@ export function TtsExampleCard({ providerId }) {
+                     {v.language ? ` · ${v.language}` : ""}
+                     {v.gender ? ` · ${v.gender[0].toUpperCase()}` : ""}
+                     {v.free_users_allowed === true && (
+-                      <span className="ml-1.5 px-1 py-0.5 text-[9px] font-semibold rounded bg-green-500/15 text-green-600 border border-green-500/20">Free</span>
++                      <span className="ml-1.5 px-1 py-0.5 text-[9px] font-semibold rounded bg-success/15 text-success border border-success/20">Free</span>
+                     )}
+                     {v.free_users_allowed === false && (
+-                      <span className="ml-1.5 px-1 py-0.5 text-[9px] font-semibold rounded bg-amber-500/15 text-amber-600 border border-amber-500/20">Paid</span>
++                      <span className="ml-1.5 px-1 py-0.5 text-[9px] font-semibold rounded bg-warning/15 text-warning border border-warning/20">Paid</span>
+                     )}
+                   </button>
+                 ))}
+@@ -491,7 +491,7 @@ export function TtsExampleCard({ providerId }) {
+                       setSelectedVoice(e.target.value);
+                     }}
+                     placeholder={providerId === "selfhosted-tts" || providerId === "ollama-local" ? "e.g. Zoey, Easton, Freya, or default" : "e.g. CwhRBWXzGAHq8TQ4Fs17"}
+-                    className="w-full px-3 py-1.5 pr-7 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary font-mono"
++                    className="w-full px-3 py-1.5 pr-7 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary font-mono"
+                   />
+                   {voiceId && (
+                     <button
+@@ -517,7 +517,7 @@ export function TtsExampleCard({ providerId }) {
+                   setSelectedVoice(e.target.value);
+                   setSelectedVoiceName(m?.name || e.target.value);
+                 }}
+-                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+               >
+                 {getModelsByProviderId(providerId).filter((m) => getModelKind(m) === "tts").map((m) => (
+                   <option key={m.id} value={m.id}>{m.name || m.id}</option>
+@@ -532,7 +532,7 @@ export function TtsExampleCard({ providerId }) {
+               <input
+                 value={input}
+                 onChange={(e) => setInput(e.target.value)}
+-                className="w-full px-3 py-1.5 pr-7 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++                className="w-full px-3 py-1.5 pr-7 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+               />
+               {input && (
+                 <button
+@@ -555,7 +555,7 @@ export function TtsExampleCard({ providerId }) {
+                   onChange={(e) => setStyle(e.target.value)}
+                   placeholder={translate("e.g. a warm, gentle voice, speaking slowly with a British accent")}
+                   rows={2}
+-                  className="w-full px-3 py-1.5 pr-7 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary resize-none"
++                  className="w-full px-3 py-1.5 pr-7 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary resize-none"
+                 />
+                 {style && (
+                   <button
+@@ -575,7 +575,7 @@ export function TtsExampleCard({ providerId }) {
+             <select
+               value={responseFormat}
+               onChange={(e) => setResponseFormat(e.target.value)}
+-              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+             >
+               {formatOptions.map((opt) => (
+                 <option key={opt.value} value={opt.value}>{opt.label}</option>
+@@ -610,7 +610,7 @@ export function TtsExampleCard({ providerId }) {
+             <pre className="bg-sidebar rounded-lg px-3 py-2.5 text-xs font-mono text-text-main overflow-x-auto whitespace-pre-wrap break-all">{curlSnippet}</pre>
+           </div>
+ 
+-          {error && <p className="text-xs text-red-500 break-words">{error}</p>}
++          {error && <p className="text-xs text-danger break-words">{error}</p>}
+ 
+           {/* Audio player */}
+           {audioUrl ? (
+@@ -681,13 +681,13 @@ export function TtsExampleCard({ providerId }) {
+                 value={modalSearch}
+                 onChange={(e) => setModalSearch(e.target.value)}
+                 placeholder="Search language..."
+-                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
++                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
+               />
+             </div>
+ 
+             {/* Language list */}
+             <div className="overflow-y-auto flex-1 p-2">
+-              {modalError && <p className="text-xs text-red-500 px-2 py-1">{modalError}</p>}
++              {modalError && <p className="text-xs text-danger px-2 py-1">{modalError}</p>}
+               {modalLoading ? (
+                 <p className="text-xs text-text-muted px-2 py-3">Loading...</p>
+               ) : (
+diff --git a/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/page.js b/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/page.js
+index 4ccf9fa9..21401b93 100644
+--- a/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/page.js
++++ b/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/page.js
+@@ -132,7 +132,7 @@ export default function MediaProviderDetailPage() {
+ 
+       {/* Kind-specific notice (e.g. codex/image requires Plus) */}
+       {!isCustom && provider.kindNotice?.[kind] && (
+-        <div className="flex items-start gap-3 px-4 py-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400">
++        <div className="flex items-start gap-3 px-4 py-3 rounded-lg bg-warning/10 border border-warning/30 text-warning">
+           <span className="material-symbols-outlined text-[20px] mt-0.5">warning</span>
+           <p className="text-sm">{provider.kindNotice[kind]}</p>
+         </div>
+@@ -140,15 +140,15 @@ export default function MediaProviderDetailPage() {
+ 
+       {/* Provider notice text (only when there's actual text content) */}
+       {!isCustom && provider.notice?.text && !provider.deprecated && (
+-        <div className="flex flex-col gap-2 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 sm:flex-row sm:items-center">
+-          <span className="material-symbols-outlined text-[16px] text-blue-500 shrink-0">info</span>
+-          <p className="min-w-0 flex-1 text-xs leading-relaxed text-blue-600 dark:text-blue-400">{provider.notice.text}</p>
++        <div className="flex flex-col gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 sm:flex-row sm:items-center">
++          <span className="material-symbols-outlined text-[16px] text-primary shrink-0">info</span>
++          <p className="min-w-0 flex-1 text-xs leading-relaxed text-primary">{provider.notice.text}</p>
+           {provider.notice.apiKeyUrl && (
+             <a
+               href={provider.notice.apiKeyUrl}
+               target="_blank"
+               rel="noopener noreferrer"
+-              className="inline-flex justify-center rounded bg-blue-500 px-2 py-1 text-xs font-medium text-white transition-colors hover:bg-blue-600 sm:py-0.5"
++              className="inline-flex justify-center rounded bg-primary px-2 py-1 text-xs font-medium text-white transition-colors hover:bg-primary-hover sm:py-0.5"
+             >
+               Get API Key →
+             </a>
+diff --git a/src/app/(dashboard)/dashboard/media-providers/[kind]/page.js b/src/app/(dashboard)/dashboard/media-providers/[kind]/page.js
+index e7d0cf28..c671a0d9 100644
+--- a/src/app/(dashboard)/dashboard/media-providers/[kind]/page.js
++++ b/src/app/(dashboard)/dashboard/media-providers/[kind]/page.js
+@@ -52,7 +52,7 @@ function MediaProviderCard({ provider, kind, connections, isCustom, onToggle })
+     <Link href={`/dashboard/media-providers/${kind}/${provider.id}`} className="group">
+       <Card
+         padding="xs"
+-        className={`h-full hover:bg-black/[0.01] dark:hover:bg-white/[0.01] transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}
++        className={`h-full hover:bg-surface-2 transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}
+       >
+         <div className="flex min-w-0 items-center justify-between gap-3">
+           <div className="flex min-w-0 items-center gap-3">
+@@ -102,7 +102,7 @@ function ComboList({ combos }) {
+     <div className="flex flex-col gap-2">
+       {combos.map((combo) => (
+         <Link key={combo.id} href={`/dashboard/media-providers/combo/${combo.id}`}>
+-          <Card padding="xs" className="hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors cursor-pointer">
++          <Card padding="xs" className="hover:bg-surface-2 transition-colors cursor-pointer">
+             <div className="flex min-w-0 items-center gap-3">
+               <span className="material-symbols-outlined text-primary text-[18px]">layers</span>
+               <code className="text-sm font-mono font-medium flex-1 truncate">{combo.name}</code>
+diff --git a/src/app/(dashboard)/dashboard/media-providers/combo/[id]/page.js b/src/app/(dashboard)/dashboard/media-providers/combo/[id]/page.js
+index b402d6a3..e026d6df 100644
+--- a/src/app/(dashboard)/dashboard/media-providers/combo/[id]/page.js
++++ b/src/app/(dashboard)/dashboard/media-providers/combo/[id]/page.js
+@@ -255,7 +255,7 @@ export default function ComboDetailPage() {
+             <code className="text-lg font-semibold font-mono">{combo.name}</code>
+           </div>
+         </div>
+-        <Button variant="outline" icon="delete" onClick={handleDelete} className="text-red-500 border-red-200 hover:bg-red-50">
++        <Button variant="outline" icon="delete" onClick={handleDelete} className="text-danger border-danger/30 hover:bg-danger/10">
+           Delete
+         </Button>
+       </div>
+@@ -297,7 +297,7 @@ export default function ComboDetailPage() {
+               const { providerId, model } = parseModelEntry(entry);
+               const p = AI_PROVIDERS[providerId];
+               return (
+-                <div key={`${entry}-${idx}`} className="flex items-center gap-3 p-2 rounded-lg bg-black/[0.02] dark:bg-white/[0.02]">
++                <div key={`${entry}-${idx}`} className="flex items-center gap-3 p-2 rounded-lg bg-surface-2">
+                   <span className="text-xs text-text-muted w-5 text-center">{idx + 1}</span>
+                   <ProviderIcon
+                     src={`/providers/${providerId}.png`}
+@@ -312,13 +312,13 @@ export default function ComboDetailPage() {
+                     {model && <code className="text-[10px] text-text-muted font-mono truncate block">{model}</code>}
+                   </div>
+                   <div className="flex items-center gap-0.5">
+-                    <button onClick={() => handleMove(idx, -1)} disabled={idx === 0} className={`p-1 rounded ${idx === 0 ? "text-text-muted/20" : "text-text-muted hover:text-primary hover:bg-black/5"}`} title="Move up">
++                    <button onClick={() => handleMove(idx, -1)} disabled={idx === 0} className={`p-1 rounded ${idx === 0 ? "text-text-muted/20" : "text-text-muted hover:text-primary hover:bg-surface-2"}`} title="Move up">
+                       <span className="material-symbols-outlined text-[16px]">arrow_upward</span>
+                     </button>
+-                    <button onClick={() => handleMove(idx, 1)} disabled={idx === providers.length - 1} className={`p-1 rounded ${idx === providers.length - 1 ? "text-text-muted/20" : "text-text-muted hover:text-primary hover:bg-black/5"}`} title="Move down">
++                    <button onClick={() => handleMove(idx, 1)} disabled={idx === providers.length - 1} className={`p-1 rounded ${idx === providers.length - 1 ? "text-text-muted/20" : "text-text-muted hover:text-primary hover:bg-surface-2"}`} title="Move down">
+                       <span className="material-symbols-outlined text-[16px]">arrow_downward</span>
+                     </button>
+-                    <button onClick={() => handleRemoveProvider(idx)} className="p-1 rounded text-text-muted hover:text-red-500 hover:bg-red-500/10" title="Remove">
++                    <button onClick={() => handleRemoveProvider(idx)} className="p-1 rounded text-text-muted hover:text-danger hover:bg-danger/10" title="Remove">
+                       <span className="material-symbols-outlined text-[16px]">close</span>
+                     </button>
+                   </div>
+@@ -338,11 +338,11 @@ export default function ComboDetailPage() {
+               {testing ? "Running..." : "Run"}
+             </Button>
+           </div>
+-          <pre className="text-xs font-mono bg-black/[0.03] dark:bg-white/[0.03] p-3 rounded-lg overflow-x-auto whitespace-pre-wrap break-all">
++          <pre className="text-xs font-mono bg-surface-2 p-3 rounded-lg overflow-x-auto whitespace-pre-wrap break-all">
+             {curlExample}
+           </pre>
+           {testError && (
+-            <p className="mt-3 text-xs text-red-500 break-words">{testError}</p>
++            <p className="mt-3 text-xs text-danger break-words">{testError}</p>
+           )}
+           {testResult && (
+             <div className="mt-3 flex flex-col gap-3">
+@@ -372,7 +372,7 @@ export default function ComboDetailPage() {
+                 </div>
+               )}
+               {testResult.json && (
+-                <pre className="text-xs font-mono bg-black/[0.03] dark:bg-white/[0.03] p-3 rounded-lg overflow-auto max-h-[300px] whitespace-pre-wrap break-all">
++                <pre className="text-xs font-mono bg-surface-2 p-3 rounded-lg overflow-auto max-h-[300px] whitespace-pre-wrap break-all">
+                   {testResult.json}
+                 </pre>
+               )}
+@@ -387,7 +387,7 @@ export default function ComboDetailPage() {
+         {logs.length === 0 ? (
+           <p className="text-xs text-text-muted italic">No usage yet.</p>
+         ) : (
+-          <pre className="text-[11px] font-mono bg-black/[0.03] dark:bg-white/[0.03] p-3 rounded-lg overflow-auto max-h-[400px] whitespace-pre-wrap">
++          <pre className="text-[11px] font-mono bg-surface-2 p-3 rounded-lg overflow-auto max-h-[400px] whitespace-pre-wrap">
+             {logs.join("\n")}
+           </pre>
+         )}
+diff --git a/src/app/(dashboard)/dashboard/media-providers/web/page.js b/src/app/(dashboard)/dashboard/media-providers/web/page.js
+index 755126da..cf23bcff 100644
+--- a/src/app/(dashboard)/dashboard/media-providers/web/page.js
++++ b/src/app/(dashboard)/dashboard/media-providers/web/page.js
+@@ -38,7 +38,7 @@ function ProviderCard({ provider, kind, connections }) {
+ 
+   return (
+     <Link href={`/dashboard/media-providers/${kind}/${provider.id}`} className="group">
+-      <Card padding="xs" className={`h-full hover:bg-black/[0.01] dark:hover:bg-white/[0.01] transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}>
++      <Card padding="xs" className={`h-full hover:bg-surface-2 transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}>
+         <div className="flex min-w-0 items-center gap-3">
+           <div
+             className="size-8 rounded-lg flex items-center justify-center shrink-0"
+@@ -71,7 +71,7 @@ function ComboList({ combos }) {
+     <div className="flex flex-col gap-2">
+       {combos.map((combo) => (
+         <Link key={combo.id} href={`/dashboard/media-providers/combo/${combo.id}`}>
+-          <Card padding="xs" className="hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors cursor-pointer">
++          <Card padding="xs" className="hover:bg-surface-2 transition-colors cursor-pointer">
+             <div className="flex min-w-0 items-center gap-3">
+               <span className="material-symbols-outlined text-primary text-[18px]">layers</span>
+               <code className="text-sm font-mono font-medium flex-1 truncate">{combo.name}</code>
+diff --git a/src/app/(dashboard)/dashboard/mitm/MitmPageClient.js b/src/app/(dashboard)/dashboard/mitm/MitmPageClient.js
+index 2b0169b3..b4c8f44a 100644
+--- a/src/app/(dashboard)/dashboard/mitm/MitmPageClient.js
++++ b/src/app/(dashboard)/dashboard/mitm/MitmPageClient.js
+@@ -76,9 +76,9 @@ export default function MitmPageClient() {
+ 
+   return (
+     <div className="flex w-full flex-col gap-6">
+-      <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-yellow-500/10 border border-yellow-500/30">
+-        <span className="material-symbols-outlined text-[16px] text-yellow-500 mt-0.5 shrink-0">warning</span>
+-        <p className="text-xs text-red-600 dark:text-yellow-400 leading-relaxed">
++      <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-warning/10 border border-warning/30">
++        <span className="material-symbols-outlined text-[16px] text-warning mt-0.5 shrink-0">warning</span>
++        <p className="text-xs text-warning leading-relaxed">
+           ⚠️ MITM intercepts HTTPS traffic of IDE tools (Antigravity, GitHub Copilot, Kiro) via local CA to redirect requests to your providers. May violate ToS → account ban. Use at your own risk.
+         </p>
+       </div>
+diff --git a/src/app/(dashboard)/dashboard/profile/page.js b/src/app/(dashboard)/dashboard/profile/page.js
+index 685d053a..d0b15d39 100644
+--- a/src/app/(dashboard)/dashboard/profile/page.js
++++ b/src/app/(dashboard)/dashboard/profile/page.js
+@@ -770,7 +770,7 @@ export default function ProfilePage() {
+         <Card>
+           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
+             <div className="flex items-center gap-3 sm:gap-4">
+-              <div className="size-10 sm:size-12 rounded-lg bg-green-500/10 text-green-500 flex items-center justify-center shrink-0">
++              <div className="size-10 sm:size-12 rounded-lg bg-success/10 text-success flex items-center justify-center shrink-0">
+                 <span className="material-symbols-outlined text-xl sm:text-2xl">computer</span>
+               </div>
+               <div>
+@@ -778,7 +778,7 @@ export default function ProfilePage() {
+                 <p className="text-sm text-text-muted">Running on your machine</p>
+               </div>
+             </div>
+-            <div className="inline-flex p-1 rounded-lg bg-black/5 dark:bg-white/5 w-full sm:w-auto">
++            <div className="inline-flex p-1 rounded-lg bg-surface-2 w-full sm:w-auto">
+               {["light", "dark", "system"].map((option) => (
+                 <button
+                   key={option}
+@@ -787,7 +787,7 @@ export default function ProfilePage() {
+                   className={cn(
+                     "flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-md font-medium transition-all flex-1 sm:flex-initial",
+                     theme === option
+-                      ? "bg-white dark:bg-white/10 text-text-main shadow-sm"
++                      ? "bg-surface text-text-main shadow-sm"
+                       : "text-text-muted hover:text-text-main"
+                   )}
+                 >
+@@ -834,7 +834,7 @@ export default function ProfilePage() {
+               />
+             </div>
+             {dbStatus.message && (
+-              <p className={`text-sm ${dbStatus.type === "error" ? "text-red-500" : "text-green-600 dark:text-green-400"}`}>
++              <p className={`text-sm ${dbStatus.type === "error" ? "text-danger" : "text-success"}`}>
+                 {dbStatus.message}
+               </p>
+             )}
+@@ -844,7 +844,7 @@ export default function ProfilePage() {
+         {/* Language */}
+         <Card>
+           <div className="flex items-center gap-3 mb-4">
+-            <div className="size-10 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0">
++            <div className="size-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+               <span className="material-symbols-outlined text-[20px]">language</span>
+             </div>
+             <h3 className="text-base sm:text-lg font-semibold">Language</h3>
+@@ -926,7 +926,7 @@ export default function ProfilePage() {
+                 </div>
+ 
+                 {passStatus.message && (
+-                  <p className={`text-xs sm:text-sm ${passStatus.type === "error" ? "text-red-500" : "text-green-500"}`}>
++                  <p className={`text-xs sm:text-sm ${passStatus.type === "error" ? "text-danger" : "text-success"}`}>
+                     {passStatus.message}
+                   </p>
+                 )}
+@@ -948,7 +948,7 @@ export default function ProfilePage() {
+             onClick={() => setOidcExpanded((v) => !v)}
+             className="w-full flex items-center gap-3 text-left"
+           >
+-            <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-500 shrink-0">
++            <div className="p-2 rounded-lg bg-primary/10 text-primary shrink-0">
+               <span className="material-symbols-outlined text-[20px]">lock_open</span>
+             </div>
+             <div className="flex-1 min-w-0">
+@@ -974,14 +974,14 @@ export default function ProfilePage() {
+               {/* SSO Protocol Switcher Tabs */}
+               <div className="flex flex-col gap-2">
+                 <label className="font-medium text-sm sm:text-base">SSO Protocol</label>
+-                <div className="flex p-1 rounded-lg bg-black/5 dark:bg-white/5 border border-border">
++                <div className="flex p-1 rounded-lg bg-surface-2 border border-border">
+                   <button
+                     type="button"
+                     onClick={() => setSsoTypeTab("saml")}
+                     className={cn(
+                       "flex-1 py-1.5 px-3 rounded-md font-medium text-xs sm:text-sm transition-all text-center",
+                       ssoTypeTab === "saml"
+-                        ? "bg-white dark:bg-white/10 text-text-main shadow-sm"
++                        ? "bg-surface text-text-main shadow-sm"
+                         : "text-text-muted hover:text-text-main"
+                     )}
+                   >
+@@ -993,7 +993,7 @@ export default function ProfilePage() {
+                     className={cn(
+                       "flex-1 py-1.5 px-3 rounded-md font-medium text-xs sm:text-sm transition-all text-center",
+                       ssoTypeTab === "oidc"
+-                        ? "bg-white dark:bg-white/10 text-text-main shadow-sm"
++                        ? "bg-surface text-text-main shadow-sm"
+                         : "text-text-muted hover:text-text-main"
+                     )}
+                   >
+@@ -1039,7 +1039,7 @@ export default function ProfilePage() {
+                           "text-left rounded-lg border p-3 transition-colors",
+                           active
+                             ? "border-primary bg-primary/5"
+-                            : "border-border bg-bg hover:bg-black/5 dark:hover:bg-white/5"
++                            : "border-border bg-bg hover:bg-surface-3"
+                         )}
+                         disabled={loading || oidcLoading || samlLoading}
+                       >
+@@ -1324,13 +1324,13 @@ export default function ProfilePage() {
+                   </div>
+ 
+                   {samlTestStatus.message && (
+-                    <p className={`text-xs sm:text-sm ${samlTestStatus.type === "error" ? "text-red-500" : "text-green-500"}`}>
++                    <p className={`text-xs sm:text-sm ${samlTestStatus.type === "error" ? "text-danger" : "text-success"}`}>
+                       {samlTestStatus.message}
+                     </p>
+                   )}
+ 
+                   {samlStatus.message && (
+-                    <p className={`text-xs sm:text-sm ${samlStatus.type === "error" ? "text-red-500" : "text-green-500"}`}>
++                    <p className={`text-xs sm:text-sm ${samlStatus.type === "error" ? "text-danger" : "text-success"}`}>
+                       {samlStatus.message}
+                     </p>
+                   )}
+@@ -1407,13 +1407,13 @@ export default function ProfilePage() {
+                   </div>
+ 
+                   {oidcTestStatus.message && (
+-                    <p className={`text-xs sm:text-sm ${oidcTestStatus.type === "error" ? "text-red-500" : "text-green-500"}`}>
++                    <p className={`text-xs sm:text-sm ${oidcTestStatus.type === "error" ? "text-danger" : "text-success"}`}>
+                       {oidcTestStatus.message}
+                     </p>
+                   )}
+ 
+                   {oidcStatus.message && (
+-                    <p className={`text-xs sm:text-sm ${oidcStatus.type === "error" ? "text-red-500" : "text-green-500"}`}>
++                    <p className={`text-xs sm:text-sm ${oidcStatus.type === "error" ? "text-danger" : "text-success"}`}>
+                       {oidcStatus.message}
+                     </p>
+                   )}
+@@ -1421,13 +1421,13 @@ export default function ProfilePage() {
+               )}
+ 
+               {settings.authMode === "oidc" || settings.authMode === "saml" || settings.authMode === "sso" ? (
+-                <p className="text-xs sm:text-sm text-amber-600 dark:text-amber-400">
++                <p className="text-xs sm:text-sm text-warning">
+                   SSO login ({settings.ssoType === "saml" ? "SAML 2.0" : "OIDC"}) is currently active. Password login is disabled until you switch back.
+                 </p>
+               ) : null}
+ 
+               {settings.authMode === "both" && (
+-                <p className="text-xs sm:text-sm text-amber-600 dark:text-amber-400">
++                <p className="text-xs sm:text-sm text-warning">
+                   Password and SSO login ({settings.ssoType === "saml" ? "SAML 2.0" : "OIDC"}) are both active.
+                 </p>
+               )}
+@@ -1438,7 +1438,7 @@ export default function ProfilePage() {
+         {/* Routing Preferences */}
+         <Card>
+           <div className="flex items-center gap-3 mb-4">
+-            <div className="p-2 rounded-lg bg-blue-500/10 text-blue-500 shrink-0">
++            <div className="p-2 rounded-lg bg-primary/10 text-primary shrink-0">
+               <span className="material-symbols-outlined text-[20px]">route</span>
+             </div>
+             <h3 className="text-base sm:text-lg font-semibold">Routing Strategy</h3>
+@@ -1529,7 +1529,7 @@ export default function ProfilePage() {
+         {/* Network */}
+         <Card>
+           <div className="flex items-center gap-3 mb-4">
+-            <div className="p-2 rounded-lg bg-purple-500/10 text-purple-500 shrink-0">
++            <div className="p-2 rounded-lg bg-primary/10 text-primary shrink-0">
+               <span className="material-symbols-outlined text-[20px]">wifi</span>
+             </div>
+             <h3 className="text-base sm:text-lg font-semibold">Network</h3>
+@@ -1591,7 +1591,7 @@ export default function ProfilePage() {
+             )}
+ 
+             {proxyStatus.message && (
+-              <p className={`text-xs sm:text-sm ${proxyStatus.type === "error" ? "text-red-500" : "text-green-500"} pt-2 border-t border-border/50`}>
++              <p className={`text-xs sm:text-sm ${proxyStatus.type === "error" ? "text-danger" : "text-success"} pt-2 border-t border-border/50`}>
+                 {proxyStatus.message}
+               </p>
+             )}
+@@ -1601,7 +1601,7 @@ export default function ProfilePage() {
+         {/* Observability Settings */}
+         <Card>
+           <div className="flex items-center gap-3 mb-4">
+-            <div className="p-2 rounded-lg bg-orange-500/10 text-orange-500 shrink-0">
++            <div className="p-2 rounded-lg bg-warning/10 text-warning shrink-0">
+               <span className="material-symbols-outlined text-[20px]">monitoring</span>
+             </div>
+             <h3 className="text-base sm:text-lg font-semibold">Observability</h3>
+@@ -1628,7 +1628,7 @@ export default function ProfilePage() {
+             fullWidth
+             icon="power_settings_new"
+             onClick={() => setShutdownOpen(true)}
+-            className="text-red-500 border-red-200 hover:bg-red-50 hover:border-red-300"
++            className="text-danger border-danger/30 hover:bg-danger/10 hover:border-danger/50"
+           >
+             Shutdown
+           </Button>
+diff --git a/src/app/(dashboard)/dashboard/proxy-pools/page.js b/src/app/(dashboard)/dashboard/proxy-pools/page.js
+index 1a7bd7b1..48bf7e39 100644
+--- a/src/app/(dashboard)/dashboard/proxy-pools/page.js
++++ b/src/app/(dashboard)/dashboard/proxy-pools/page.js
+@@ -650,15 +650,15 @@ export default function ProxyPoolsPage() {
+             </Button>
+ 
+             {showRelayMenu && (
+-              <div className="absolute left-0 top-full z-50 mt-1 w-48 rounded-xl border border-black/10 bg-white p-1 shadow-xl dark:border-white/10 dark:bg-zinc-900 sm:left-auto sm:right-0">
++              <div className="absolute left-0 top-full z-50 mt-1 w-48 rounded-xl border border-border bg-surface p-1 shadow-xl sm:left-auto sm:right-0">
+                 <button
+                   onClick={() => {
+                     openCloudflareModal();
+                     setShowRelayMenu(false);
+                   }}
+-                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-text-main transition-colors hover:bg-black/5 dark:hover:bg-white/5"
++                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-text-main transition-colors hover:bg-surface-3"
+                 >
+-                  <span className="material-symbols-outlined text-[20px] text-orange-500">cloud</span>
++                  <span className="material-symbols-outlined text-[20px] text-warning">cloud</span>
+                   Cloudflare Relay
+                 </button>
+                 <button
+@@ -666,9 +666,9 @@ export default function ProxyPoolsPage() {
+                     openVercelModal();
+                     setShowRelayMenu(false);
+                   }}
+-                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-text-main transition-colors hover:bg-black/5 dark:hover:bg-white/5"
++                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-text-main transition-colors hover:bg-surface-3"
+                 >
+-                  <span className="material-symbols-outlined text-[20px] text-blue-500">cloud_upload</span>
++                  <span className="material-symbols-outlined text-[20px] text-primary">cloud_upload</span>
+                   Vercel Relay
+                 </button>
+                 <button
+@@ -676,9 +676,9 @@ export default function ProxyPoolsPage() {
+                     openDenoModal();
+                     setShowRelayMenu(false);
+                   }}
+-                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-text-main transition-colors hover:bg-black/5 dark:hover:bg-white/5"
++                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-text-main transition-colors hover:bg-surface-3"
+                 >
+-                  <span className="material-symbols-outlined text-[20px] text-green-500">terminal</span>
++                  <span className="material-symbols-outlined text-[20px] text-success">terminal</span>
+                   Deno Relay
+                 </button>
+                 <button
+@@ -725,7 +725,7 @@ export default function ProxyPoolsPage() {
+                 checked={allSelected}
+                 onChange={toggleSelectAll}
+                 disabled={bulkBusy || healthChecking}
+-                className="size-4 rounded border-black/20 dark:border-white/20"
++                className="size-4 rounded border-border"
+               />
+               {allSelected ? "Unselect visible" : "Select all visible"}
+             </label>
+@@ -781,7 +781,7 @@ export default function ProxyPoolsPage() {
+         ) : visiblePools.length === 0 ? (
+           <p className="py-10 text-center text-sm text-text-muted">No proxy pools match this status.</p>
+         ) : (
+-          <div className="flex flex-col divide-y divide-black/[0.04] dark:divide-white/[0.05]">
++          <div className="flex flex-col divide-y divide-border-subtle">
+             {visiblePools.map((pool) => (
+               <div key={pool.id} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+                 <div className="flex items-start gap-3 min-w-0 flex-1">
+@@ -791,7 +791,7 @@ export default function ProxyPoolsPage() {
+                     onChange={(event) => toggleSelect(pool.id, event.target.checked, event.nativeEvent.shiftKey === true)}
+                     disabled={bulkBusy || healthChecking}
+                     aria-label={`Select ${pool.name}`}
+-                    className="mt-1 size-4 shrink-0 rounded border-black/20 dark:border-white/20"
++                    className="mt-1 size-4 shrink-0 rounded border-border"
+                   />
+                   <div className="min-w-0 flex-1">
+                   <div className="flex items-center gap-2 flex-wrap">
+@@ -838,7 +838,7 @@ export default function ProxyPoolsPage() {
+                   />
+                   <button
+                     onClick={() => handleTest(pool.id)}
+-                    className="p-2 rounded hover:bg-black/5 dark:hover:bg-white/5 text-text-muted hover:text-primary"
++                    className="p-2 rounded hover:bg-surface-3 text-text-muted hover:text-primary"
+                     title="Test proxy"
+                     disabled={testingId === pool.id}
+                   >
+@@ -851,14 +851,14 @@ export default function ProxyPoolsPage() {
+                   </button>
+                   <button
+                     onClick={() => openEditModal(pool)}
+-                    className="p-2 rounded hover:bg-black/5 dark:hover:bg-white/5 text-text-muted hover:text-primary"
++                    className="p-2 rounded hover:bg-surface-3 text-text-muted hover:text-primary"
+                     title="Edit"
+                   >
+                     <span className="material-symbols-outlined text-[18px]">edit</span>
+                   </button>
+                   <button
+                     onClick={() => handleDelete(pool)}
+-                    className="p-2 rounded hover:bg-red-500/10 text-red-500"
++                    className="p-2 rounded hover:bg-danger/10 text-danger"
+                     title="Delete"
+                   >
+                     <span className="material-symbols-outlined text-[18px]">delete</span>
+@@ -882,7 +882,7 @@ export default function ProxyPoolsPage() {
+               value={batchImportText}
+               onChange={(e) => setBatchImportText(e.target.value)}
+               placeholder={"http://user:pass@127.0.0.1:7897\n127.0.0.1:7897:user:pass"}
+-              className="w-full min-h-[180px] py-2 px-3 text-sm text-text-main bg-white dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-md focus:ring-1 focus:ring-primary/30 focus:border-primary/50 focus:outline-none transition-all"
++              className="w-full min-h-[180px] py-2 px-3 text-sm text-text-main bg-surface border border-border rounded-md focus:ring-1 focus:ring-primary/30 focus:border-primary/50 focus:outline-none transition-all"
+             />
+             <p className="text-xs text-text-muted mt-1">
+               Supported formats: protocol://user:pass@host:port, host:port:user:pass
+@@ -906,7 +906,7 @@ export default function ProxyPoolsPage() {
+         onClose={closeVercelModal}
+       >
+         <div className="flex flex-col gap-4">
+-          <div className="rounded-lg bg-blue-500/5 border border-blue-500/10 p-3 flex flex-col gap-1.5">
++          <div className="rounded-lg bg-primary/5 border border-primary/10 p-3 flex flex-col gap-1.5">
+             <p className="text-sm text-text-main font-medium">What is Vercel Relay?</p>
+             <p className="text-xs text-text-muted">
+               Deploys an edge relay function to Vercel. All AI provider requests will be forwarded through Vercel&apos;s edge network, masking your real IP from providers.
+@@ -954,7 +954,7 @@ export default function ProxyPoolsPage() {
+         onClose={closeCloudflareModal}
+       >
+         <div className="flex flex-col gap-4">
+-          <div className="rounded-lg bg-orange-500/5 border border-orange-500/10 p-3 flex flex-col gap-1.5">
++          <div className="rounded-lg bg-warning/5 border border-warning/10 p-3 flex flex-col gap-1.5">
+             <p className="text-sm text-text-main font-medium">What is Cloudflare Relay?</p>
+             <p className="text-xs text-text-muted">
+               Deploys a Cloudflare Worker as a proxy relay. All AI provider requests will be forwarded through Cloudflare&apos;s global edge network.
+@@ -964,7 +964,7 @@ export default function ProxyPoolsPage() {
+               <li>Free tier: 100,000 requests per day</li>
+               <li>Requires Cloudflare Account ID and a Workers API Token (Edit Workers permission)</li>
+             </ul>
+-            <div className="mt-2 pt-2 border-t border-orange-500/10 text-xs text-text-muted">
++            <div className="mt-2 pt-2 border-t border-warning/10 text-xs text-text-muted">
+               <p className="font-medium text-text-main mb-1">How to generate your API Token:</p>
+               <ol className="list-decimal pl-4 space-y-0.5">
+                 <li>Go to <b>My Profile</b> → <b>API Tokens</b> → <b>Create Token</b></li>
+@@ -1018,7 +1018,7 @@ export default function ProxyPoolsPage() {
+         onClose={closeDenoModal}
+       >
+         <div className="flex flex-col gap-4">
+-          <div className="rounded-lg bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 p-3 flex flex-col gap-1.5">
++          <div className="rounded-lg bg-surface-2 border border-border p-3 flex flex-col gap-1.5">
+             <p className="text-sm text-text-main font-medium">What is Deno Relay?</p>
+             <p className="text-xs text-text-muted">
+               Deploys a relay worker to Deno Deploy&apos;s global edge network. All AI provider requests are forwarded through Deno&apos;s edge, masking your real IP.
+@@ -1030,7 +1030,7 @@ export default function ProxyPoolsPage() {
+               <li>Support up to 20 active apps & 50 custom domains</li>
+               <li>Deploy multiple relays for maximum IP diversity</li>
+             </ul>
+-            <div className="mt-2 pt-2 border-t border-black/10 dark:border-white/10 text-xs text-text-muted">
++            <div className="mt-2 pt-2 border-t border-border text-xs text-text-muted">
+               <p className="font-medium text-text-main mb-1">How to generate API token:</p>
+               <ol className="list-decimal pl-4 space-y-0.5">
+                 <li>Go to <b>console.deno.com</b></li>
+diff --git a/src/app/(dashboard)/dashboard/pxpipe/PxpipeClient.js b/src/app/(dashboard)/dashboard/pxpipe/PxpipeClient.js
+index b3a42473..d0c42379 100644
+--- a/src/app/(dashboard)/dashboard/pxpipe/PxpipeClient.js
++++ b/src/app/(dashboard)/dashboard/pxpipe/PxpipeClient.js
+@@ -135,7 +135,7 @@ export default function PxpipeClient() {
+       <Card className="p-4">
+         <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
+           <h3 className="font-medium">Token savings (estimated)</h3>
+-          <div className="flex items-center gap-1 rounded-lg border border-border bg-bg-subtle p-1">
++          <div className="flex items-center gap-1 rounded-lg border border-border bg-surface-2 p-1">
+             {WINDOW_TABS.map((tab) => (
+               <button
+                 key={tab.id}
+@@ -143,7 +143,7 @@ export default function PxpipeClient() {
+                 className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
+                   windowId === tab.id
+                     ? "bg-primary text-white shadow-sm"
+-                    : "text-text-muted hover:text-text hover:bg-bg-hover"
++                    : "text-text-muted hover:text-text hover:bg-surface-3"
+                 }`}
+               >
+                 {tab.label}
+@@ -271,7 +271,7 @@ export default function PxpipeClient() {
+       <Card className="p-4" id="logs">
+         <h3 className="font-medium mb-3">PXPIPE Logs</h3>
+         {logs?.installLog ? (
+-          <pre className="rounded bg-black/5 dark:bg-white/5 p-3 text-xs font-mono overflow-x-auto max-h-64 overflow-y-auto whitespace-pre-wrap">
++          <pre className="rounded bg-surface-2 p-3 text-xs font-mono overflow-x-auto max-h-64 overflow-y-auto whitespace-pre-wrap">
+             {logs.installLog}
+           </pre>
+         ) : (
+diff --git a/src/app/(dashboard)/dashboard/skills/page.js b/src/app/(dashboard)/dashboard/skills/page.js
+index de3c67dd..a3b2e53e 100644
+--- a/src/app/(dashboard)/dashboard/skills/page.js
++++ b/src/app/(dashboard)/dashboard/skills/page.js
+@@ -29,7 +29,7 @@ function SkillRow({ skill }) {
+   const url = getSkillRawUrl(skill.id);
+   return (
+     <div
+-      className={`flex items-start gap-3 p-4 rounded-[14px] border shadow-[var(--shadow-soft)] transition-colors ${
++      className={`flex items-start gap-3 p-4 rounded-brand-lg border shadow-[var(--shadow-soft)] transition-colors ${
+         skill.isEntry
+           ? "border-brand-500/40 bg-brand-500/5"
+           : "border-border-subtle bg-surface hover:bg-surface-2"
+diff --git a/src/app/(dashboard)/dashboard/token-saver/TokenSaverClient.js b/src/app/(dashboard)/dashboard/token-saver/TokenSaverClient.js
+index 4688fb55..fb2c0345 100644
+--- a/src/app/(dashboard)/dashboard/token-saver/TokenSaverClient.js
++++ b/src/app/(dashboard)/dashboard/token-saver/TokenSaverClient.js
+@@ -596,7 +596,7 @@ export default function TokenSaverClient() {
+                         type="button"
+                         onClick={() => handleRemoveExtra(extra)}
+                         disabled={removingExtra === extra}
+-                        className="ml-1 text-error underline hover:opacity-80 disabled:opacity-50"
++                        className="ml-1 text-danger underline hover:opacity-80 disabled:opacity-50"
+                         title={`Uninstall [${extra}]`}
+                       >
+                         {removingExtra === extra ? "Uninstalling…" : "Uninstall"}
+@@ -639,7 +639,7 @@ export default function TokenSaverClient() {
+               )}
+             </div>
+             {extrasActionError && (
+-              <p className="text-xs text-error mt-1">{extrasActionError}</p>
++              <p className="text-xs text-danger mt-1">{extrasActionError}</p>
+             )}
+             {restartingProxy && (
+               <p className="text-xs text-text-muted mt-1">Restarting proxy…</p>
+diff --git a/src/app/(dashboard)/dashboard/translator/page.js b/src/app/(dashboard)/dashboard/translator/page.js
+index 571c2344..f9bc91c9 100644
+--- a/src/app/(dashboard)/dashboard/translator/page.js
++++ b/src/app/(dashboard)/dashboard/translator/page.js
+@@ -227,11 +227,11 @@ export default function TranslatorPage() {
+         </div>
+         {meta && (
+           <div className="flex items-center gap-2 flex-wrap justify-end">
+-            <MetaBadge label="src" value={meta.sourceFormat} color="blue" />
++            <MetaBadge label="src" value={meta.sourceFormat} color="primary" />
+             <span className="material-symbols-outlined text-text-muted text-[14px]">arrow_forward</span>
+-            <MetaBadge label="dst" value={meta.targetFormat} color="orange" />
+-            <MetaBadge label="provider" value={meta.provider} color="green" />
+-            <MetaBadge label="model" value={meta.model} color="purple" />
++            <MetaBadge label="dst" value={meta.targetFormat} color="warning" />
++            <MetaBadge label="provider" value={meta.provider} color="success" />
++            <MetaBadge label="model" value={meta.model} color="brand" />
+           </div>
+         )}
+       </div>
+@@ -253,7 +253,7 @@ export default function TranslatorPage() {
+                   <span className="text-xs font-mono text-text-muted/60 w-4">{step.id}</span>
+                   <h3 className="text-sm font-semibold text-text-main">{step.label}</h3>
+                   <span className="text-xs text-text-muted/60 font-mono">{step.file}</span>
+-                  {content && <span className="text-xs text-green-500">({content.length} chars)</span>}
++                  {content && <span className="text-xs text-success">({content.length} chars)</span>}
+                 </button>
+                 {!isExpanded && (
+                   <div className="flex gap-1 shrink-0">
+@@ -297,10 +297,10 @@ export default function TranslatorPage() {
+ 
+ function MetaBadge({ label, value, color }) {
+   const colors = {
+-    blue: "bg-blue-500/10 text-blue-500",
+-    orange: "bg-orange-500/10 text-orange-500",
+-    green: "bg-green-500/10 text-green-500",
+-    purple: "bg-purple-500/10 text-purple-500",
++    primary: "bg-primary/10 text-primary",
++    warning: "bg-warning/10 text-warning",
++    success: "bg-success/10 text-success",
++    brand: "bg-brand-400/10 text-brand-400",
+   };
+   return (
+     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono ${colors[color]}`}>
+diff --git a/src/app/(dashboard)/dashboard/usage/components/ProviderTopology.js b/src/app/(dashboard)/dashboard/usage/components/ProviderTopology.js
+index 7db34791..c017dff8 100644
+--- a/src/app/(dashboard)/dashboard/usage/components/ProviderTopology.js
++++ b/src/app/(dashboard)/dashboard/usage/components/ProviderTopology.js
+@@ -101,7 +101,7 @@ function RouterNode({ data }) {
+     <div
+       className={`relative z-[1] flex items-center justify-center px-5 py-3 rounded-xl border-2 min-w-[130px] ${
+         powering
+-          ? "topology-router-core border-yellow-300 bg-gradient-to-br from-primary/30 via-yellow-400/20 to-cyan-400/25"
++          ? "topology-router-core border-brand-400 bg-gradient-to-br from-primary/30 via-brand-400/25 to-brand-300/25"
+           : "border-primary bg-primary/5 shadow-md"
+       }`}
+     >
+@@ -117,11 +117,11 @@ function RouterNode({ data }) {
+         loading="lazy"
+         decoding="async"
+       />
+-      <span className={`text-sm font-bold ${powering ? "topology-router-label text-yellow-300" : "text-primary"}`}>
++      <span className={`text-sm font-bold ${powering ? "topology-router-label text-brand-300" : "text-primary"}`}>
+         9Router
+       </span>
+       {data.activeCount > 0 && (
+-        <span className="ml-2 px-1.5 py-0.5 rounded-full bg-yellow-400 text-black text-xs font-bold topology-router-badge">
++        <span className="ml-2 px-1.5 py-0.5 rounded-full bg-brand-500 text-white text-xs font-bold topology-router-badge">
+           {data.activeCount}
+         </span>
+       )}
+@@ -437,7 +437,7 @@ export default function ProviderTopology({ providers = [], activeRequests = [],
+   }, [nodes.length]);
+ 
+   return (
+-    <div ref={containerRef} className="h-[320px] w-full min-w-0 rounded-lg border border-border bg-bg-subtle/30 sm:h-[480px]">
++    <div ref={containerRef} className="h-[320px] w-full min-w-0 rounded-lg border border-border bg-surface-2/30 sm:h-[480px]">
+       {providers.length === 0 ? (
+         <div className="h-full flex items-center justify-center text-text-muted text-sm">
+           No providers connected
+diff --git a/src/app/(dashboard)/dashboard/usage/components/UsageChart.js b/src/app/(dashboard)/dashboard/usage/components/UsageChart.js
+index a76e7ebb..ebf3a66e 100644
+--- a/src/app/(dashboard)/dashboard/usage/components/UsageChart.js
++++ b/src/app/(dashboard)/dashboard/usage/components/UsageChart.js
+@@ -62,14 +62,14 @@ export default function UsageChart({ period = "7d", refreshKey = 0 }) {
+   return (
+     <Card className="flex min-w-0 flex-col gap-3 p-3 sm:p-4">
+       <div
+-        className="grid w-full items-center gap-1 rounded-lg border border-border bg-bg-subtle p-1 sm:w-auto sm:self-start"
++        className="grid w-full items-center gap-1 rounded-lg border border-border bg-surface-2 p-1 sm:w-auto sm:self-start"
+         style={{ gridTemplateColumns: `repeat(${VIEW_MODES.length}, minmax(0, 1fr))` }}
+       >
+         {VIEW_MODES.map((m) => (
+           <button
+             key={m.value}
+             onClick={() => setViewMode(m.value)}
+-            className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${viewMode === m.value ? "bg-primary text-white shadow-sm" : "text-text-muted hover:text-text hover:bg-bg-hover"}`}
++            className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${viewMode === m.value ? "bg-primary text-white shadow-sm" : "text-text-muted hover:text-text hover:bg-surface-3"}`}
+           >
+             {m.label}
+           </button>
+diff --git a/src/app/(dashboard)/dashboard/usage/components/UsageTable.js b/src/app/(dashboard)/dashboard/usage/components/UsageTable.js
+index 93096b80..6ddcac62 100644
+--- a/src/app/(dashboard)/dashboard/usage/components/UsageTable.js
++++ b/src/app/(dashboard)/dashboard/usage/components/UsageTable.js
+@@ -156,17 +156,17 @@ export default function UsageTable({
+ 
+   return (
+     <Card className="overflow-hidden">
+-      <div className="p-4 border-b border-border bg-bg-subtle/50">
++      <div className="p-4 border-b border-border bg-surface-2/50">
+         <h3 className="font-semibold">{title}</h3>
+       </div>
+       <div className="overflow-x-auto">
+         <table className="w-full text-sm text-left">
+-          <thead className="bg-bg-subtle/30 text-text-muted uppercase text-xs">
++          <thead className="bg-surface-2/30 text-text-muted uppercase text-xs">
+             <tr>
+               {columns.map((col) => (
+                 <th
+                   key={col.field}
+-                  className={`px-6 py-3 cursor-pointer hover:bg-bg-subtle/50 ${col.align === "right" ? "text-right" : ""}`}
++                  className={`px-6 py-3 cursor-pointer hover:bg-surface-2/50 ${col.align === "right" ? "text-right" : ""}`}
+                   onClick={() => onToggleSort(tableType, col.field)}
+                 >
+                   {col.label}{" "}
+@@ -176,7 +176,7 @@ export default function UsageTable({
+               {valueColumns.map((col) => (
+                 <th
+                   key={col.field}
+-                  className="px-6 py-3 text-right cursor-pointer hover:bg-bg-subtle/50"
++                  className="px-6 py-3 text-right cursor-pointer hover:bg-surface-2/50"
+                   onClick={() => onToggleSort(tableType, col.field)}
+                 >
+                   {col.label}{" "}
+@@ -190,7 +190,7 @@ export default function UsageTable({
+               <Fragment key={group.groupKey}>
+                 {/* Group summary row */}
+                 <tr
+-                  className="group-summary cursor-pointer hover:bg-bg-subtle/50 transition-colors"
++                  className="group-summary cursor-pointer hover:bg-surface-2/50 transition-colors"
+                   onClick={() => toggleGroup(group.groupKey)}
+                 >
+                   <td className="px-6 py-3">
+@@ -210,7 +210,7 @@ export default function UsageTable({
+                 {expanded.has(group.groupKey) && group.items.map((item) => (
+                   <tr
+                     key={`detail-${item.key}`}
+-                    className="group-detail hover:bg-bg-subtle/20 transition-colors"
++                    className="group-detail hover:bg-surface-2/20 transition-colors"
+                   >
+                     {renderDetailCells(item)}
+                     <ValueCells item={item} viewMode={viewMode} />
