@@ -1,8 +1,8 @@
 diff --git a/.env.example b/.env.example
-index 6ed8f81e..8d5c0ecd 100644
+index 00f34db6..3009fa2a 100644
 --- a/.env.example
 +++ b/.env.example
-@@ -37,5 +37,12 @@ NEXT_PUBLIC_CLOUD_URL=https://9router.com
+@@ -44,5 +44,12 @@ NEXT_PUBLIC_CLOUD_URL=https://9router.com
  # Optional SearXNG endpoint for the built-in unauthenticated web-search provider.
  # SEARXNG_URL=http://searxng:8080/search
  
@@ -16,7 +16,7 @@ index 6ed8f81e..8d5c0ecd 100644
  # Currently unused by application runtime (kept as reference)
  # INSTANCE_NAME=9router
 diff --git a/README.md b/README.md
-index fd2c4749..61666ffa 100644
+index 7338abad..12201949 100644
 --- a/README.md
 +++ b/README.md
 @@ -23,6 +23,17 @@
@@ -163,15 +163,14 @@ index 00000000..6300bf5d
 +}
 diff --git a/open-sse/handlers/llmEmbeddings.js b/open-sse/handlers/llmEmbeddings.js
 new file mode 100644
-index 00000000..0bb8a90f
+index 00000000..6afa5c41
 --- /dev/null
 +++ b/open-sse/handlers/llmEmbeddings.js
-@@ -0,0 +1,287 @@
+@@ -0,0 +1,288 @@
 +import { getProviderCredentials, clearAccountError, markAccountUnavailable } from "../../src/sse/services/auth.js";
 +import { getModelInfo } from "../../src/sse/services/model.js";
 +import { checkAndRefreshToken, updateProviderCredentials } from "../../src/sse/services/tokenRefresh.js";
 +import { getProjectIdForConnection } from "../services/projectId.js";
-+import { handleChatCore } from "./chatCore.js";
 +import {
 +  getLLMEmbeddingDimension,
 +  getLLMEmbeddingMaxInputChars,
@@ -276,6 +275,8 @@ index 00000000..0bb8a90f
 +    if (projectId) refreshedCredentials.projectId = projectId;
 +  }
 +
++  // Lazy-load the chat engine only when a backing call is actually made.
++  const { handleChatCore } = await import("./chatCore.js");
 +  const result = await handleChatCore({
 +    body,
 +    modelInfo: { provider, model },
@@ -402,8 +403,8 @@ index 00000000..0bb8a90f
 +        underlyingInfo.provider,
 +        underlyingInfo.model,
 +      );
++      log?.warn?.("EMBEDDINGS", "Embedding backing model request failed");
 +      if (shouldFallback) {
-+        log?.warn?.("EMBEDDINGS", "Embedding backing model request failed");
 +        excluded.add(credentials.connectionId);
 +        lastStatus = call.result.status;
 +        continue;
@@ -487,18 +488,18 @@ index 551c1222..effaf698 100644
    const slash = fullId.indexOf("/");
    const alias = fullId.slice(0, slash);
 diff --git a/src/app/api/v1/models/route.js b/src/app/api/v1/models/route.js
-index 96d2eb44..088812d3 100644
+index 510b7cb3..059b4547 100644
 --- a/src/app/api/v1/models/route.js
 +++ b/src/app/api/v1/models/route.js
-@@ -22,6 +22,7 @@ import { resolveCommandCodeModels } from "open-sse/services/commandcodeModels.js
+@@ -27,6 +27,7 @@ import { installCodeBuddyMetadataSource } from "open-sse/providers/codebuddyMeta
  import { updateProviderCredentials } from "@/sse/services/tokenRefresh";
  import { resolveConnectionProxyConfig } from "@/lib/network/connectionProxy";
  import { capabilitiesFromServiceKind, getCapabilitiesForModel, aggregateComboCapabilities } from "open-sse/providers/capabilities.js";
 +import { llmEmbeddingModelEntry } from "open-sse/config/llmEmbeddings.js";
  import { getThinkingLevels } from "open-sse/providers/thinkingLevels.js";
+ import { getAzureDeploymentPool } from "open-sse/providers/azureDeployment.js";
  
- // Qoder shares one live resolver across intl (qoder) and CN (qoder-cn); the
-@@ -424,6 +425,11 @@ export async function buildModelsList(kindFilter, options = {}) {
+@@ -503,6 +504,11 @@ export async function buildModelsList(kindFilter, options = {}) {
    }
  
    const models = [];

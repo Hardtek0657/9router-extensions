@@ -155,8 +155,7 @@ function validateStage(stage) {
   excludes(layout, 'Inter(', 'src/app/layout.js production marker');
   includes(layout, '"--font-inter"', 'src/app/layout.js production marker');
   includes(layout, 'system-ui', 'src/app/layout.js production marker');
-  includes(layout, '@next/third-parties/google', 'src/app/layout.js production marker');
-  includes(layout, 'material-symbols/outlined.css', 'src/app/layout.js production marker');
+  includes(layout, 'import DeferredGoogleAnalytics from "@/shared/components/DeferredGoogleAnalytics";', 'src/app/layout.js production marker');
   includes(layout, 'export const metadata', 'src/app/layout.js production marker');
   includes(layout, 'export const viewport', 'src/app/layout.js production marker');
   const wrapper = text(stage, 'custom-server.js');
@@ -292,7 +291,8 @@ function prepareStandalone(stageDir, standaloneDir) {
 function copyCompleteStandalone(standaloneDir, artifactRoot) {
   const destStat = lstat(artifactRoot);
   check(!destStat, `artifact path already exists: ${artifactRoot}`);
-  fs.mkdirSync(path.dirname(artifactRoot), { recursive: true });
+  const parent = path.dirname(artifactRoot);
+  if (!fs.existsSync(parent)) fs.mkdirSync(parent, { recursive: true });
   try {
     fs.mkdirSync(artifactRoot);
   } catch (error) {

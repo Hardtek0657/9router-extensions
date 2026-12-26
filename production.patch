@@ -61,7 +61,7 @@ index ba092136..198bf8d0 100644
    // JBR 25 sends h2c upgrades that the HTTP/1.1 server would otherwise close.
    server.emit = function (event, ...eventArgs) {
 diff --git a/next.config.mjs b/next.config.mjs
-index 05e6be59..41318651 100644
+index 6667be6a..4ee18250 100644
 --- a/next.config.mjs
 +++ b/next.config.mjs
 @@ -11,7 +11,8 @@ const proxyClientMaxBodySize = process.env.NINEROUTER_PROXY_CLIENT_MAX_BODY_SIZE
@@ -75,13 +75,13 @@ index 05e6be59..41318651 100644
    // `open` must stay external. It derives its own directory from `import.meta.url`, and
    // webpack replaces that with the absolute path of the BUILD machine as a string literal.
 diff --git a/src/app/layout.js b/src/app/layout.js
-index a6534188..dfc618fc 100644
+index 2c5766bf..e84b284a 100644
 --- a/src/app/layout.js
 +++ b/src/app/layout.js
 @@ -1,2 +1 @@
 -import { Inter } from "next/font/google";
- import { GoogleAnalytics } from "@next/third-parties/google";
-@@ -13,7 +12,2 @@ initConsoleLogCapture();
+ import DeferredGoogleAnalytics from "@/shared/components/DeferredGoogleAnalytics";
+@@ -12,7 +11,2 @@ initConsoleLogCapture();
  
 -const inter = Inter({
 -  subsets: ["latin"],
@@ -89,7 +89,7 @@ index a6534188..dfc618fc 100644
 -});
 -
  export const metadata = {
-@@ -48,3 +42,3 @@ export default function RootLayout({ children }) {
+@@ -50,3 +44,3 @@ export default function RootLayout({ children }) {
        </head>
 -      <body className={`${inter.variable} font-sans antialiased`}>
 +      <body className="font-sans antialiased" style={{ "--font-inter": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }}>

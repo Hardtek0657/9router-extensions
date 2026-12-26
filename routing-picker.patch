@@ -1,8 +1,8 @@
 diff --git a/src/app/(dashboard)/dashboard/providers/[id]/page.js b/src/app/(dashboard)/dashboard/providers/[id]/page.js
-index 9ac79189..119af836 100644
+index 56ecd788..2cf7b665 100644
 --- a/src/app/(dashboard)/dashboard/providers/[id]/page.js
 +++ b/src/app/(dashboard)/dashboard/providers/[id]/page.js
-@@ -69,6 +69,8 @@ export default function ProviderDetailPage() {
+@@ -68,6 +68,8 @@ export default function ProviderDetailPage() {
    const [selectedConnection, setSelectedConnection] = useState(null);
    const [modelAliases, setModelAliases] = useState({});
    const [customModels, setCustomModels] = useState([]);
@@ -11,7 +11,7 @@ index 9ac79189..119af836 100644
    const [headerImgError, setHeaderImgError] = useState(false);
    const [modelTestResults, setModelTestResults] = useState({});
    const [modelsTestError, setModelsTestError] = useState("");
-@@ -96,6 +98,7 @@ export default function ProviderDetailPage() {
+@@ -97,6 +99,7 @@ export default function ProviderDetailPage() {
    const [oneByOneResults, setOneByOneResults] = useState({});
    const [oneByOneSummary, setOneByOneSummary] = useState(null);
    const stopOneByOneRef = useRef(false);
@@ -19,7 +19,7 @@ index 9ac79189..119af836 100644
    const [importingQoderModels, setImportingQoderModels] = useState(false);
    const [importingClineModels, setImportingClineModels] = useState(false);
    const { copied, copy } = useCopyToClipboard();
-@@ -326,6 +329,9 @@ export default function ProviderDetailPage() {
+@@ -335,6 +338,9 @@ export default function ProviderDetailPage() {
        const nodesData = await nodesRes.json();
        const proxyPoolsData = await proxyPoolsRes.json();
        const settingsData = settingsRes.ok ? await settingsRes.json() : {};
@@ -29,7 +29,7 @@ index 9ac79189..119af836 100644
        if (connectionsRes.ok) {
          const filtered = (connectionsData.connections || []).filter(c => c.provider === providerId);
          setConnections(filtered);
-@@ -429,6 +435,39 @@ export default function ProviderDetailPage() {
+@@ -438,6 +444,39 @@ export default function ProviderDetailPage() {
      saveProviderStrategy("round-robin", value);
    };
  
@@ -69,7 +69,7 @@ index 9ac79189..119af836 100644
    const saveThinkingConfig = async (mode) => {
      try {
        const settingsRes = await fetch("/api/settings", { cache: "no-store" });
-@@ -1187,6 +1226,32 @@ export default function ProviderDetailPage() {
+@@ -1205,6 +1244,32 @@ export default function ProviderDetailPage() {
      }
    };
  
@@ -102,7 +102,7 @@ index 9ac79189..119af836 100644
    const renderModelsSection = () => {
      if (isCompatible) {
        return (
-@@ -1225,56 +1290,63 @@ export default function ProviderDetailPage() {
+@@ -1243,56 +1308,63 @@ export default function ProviderDetailPage() {
  
      return (
        <div className="flex flex-wrap gap-3">

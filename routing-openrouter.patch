@@ -1,33 +1,33 @@
 diff --git a/open-sse/handlers/chatCore.js b/open-sse/handlers/chatCore.js
-index ecadce8e..1fb5e1ab 100644
+index 0219b8cb..78ca9af3 100644
 --- a/open-sse/handlers/chatCore.js
 +++ b/open-sse/handlers/chatCore.js
 @@ -1,4 +1,4 @@
 -import { detectFormat, getTargetFormat, resolveTransport } from "../services/provider.js";
 +import { applyOpenRouterProviderSelection, detectFormat, getTargetFormat, resolveTransport } from "../services/provider.js";
  import { translateRequest } from "../translator/index.js";
+ import { AntigravityInlineDataError } from "../translator/errors.js";
  import { applyThinking, extractThinking, stripThinkingSuffix } from "../translator/concerns/thinkingUnified.js";
- import { FORMATS } from "../translator/formats.js";
-@@ -62,7 +62,7 @@ export function stripContinuityFields(body) {
-   return body;
- }
- 
--export async function handleChatCore({ body, modelInfo, credentials, log, onCredentialsRefreshed, onRequestSuccess, onDisconnect, clientRawRequest, connectionId, userAgent, apiKey, ccFilterNaming, rtkEnabled, headroomEnabled, headroomUrl, headroomCompressUserMessages, headroomTimeoutMs, cavemanEnabled, cavemanLevel, ponytailEnabled, ponytailLevel, customPromptEnabled, customPrompt, reaAllowEnabled, pxpipeEnabled, pxpipeMinChars, pxpipeTimeoutMs, pxpipeTransform, onPxpipeEvent, sourceFormatOverride, providerThinking, providerOverrides }) {
-+export async function handleChatCore({ body, modelInfo, credentials, log, onCredentialsRefreshed, onRequestSuccess, onDisconnect, clientRawRequest, connectionId, userAgent, apiKey, ccFilterNaming, rtkEnabled, headroomEnabled, headroomUrl, headroomCompressUserMessages, headroomTimeoutMs, cavemanEnabled, cavemanLevel, ponytailEnabled, ponytailLevel, customPromptEnabled, customPrompt, reaAllowEnabled, pxpipeEnabled, pxpipeMinChars, pxpipeTimeoutMs, pxpipeTransform, onPxpipeEvent, sourceFormatOverride, providerThinking, openrouterProvider, providerOverrides }) {
+@@ -53,7 +53,7 @@ export function stripContinuityFields(body) {
+  * @param {object} options.credentials - Provider credentials
+  * @param {string} options.sourceFormatOverride - Override detected source format (e.g. "openai-responses")
+  */
+-export async function handleChatCore({ body, modelInfo, credentials, accountChanged = false, log, onCredentialsRefreshed, onRequestSuccess, onDisconnect, clientRawRequest, connectionId, userAgent, apiKey, ccFilterNaming, rtkEnabled, headroomEnabled, headroomUrl, headroomCompressUserMessages, headroomTimeoutMs, cavemanEnabled, cavemanLevel, ponytailEnabled, ponytailLevel, customPromptEnabled, customPrompt, customPromptPairs, reaAllowEnabled, pxpipeEnabled, pxpipeMinChars, pxpipeTimeoutMs, pxpipeTransform, onPxpipeEvent, sourceFormatOverride, providerThinking, providerOverrides }) {
++export async function handleChatCore({ body, modelInfo, credentials, accountChanged = false, log, onCredentialsRefreshed, onRequestSuccess, onDisconnect, clientRawRequest, connectionId, userAgent, apiKey, ccFilterNaming, rtkEnabled, headroomEnabled, headroomUrl, headroomCompressUserMessages, headroomTimeoutMs, cavemanEnabled, cavemanLevel, ponytailEnabled, ponytailLevel, customPromptEnabled, customPrompt, customPromptPairs, reaAllowEnabled, pxpipeEnabled, pxpipeMinChars, pxpipeTimeoutMs, pxpipeTransform, onPxpipeEvent, sourceFormatOverride, providerThinking, openrouterProvider, providerOverrides }) {
    const { provider, model } = modelInfo;
    const requestStartTime = Date.now();
    // Stable per-session color so all lines of one CLI conversation share a tag
-@@ -340,6 +340,10 @@ export async function handleChatCore({ body, modelInfo, credentials, log, onCred
-   // system/tools/messages, and a stale anchor costs a full prefix rewrite.
-   if (passthrough && clientTool === "claude") anchorClaudeCache(translatedBody);
+@@ -359,6 +359,10 @@ export async function handleChatCore({ body, modelInfo, credentials, accountChan
+   }
+   if (targetFormat === FORMATS.CLAUDE) addDefaultThinking(translatedBody, provider, reasoning.policy);
  
 +  if (provider === PROVIDERS.openrouter.id) {
 +    translatedBody = applyOpenRouterProviderSelection(translatedBody, openrouterProvider);
 +  }
 +
    const executor = getExecutor(provider);
-   trackPendingRequest(model, provider, connectionId, true);
-   appendRequestLog({ model, provider, connectionId, status: "PENDING" }).catch(() => { });
+   const pending = trackPendingRequest(model, provider, connectionId, true);
+   const trackDone = () => pending?.finish();
 diff --git a/open-sse/services/provider.js b/open-sse/services/provider.js
 index d789df37..4c67e5ed 100644
 --- a/open-sse/services/provider.js
@@ -52,10 +52,10 @@ index d789df37..4c67e5ed 100644
    return typeof provider === "string" && provider.startsWith(OPENAI_COMPATIBLE_PREFIX);
  }
 diff --git a/src/app/api/settings/route.js b/src/app/api/settings/route.js
-index 6a713433..2ec3de50 100644
+index a85b7919..c1ea882d 100644
 --- a/src/app/api/settings/route.js
 +++ b/src/app/api/settings/route.js
-@@ -42,6 +42,18 @@ export async function PATCH(request) {
+@@ -81,6 +81,18 @@ export async function PATCH(request) {
      // Strip protected secrets before any internal handling sets them
      for (const key of PROTECTED_SETTING_KEYS) delete body[key];
  
@@ -75,7 +75,7 @@ index 6a713433..2ec3de50 100644
      if (body.newPassword) {
        const settings = await getSettings();
 diff --git a/src/lib/db/repos/settingsRepo.js b/src/lib/db/repos/settingsRepo.js
-index 5880a839..596f220e 100644
+index f1a45aad..ab4f81d2 100644
 --- a/src/lib/db/repos/settingsRepo.js
 +++ b/src/lib/db/repos/settingsRepo.js
 @@ -13,6 +13,7 @@ const DEFAULT_SETTINGS = {
@@ -87,10 +87,10 @@ index 5880a839..596f220e 100644
    comboStrategy: "fallback",
    comboStickyRoundRobinLimit: 1,
 diff --git a/src/sse/handlers/chat.js b/src/sse/handlers/chat.js
-index 9f064420..7e08f379 100644
+index b9d2d51c..eeb128ec 100644
 --- a/src/sse/handlers/chat.js
 +++ b/src/sse/handlers/chat.js
-@@ -340,6 +340,7 @@ async function handleSingleModelChat(body, modelStr, clientRawRequest = null, re
+@@ -343,6 +343,7 @@ async function handleSingleModelChat(body, modelStr, context, requestedModel = n
        pxpipeTransform: chatSettings.pxpipeEnabled ? await getPxpipeTransform() : null,
        onPxpipeEvent: appendPxpipeEvent,
        providerThinking,

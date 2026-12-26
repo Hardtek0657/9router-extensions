@@ -1,5 +1,5 @@
 diff --git a/src/app/(dashboard)/dashboard/usage/components/ProviderLimits/ProviderLimitCard.js b/src/app/(dashboard)/dashboard/usage/components/ProviderLimits/ProviderLimitCard.js
-index acb52853..ee68913f 100644
+index acb528531ad466b41a4ae732fcfb730e14a2215d..ee68913f0e2b4eecac0f057db773a7d278db83de 100644
 --- a/src/app/(dashboard)/dashboard/usage/components/ProviderLimits/ProviderLimitCard.js
 +++ b/src/app/(dashboard)/dashboard/usage/components/ProviderLimits/ProviderLimitCard.js
 @@ -75,7 +75,7 @@ export default function ProviderLimitCard({
@@ -43,7 +43,7 @@ index acb52853..ee68913f 100644
              </p>
            </div>
 diff --git a/src/app/(dashboard)/dashboard/usage/components/ProviderLimits/QuotaProgressBar.js b/src/app/(dashboard)/dashboard/usage/components/ProviderLimits/QuotaProgressBar.js
-index 1a13acd2..948bdb34 100644
+index 1a13acd250fc70ce910f9825f794c66a96f2ade8..948bdb34e12337df79ecb7d04b23d0802d493252 100644
 --- a/src/app/(dashboard)/dashboard/usage/components/ProviderLimits/QuotaProgressBar.js
 +++ b/src/app/(dashboard)/dashboard/usage/components/ProviderLimits/QuotaProgressBar.js
 @@ -7,27 +7,27 @@ import { formatResetTime } from "./utils";
@@ -93,7 +93,7 @@ index 1a13acd2..948bdb34 100644
          </span>
          <div className="flex items-center gap-1.5">
 diff --git a/src/app/(dashboard)/dashboard/usage/components/ProviderLimits/QuotaTable.js b/src/app/(dashboard)/dashboard/usage/components/ProviderLimits/QuotaTable.js
-index 8b6e01ff..b36d9f88 100644
+index 41cbecb0cdd2fdefac7195eeee4afecb9ae17a14..96aa75400405be7cf9a9931f67ac755770372736 100644
 --- a/src/app/(dashboard)/dashboard/usage/components/ProviderLimits/QuotaTable.js
 +++ b/src/app/(dashboard)/dashboard/usage/components/ProviderLimits/QuotaTable.js
 @@ -45,26 +45,26 @@ function formatResetTimeDisplay(resetTime) {
@@ -132,7 +132,7 @@ index 8b6e01ff..b36d9f88 100644
      emoji: "🔴",
    };
  }
-@@ -204,7 +204,7 @@ export default function QuotaTable({
+@@ -201,7 +201,7 @@ export default function QuotaTable({
                {/* Name */}
                <div className="flex w-36 min-w-0 items-center gap-1.5">
                  <span className="text-[10px] shrink-0">{colors.emoji}</span>
@@ -141,7 +141,7 @@ index 8b6e01ff..b36d9f88 100644
                    {quota.name}
                  </span>
                </div>
-@@ -252,7 +252,7 @@ export default function QuotaTable({
+@@ -256,7 +256,7 @@ export default function QuotaTable({
                  {countdown !== "-" || resetDisplay ? (
                    compact ? (
                      <div
@@ -150,7 +150,7 @@ index 8b6e01ff..b36d9f88 100644
                        title={resetSecondaryText || ""}
                      >
                        {countdown !== "-" ? countdownLabel : renderResetCell(resetPrimary)}
-@@ -260,7 +260,7 @@ export default function QuotaTable({
+@@ -264,7 +264,7 @@ export default function QuotaTable({
                    ) : (
                      <div className="min-w-0 space-y-0.5">
                        {countdown !== "-" && (
@@ -159,30 +159,3 @@ index 8b6e01ff..b36d9f88 100644
                            {countdownLabel}
                          </div>
                        )}
-@@ -281,7 +281,7 @@ export default function QuotaTable({
-                 <button
-                   type="button"
-                   onClick={() => onHideQuota(quota)}
--                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-black/5 hover:text-text-primary dark:hover:bg-white/5"
-+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-black/5 hover:text-text-main dark:hover:bg-white/5"
-                   title="Hide this quota row"
-                   aria-label={`Hide quota ${quota.name}`}
-                 >
-@@ -310,7 +310,7 @@ export default function QuotaTable({
-               type="button"
-               onClick={() => setPage((currentPage) => Math.max(1, currentPage - 1))}
-               disabled={page === 1}
--              className="flex h-6 items-center rounded-md border border-black/10 px-2 text-[10px] text-text-primary transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:hover:bg-white/5"
-+              className="flex h-6 items-center rounded-md border border-black/10 px-2 text-[10px] text-text-main transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:hover:bg-white/5"
-             >
-               Prev
-             </button>
-@@ -318,7 +318,7 @@ export default function QuotaTable({
-               type="button"
-               onClick={() => setPage((currentPage) => Math.min(totalPages, currentPage + 1))}
-               disabled={page === totalPages}
--              className="flex h-6 items-center rounded-md border border-black/10 px-2 text-[10px] text-text-primary transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:hover:bg-white/5"
-+              className="flex h-6 items-center rounded-md border border-black/10 px-2 text-[10px] text-text-main transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:hover:bg-white/5"
-             >
-               Next
-             </button>

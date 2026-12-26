@@ -1,8 +1,8 @@
 diff --git a/open-sse/handlers/chatCore/nonStreamingHandler.js b/open-sse/handlers/chatCore/nonStreamingHandler.js
-index 38c1b980..4da97d76 100644
+index 83ccab517b1a5f3e25a65141c23b8dfc5ae2cb05..843729ce664366109e4933f13e27b8d79a44b36a 100644
 --- a/open-sse/handlers/chatCore/nonStreamingHandler.js
 +++ b/open-sse/handlers/chatCore/nonStreamingHandler.js
-@@ -283,9 +283,10 @@ export async function handleNonStreamingResponse({ providerResponse, provider, m
+@@ -258,9 +258,10 @@ async function readNonStreamingResponse({ providerResponse, provider, model, sou
    responseBody = decloakToolNames(responseBody, toolNameMap);
  
    const usage = extractUsageFromResponse(responseBody);
@@ -13,8 +13,8 @@ index 38c1b980..4da97d76 100644
 +  if (log?.line) log.line(reqTag, "📊", formatDoneLine({ usage, latency: { total: totalLatency } }));
  
    const translatedResponse = needsTranslation(targetFormat, sourceFormat)
-     ? translateNonStreamingResponse(responseBody, targetFormat, sourceFormat, customToolNames)
-@@ -336,7 +337,6 @@ export async function handleNonStreamingResponse({ providerResponse, provider, m
+     ? translateNonStreamingResponse(responseBody, targetFormat, sourceFormat, customToolNames, toolNameMap)
+@@ -311,7 +312,6 @@ async function readNonStreamingResponse({ providerResponse, provider, model, sou
  
    reqLogger.logConvertedResponse(translatedResponse);
  
@@ -23,10 +23,10 @@ index 38c1b980..4da97d76 100644
      provider, model, connectionId,
      latency: { ttft: totalLatency, total: totalLatency },
 diff --git a/open-sse/handlers/chatCore/requestDetail.js b/open-sse/handlers/chatCore/requestDetail.js
-index ce380d10..f7c63c74 100644
+index 35f6ebed6477ade46266abf0ee257ef766391188..176bc561b57ed1eac7b1403673db5646d0b8946a 100644
 --- a/open-sse/handlers/chatCore/requestDetail.js
 +++ b/open-sse/handlers/chatCore/requestDetail.js
-@@ -115,7 +115,7 @@ export function formatDoneLine({ usage, latency }) {
+@@ -116,7 +116,7 @@ export function formatDoneLine({ usage, latency }) {
    return `DONE ${latency?.total ?? 0}ms${ttftStr} · ${inStr} · OUT ${outTok}`;
  }
  
@@ -35,7 +35,7 @@ index ce380d10..f7c63c74 100644
    if (!tokens || typeof tokens !== "object") return;
  
    const inTokens = tokens.input_tokens ?? tokens.prompt_tokens ?? 0;
-@@ -143,6 +143,7 @@ export function saveUsageStats({ provider, model, tokens, connectionId, apiKey,
+@@ -144,6 +144,7 @@ export function saveUsageStats({ provider, model, tokens, connectionId, apiKey,
      timestamp: new Date().toISOString(),
      connectionId: connectionId || undefined,
      apiKey: apiKey || undefined,
@@ -45,10 +45,10 @@ index ce380d10..f7c63c74 100644
    }).catch(() => {});
  }
 diff --git a/open-sse/handlers/chatCore/streamingHandler.js b/open-sse/handlers/chatCore/streamingHandler.js
-index be713957..7449d1db 100644
+index d28f098b39727dd30c65be45a2166718cab448e0..697b75dd1c9a0fbfaba14fdf8a353aabd480d338 100644
 --- a/open-sse/handlers/chatCore/streamingHandler.js
 +++ b/open-sse/handlers/chatCore/streamingHandler.js
-@@ -146,7 +146,7 @@ export function buildOnStreamComplete({ provider, model, connectionId, apiKey, r
+@@ -152,7 +152,7 @@ export function buildOnStreamComplete({ provider, model, connectionId, apiKey, r
      });
  
      // Persist stream usage to DB (no console line; the "📊 done" line below is authoritative)
@@ -59,7 +59,7 @@ index be713957..7449d1db 100644
  
 diff --git a/open-sse/utils/usageTps.mjs b/open-sse/utils/usageTps.mjs
 new file mode 100644
-index 00000000..2b63deef
+index 0000000000000000000000000000000000000000..2b63deef82c0bb79854ae471a6fdacfb9286d7b1
 --- /dev/null
 +++ b/open-sse/utils/usageTps.mjs
 @@ -0,0 +1,6 @@
@@ -70,33 +70,35 @@ index 00000000..2b63deef
 +  return outputTokens * 1000 / outputDurationMs;
 +}
 diff --git a/src/app/api/usage/stream/route.js b/src/app/api/usage/stream/route.js
-index 57782dd3..50136e1c 100644
+index 1a32cf9ec407e8679cb612077c50c72c670c85cc..599b48e081a623d48cfd5c362b83d3f2c445de78 100644
 --- a/src/app/api/usage/stream/route.js
 +++ b/src/app/api/usage/stream/route.js
-@@ -14,8 +14,8 @@ export async function GET() {
+@@ -50,9 +50,9 @@ export async function GET(request) {
          try {
            // Push lightweight update immediately so UI reflects changes fast
            if (state.cachedStats) {
 -            const { activeRequests, recentRequests, errorProvider } = await getActiveRequests();
--            const quickStats = { ...state.cachedStats, activeRequests, recentRequests, errorProvider };
 +            const { activeRequests, recentRequests, errorProvider, recentRequestVersion } = await getActiveRequests();
+             if (state.closed) return;
+-            const quickStats = { ...state.cachedStats, activeRequests, recentRequests, errorProvider };
 +            const quickStats = { ...state.cachedStats, activeRequests, recentRequests, errorProvider, recentRequestVersion };
              controller.enqueue(encoder.encode(`data: ${JSON.stringify(quickStats)}\n\n`));
            }
            // Then do full recalc and update cache
-@@ -34,8 +34,8 @@ export async function GET() {
+@@ -69,9 +69,9 @@ export async function GET(request) {
        state.sendPending = async () => {
          if (state.closed || !state.cachedStats) return;
          try {
 -          const { activeRequests, recentRequests, errorProvider } = await getActiveRequests();
--          const stats = { ...state.cachedStats, activeRequests, recentRequests, errorProvider };
 +          const { activeRequests, recentRequests, errorProvider, recentRequestVersion } = await getActiveRequests();
+           if (state.closed) return;
+-          const stats = { ...state.cachedStats, activeRequests, recentRequests, errorProvider };
 +          const stats = { ...state.cachedStats, activeRequests, recentRequests, errorProvider, recentRequestVersion };
            controller.enqueue(encoder.encode(`data: ${JSON.stringify(stats)}\n\n`));
-         } catch {
-           state.closed = true;
+         } catch (error) {
+           fail(error);
 diff --git a/src/lib/db/repos/usageRepo.js b/src/lib/db/repos/usageRepo.js
-index f18120a5..92aaa0b9 100644
+index 146141235ef1f4af2a87b889c86e4b014efbe48c..bc18cc2d500c540bde06f58d34e8b157f5edd326 100644
 --- a/src/lib/db/repos/usageRepo.js
 +++ b/src/lib/db/repos/usageRepo.js
 @@ -1,14 +1,38 @@
@@ -140,8 +142,8 @@ index f18120a5..92aaa0b9 100644
 +  return `${keyId}|${model}|${provider || "unknown"}`;
  }
  
- const PENDING_TIMEOUT_MS = 60 * 1000;
-@@ -74,6 +98,11 @@ function aggregateEntryToDay(day, entry) {
+ const PENDING_IDLE_TIMEOUT_MS = 15 * 60 * 1000;
+@@ -77,6 +101,11 @@ function aggregateEntryToDay(day, entry) {
    day.completionTokens = (day.completionTokens || 0) + completionTokens;
    day.cachedTokens = (day.cachedTokens || 0) + cachedTokens;
    day.cost = (day.cost || 0) + cost;
@@ -153,7 +155,7 @@ index f18120a5..92aaa0b9 100644
  
    day.byProvider ||= {};
    day.byModel ||= {};
-@@ -101,6 +130,7 @@ function aggregateEntryToDay(day, entry) {
+@@ -104,6 +133,7 @@ function aggregateEntryToDay(day, entry) {
  
  function pushToRing(entry) {
    recentRing.items.push(entry);
@@ -161,7 +163,7 @@ index f18120a5..92aaa0b9 100644
    if (recentRing.items.length > RING_CAP) {
      recentRing.items = recentRing.items.slice(-RING_CAP);
    }
-@@ -124,10 +154,11 @@ async function ensureRingInitialized() {
+@@ -127,10 +157,11 @@ async function ensureRingInitialized() {
    recentRing.initialized = true;
    try {
      const db = await getAdapter();
@@ -174,30 +176,32 @@ index f18120a5..92aaa0b9 100644
        tokens: parseJson(r.tokens, {}),
      }));
    } catch {}
-@@ -219,10 +250,12 @@ export async function getActiveRequests() {
-     .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
-     .map((e) => {
-       const t = e.tokens || {};
-+      const completionTokens = t.completion_tokens || t.output_tokens || 0;
-       return {
-         timestamp: e.timestamp, model: e.model, provider: e.provider || "",
-         promptTokens: t.prompt_tokens || t.input_tokens || 0,
--        completionTokens: t.completion_tokens || t.output_tokens || 0,
-+        completionTokens,
-+        outputTps: calculateOutputTps(completionTokens, Number(e.outputDurationMs)),
-         status: e.status || "ok",
-       };
-     })
-@@ -237,7 +270,7 @@ export async function getActiveRequests() {
-     .slice(0, 20);
+@@ -246,7 +277,7 @@ export async function getActiveRequests() {
+   );
  
-   const errorProvider = (Date.now() - lastErrorProvider.ts < 10000) ? lastErrorProvider.provider : "";
+   const errorProvider = (Date.now() - lastErrorProvider.ts < ERROR_HIGHLIGHT_MS) ? lastErrorProvider.provider : "";
 -  return { activeRequests, recentRequests, errorProvider };
 +  return { activeRequests, recentRequests, errorProvider, recentRequestVersion: recentRing.version || 0 };
  }
  
- export async function saveRequestUsage(entry) {
-@@ -250,6 +283,8 @@ export async function saveRequestUsage(entry) {
+ function buildRecentRequests(rows) {
+@@ -258,6 +289,7 @@ function buildRecentRequests(rows) {
+     const tokens = parseJson(row.tokens, {}) || {};
+     const promptTokens = tokens.prompt_tokens || tokens.input_tokens || 0;
+     const completionTokens = tokens.completion_tokens || tokens.output_tokens || 0;
++    const outputDurationMs = row.outputDurationMs ?? parseJson(row.meta, {})?.outputDurationMs;
+ 
+     // Distinct image requests often have identical or missing token counts.
+     if (!IMAGE_GENERATION_ENDPOINT.test(row.endpoint)) {
+@@ -270,6 +302,7 @@ function buildRecentRequests(rows) {
+ 
+     recent.push({
+       timestamp, model, provider, promptTokens, completionTokens,
++      outputTps: calculateOutputTps(completionTokens, Number(outputDurationMs)),
+       cachedTokens: tokens.cached_tokens || tokens.cache_read_input_tokens || 0,
+       status: row.status || "ok",
+     });
+@@ -288,6 +321,8 @@ export async function saveRequestUsage(entry) {
      const tokens = entry.tokens || {};
      const promptTokens = tokens.prompt_tokens || tokens.input_tokens || 0;
      const completionTokens = tokens.completion_tokens || tokens.output_tokens || 0;
@@ -206,7 +210,7 @@ index f18120a5..92aaa0b9 100644
  
      let inserted = false;
  
-@@ -286,7 +321,7 @@ export async function saveRequestUsage(entry) {
+@@ -325,7 +360,7 @@ export async function saveRequestUsage(entry) {
            entry.timestamp, entry.provider || null, entry.model || null,
            entry.connectionId || null, entry.apiKey || null, entry.endpoint || null,
            promptTokens, completionTokens, entry.cost || 0, entry.status || "ok",
@@ -215,7 +219,7 @@ index f18120a5..92aaa0b9 100644
          ]
        );
  
-@@ -296,7 +331,7 @@ export async function saveRequestUsage(entry) {
+@@ -335,7 +370,7 @@ export async function saveRequestUsage(entry) {
          requests: 0, promptTokens: 0, completionTokens: 0, cost: 0,
          byProvider: {}, byModel: {}, byAccount: {}, byApiKey: {}, byEndpoint: {},
        };
@@ -224,7 +228,7 @@ index f18120a5..92aaa0b9 100644
        db.run(`INSERT INTO usageDaily(dateKey, data) VALUES(?, ?) ON CONFLICT(dateKey) DO UPDATE SET data = excluded.data`, [dateKey, stringifyJson(day)]);
  
        // Atomic counter increment in same transaction
-@@ -307,7 +342,7 @@ export async function saveRequestUsage(entry) {
+@@ -346,7 +381,7 @@ export async function saveRequestUsage(entry) {
      });
  
      if (inserted) {
@@ -233,36 +237,33 @@ index f18120a5..92aaa0b9 100644
        scheduleStatsEvent("update", 250);
      }
    } catch (e) {
-@@ -373,15 +408,18 @@ export async function getUsageStats(period = "all") {
-   }
+@@ -447,8 +482,15 @@ export async function getUsageStats(period = "all", keyId = null) {
+   const pending = selected ? { byAccount: {}, byModel: {} } : pendingRequests;
  
    // recentRequests from live history (last 100 entries enough for 20 deduped)
--  const recentRows = db.all(`SELECT timestamp, provider, model, tokens, status FROM usageHistory ORDER BY id DESC LIMIT 100`);
-+  const recentRows = db.all(`SELECT timestamp, provider, model, tokens, status, meta FROM usageHistory ORDER BY id DESC LIMIT 100`);
-   const seen = new Set();
-   const recentRequests = recentRows
-     .map((r) => {
-       const t = parseJson(r.tokens, {}) || {};
-+      const completionTokens = t.completion_tokens || t.output_tokens || 0;
-+      const meta = parseJson(r.meta, {}) || {};
-       return {
-         timestamp: r.timestamp, model: r.model, provider: r.provider || "",
-         promptTokens: t.prompt_tokens || t.input_tokens || 0,
--        completionTokens: t.completion_tokens || t.output_tokens || 0,
-+        completionTokens,
-+        outputTps: calculateOutputTps(completionTokens, Number(meta.outputDurationMs)),
-         cachedTokens: t.cached_tokens || t.cache_read_input_tokens || 0,
-         status: r.status || "ok",
-       };
-@@ -404,6 +442,7 @@ export async function getUsageStats(period = "all") {
-     pending: pendingRequests,
+-  const recentRows = db.all(`SELECT timestamp, provider, model, endpoint, tokens, status FROM usageHistory
+-    ${selected ? "WHERE apiKey = ?" : ""} ORDER BY id DESC LIMIT 100`, keyParams);
++  let recentRows;
++  try {
++    recentRows = db.all(`SELECT timestamp, provider, model, endpoint, tokens, status, meta FROM usageHistory
++      ${selected ? "WHERE apiKey = ?" : ""} ORDER BY id DESC LIMIT 100`, keyParams);
++  } catch {
++    // ponytail: legacy/isolated schemas may predate usageHistory.meta; TPS stays null there.
++    recentRows = db.all(`SELECT timestamp, provider, model, endpoint, tokens, status FROM usageHistory
++      ${selected ? "WHERE apiKey = ?" : ""} ORDER BY id DESC LIMIT 100`, keyParams);
++  }
+   const recentRequests = buildRecentRequests(recentRows);
+ 
+   const stats = {
+@@ -459,6 +501,7 @@ export async function getUsageStats(period = "all", keyId = null) {
+     pending,
      activeRequests: [],
      recentRequests,
 +    recentRequestVersion: recentRing.version || 0,
-     errorProvider: (Date.now() - lastErrorProvider.ts < 10000) ? lastErrorProvider.provider : "",
+     errorProvider: !selected && (Date.now() - lastErrorProvider.ts < ERROR_HIGHLIGHT_MS) ? lastErrorProvider.provider : "",
    };
  
-@@ -510,18 +549,19 @@ export async function getUsageStats(period = "all") {
+@@ -565,18 +608,19 @@ export async function getUsageStats(period = "all", keyId = null) {
          const providerDisplayName = providerNodeNameMap[provider] || provider;
          const apiKeyVal = ak.apiKey ? ak.apiKey.trim() : null;
          const keyInfo = apiKeyVal ? apiKeyMap[apiKeyVal] : null;
@@ -292,7 +293,7 @@ index f18120a5..92aaa0b9 100644
        }
  
        for (const [epKey, ep] of Object.entries(day.byEndpoint || {})) {
-@@ -565,9 +605,7 @@ export async function getUsageStats(period = "all") {
+@@ -620,9 +664,7 @@ export async function getUsageStats(period = "all", keyId = null) {
          if (stats.byAccount[accountKey] && new Date(ts) > new Date(stats.byAccount[accountKey].lastUsed)) stats.byAccount[accountKey].lastUsed = ts;
        }
  
@@ -303,7 +304,7 @@ index f18120a5..92aaa0b9 100644
        if (stats.byApiKey[apiKeyKey] && new Date(ts) > new Date(stats.byApiKey[apiKeyKey].lastUsed)) stats.byApiKey[apiKeyKey].lastUsed = ts;
  
        const endpoint = e.endpoint || "Unknown";
-@@ -634,16 +672,17 @@ export async function getUsageStats(period = "all") {
+@@ -681,15 +723,17 @@ export async function getUsageStats(period = "all", keyId = null) {
          if (new Date(r.timestamp) > new Date(stats.byAccount[accountKey].lastUsed)) stats.byAccount[accountKey].lastUsed = r.timestamp;
        }
  
@@ -315,11 +316,10 @@ index f18120a5..92aaa0b9 100644
 +        const keyName = keyInfo?.name || fallbackKeyName(apiKeyVal);
          const apiKeyMasked = maskApiKey(apiKeyVal);
 -        const keyName = keyInfo?.name || apiKeyMasked || r.apiKey.slice(0, 8) + "...";
--        // Key by the FULL api key (same as the daily rollup + lastUsed overlay)
--        // — masking here collided all keys sharing a prefix into one bucket.
--        const akKey = `${r.apiKey}|${r.model}|${r.provider || "unknown"}`;
-+        // Bucket by an opaque ID of the full key, not the mask: masked keys
-+        // collide, which merged different keys' requests into one row.
+-        // Filtered reports use the public ID. Preserve legacy buckets otherwise.
+-        const akKey = `${selected?.id ?? r.apiKey}|${r.model}|${r.provider || "unknown"}`;
++        // Opaque per-key identity: raw keys never appear as serialized bucket
++        // names, and masked keys that collide stay in separate rows.
 +        const apiKeyId = publicKeyId(apiKeyVal);
 +        const akKey = publicKeyBucket(apiKeyId, r.model, r.provider);
          if (!stats.byApiKey[akKey]) {
@@ -328,7 +328,7 @@ index f18120a5..92aaa0b9 100644
          }
          const ake = stats.byApiKey[akKey];
          ake.requests++; ake.promptTokens += promptTokens; ake.completionTokens += completionTokens; ake.cachedTokens += cachedTokens; ake.cost += entryCost;
-@@ -672,6 +711,22 @@ export async function getUsageStats(period = "all") {
+@@ -718,6 +762,22 @@ export async function getUsageStats(period = "all", keyId = null) {
    return stats;
  }
  
@@ -351,7 +351,7 @@ index f18120a5..92aaa0b9 100644
  export async function getChartData(period = "7d") {
    const db = await getAdapter();
    const now = Date.now();
-@@ -684,10 +739,10 @@ export async function getChartData(period = "7d") {
+@@ -730,10 +790,10 @@ export async function getChartData(period = "7d") {
      const startTime = startOfDay.getTime();
      const endTime = startTime + bucketCount * bucketMs;
      const labelFn = (ts) => new Date(ts).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -364,7 +364,7 @@ index f18120a5..92aaa0b9 100644
        [new Date(startTime).toISOString()]
      );
      for (const r of rows) {
-@@ -698,9 +753,10 @@ export async function getChartData(period = "7d") {
+@@ -744,9 +804,10 @@ export async function getChartData(period = "7d") {
          buckets[idx].tokens += (r.promptTokens || 0) + (r.completionTokens || 0);
          buckets[idx].cost += r.cost || 0;
          buckets[idx].requests += 1;
@@ -376,7 +376,7 @@ index f18120a5..92aaa0b9 100644
    }
  
    if (period === "24h") {
-@@ -708,10 +764,10 @@ export async function getChartData(period = "7d") {
+@@ -754,10 +815,10 @@ export async function getChartData(period = "7d") {
      const bucketMs = 3600000;
      const labelFn = (ts) => new Date(ts).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false });
      const startTime = now - bucketCount * bucketMs;
@@ -389,7 +389,7 @@ index f18120a5..92aaa0b9 100644
        [new Date(startTime).toISOString()]
      );
      for (const r of rows) {
-@@ -721,8 +777,9 @@ export async function getChartData(period = "7d") {
+@@ -767,8 +828,9 @@ export async function getChartData(period = "7d") {
        buckets[idx].tokens += (r.promptTokens || 0) + (r.completionTokens || 0);
        buckets[idx].cost += r.cost || 0;
        buckets[idx].requests += 1;
@@ -400,7 +400,7 @@ index f18120a5..92aaa0b9 100644
    }
  
    const labelFn = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-@@ -748,6 +805,7 @@ export async function getChartData(period = "7d") {
+@@ -794,6 +856,7 @@ export async function getChartData(period = "7d") {
          tokens: dayData ? (dayData.promptTokens || 0) + (dayData.completionTokens || 0) : 0,
          cost: dayData ? (dayData.cost || 0) : 0,
          requests: dayData ? (dayData.requests || 0) : 0,
@@ -408,7 +408,7 @@ index f18120a5..92aaa0b9 100644
        };
      });
    }
-@@ -770,6 +828,7 @@ export async function getChartData(period = "7d") {
+@@ -816,6 +879,7 @@ export async function getChartData(period = "7d") {
        tokens: dayData ? (dayData.promptTokens || 0) + (dayData.completionTokens || 0) : 0,
        cost: dayData ? (dayData.cost || 0) : 0,
        requests: dayData ? (dayData.requests || 0) : 0,
@@ -418,7 +418,7 @@ index f18120a5..92aaa0b9 100644
  }
 diff --git a/tests/usage-tps.check.mjs b/tests/usage-tps.check.mjs
 new file mode 100644
-index 00000000..f8a4364b
+index 0000000000000000000000000000000000000000..f8a4364bad9bb0b8c67688d2a1f507874020b268
 --- /dev/null
 +++ b/tests/usage-tps.check.mjs
 @@ -0,0 +1,11 @@

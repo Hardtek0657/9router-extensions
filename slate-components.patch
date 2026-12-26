@@ -1,10 +1,10 @@
 diff --git a/src/shared/components/Avatar.js b/src/shared/components/Avatar.js
-index ae0a7552..9e5ad053 100644
+index 19288450..5dc4d283 100644
 --- a/src/shared/components/Avatar.js
 +++ b/src/shared/components/Avatar.js
 @@ -31,23 +31,12 @@ export default function Avatar({
    const getColorFromName = (name) => {
-     if (!name) return "bg-primary";
+     if (!name) return "bg-brand-600";
      const colors = [
 -      "bg-red-500",
 -      "bg-orange-500",
@@ -51,20 +51,22 @@ index ae0a7552..9e5ad053 100644
          getColorFromName(name),
          className
 diff --git a/src/shared/components/Badge.js b/src/shared/components/Badge.js
-index 6188cf53..7d2b14c0 100644
+index fa2f0867..d5cfea0e 100644
 --- a/src/shared/components/Badge.js
 +++ b/src/shared/components/Badge.js
-@@ -3,18 +3,27 @@
+@@ -3,19 +3,29 @@
  import { cn } from "@/shared/utils/cn";
  
  const variants = {
 -  default: "bg-surface-2 text-text-muted",
--  primary: "bg-brand-500/10 text-brand-600 dark:text-brand-300",
--  success: "bg-green-500/10 text-green-600 dark:text-green-400",
--  warning: "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400",
--  error: "bg-red-500/10 text-red-600 dark:text-red-400",
--  info: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+-  neutral: "bg-surface-2 text-text-muted",
+-  primary: "bg-brand-500/10 text-brand-700 dark:text-brand-300",
+-  success: "bg-green-500/10 text-green-700 dark:text-green-400",
+-  warning: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
+-  error: "bg-red-500/10 text-red-700 dark:text-red-400",
+-  info: "bg-blue-500/10 text-blue-700 dark:text-blue-400",
 +  default: "bg-surface-2 text-text-muted border-border",
++  neutral: "bg-surface-2 text-text-muted border-border",
 +  primary: "bg-primary/10 text-primary border-primary/25",
 +  success: "bg-success/10 text-success border-success/25",
 +  warning: "bg-warning/10 text-warning border-warning/25",
@@ -74,6 +76,7 @@ index 6188cf53..7d2b14c0 100644
 +
 +const dots = {
 +  default: "bg-text-subtle",
++  neutral: "bg-text-subtle",
 +  primary: "bg-primary",
 +  success: "bg-success",
 +  warning: "bg-warning",
@@ -91,11 +94,12 @@ index 6188cf53..7d2b14c0 100644
  };
  
  export default function Badge({
-@@ -28,26 +37,14 @@ export default function Badge({
+@@ -29,27 +39,14 @@ export default function Badge({
    return (
      <span
        className={cn(
 -        "inline-flex items-center gap-1.5 rounded-full font-semibold",
+-        "border border-black/[0.06] dark:border-white/10",
 +        "inline-flex items-center gap-1.5 rounded-brand-sm border font-medium whitespace-nowrap",
          variants[variant],
          sizes[size],
@@ -122,7 +126,7 @@ index 6188cf53..7d2b14c0 100644
      </span>
    );
 diff --git a/src/shared/components/Button.js b/src/shared/components/Button.js
-index 2f2fe120..bfa6ada2 100644
+index 827788e3..c3e7512e 100644
 --- a/src/shared/components/Button.js
 +++ b/src/shared/components/Button.js
 @@ -2,13 +2,15 @@
@@ -132,13 +136,14 @@ index 2f2fe120..bfa6ada2 100644
 +// Filled status variants flip their foreground with the theme: the dark-mode
 +// status hues are light (e.g. #f87171), so white text would fail contrast.
  const variants = {
--  primary: "bg-brand-500 hover:bg-brand-600 text-white shadow-sm disabled:bg-surface-3 disabled:text-text-muted",
+-  primary: "bg-[#e56a4a] hover:bg-[#c24a2f] text-white disabled:bg-surface-3 disabled:text-text-muted",
+-  secondary: "bg-white/50 hover:bg-white/65 dark:bg-white/10 dark:hover:bg-white/14 border border-border text-text-main disabled:opacity-50",
+-  outline: "bg-transparent border border-border text-text-main hover:bg-black/[0.03] dark:hover:bg-white/[0.05]",
+-  ghost: "text-text-muted hover:bg-black/[0.04] dark:hover:bg-white/[0.06] hover:text-text-main",
+-  danger: "bg-red-600 hover:bg-red-700 text-white disabled:bg-surface-3 disabled:text-text-muted",
+-  success: "bg-green-700 hover:bg-green-800 text-white disabled:bg-surface-3 disabled:text-text-muted",
 +  primary: "bg-brand-500 hover:bg-brand-600 text-white shadow-[var(--shadow-soft)] disabled:bg-surface-3 disabled:text-text-muted disabled:shadow-none",
-   secondary: "bg-surface-2 hover:bg-surface-3 text-text-main border border-border disabled:opacity-50",
--  outline: "border border-border text-text-main hover:bg-surface-2 hover:border-brand-500/40",
--  ghost: "text-text-muted hover:bg-surface-2 hover:text-text-main",
--  danger: "bg-red-500 hover:bg-red-600 text-white shadow-sm disabled:bg-surface-3 disabled:text-text-muted",
--  success: "bg-green-600 hover:bg-green-700 text-white shadow-sm disabled:bg-surface-3 disabled:text-text-muted",
++  secondary: "bg-surface-2 hover:bg-surface-3 text-text-main border border-border disabled:opacity-50",
 +  outline: "border border-border text-text-main hover:bg-surface-2 hover:border-primary/40 disabled:opacity-50",
 +  ghost: "text-text-muted hover:bg-surface-2 hover:text-text-main disabled:opacity-50",
 +  danger: "bg-danger hover:brightness-110 text-white dark:text-bg shadow-[var(--shadow-soft)] disabled:bg-surface-3 disabled:text-text-muted disabled:shadow-none",
@@ -146,19 +151,20 @@ index 2f2fe120..bfa6ada2 100644
  };
  
  const sizes = {
-@@ -33,8 +35,8 @@ export default function Button({
-   return (
+@@ -35,9 +37,8 @@ export default function Button({
      <button
+       type={type}
        className={cn(
--        "inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer",
+-        "lg-btn inline-flex items-center justify-center gap-2 font-semibold cursor-pointer whitespace-nowrap",
+-        "transition-all duration-150 ease-out",
 -        "active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100",
-+        "inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-out cursor-pointer",
++        "lg-btn inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-out cursor-pointer",
 +        "active:scale-[0.98] disabled:cursor-not-allowed disabled:active:scale-100",
          variants[variant],
          sizes[size],
          fullWidth && "w-full",
 diff --git a/src/shared/components/Card.js b/src/shared/components/Card.js
-index 765e6229..b971fac2 100644
+index fe8ca4f9..74472550 100644
 --- a/src/shared/components/Card.js
 +++ b/src/shared/components/Card.js
 @@ -18,35 +18,35 @@ export default function Card({
@@ -174,9 +180,9 @@ index 765e6229..b971fac2 100644
    return (
      <div
        className={cn(
--        "bg-surface border border-border-subtle",
--        elev ? "rounded-[14px] shadow-[var(--shadow-elev)]" : "rounded-[14px] shadow-[var(--shadow-soft)]",
--        hover && "hover:shadow-[var(--shadow-warm)] hover:border-brand-500/30 transition-all cursor-pointer",
+-        "lg-surface rounded-[18px]",
+-        elev && "lg-elevated",
+-        hover && "lg-interactive cursor-pointer",
 +        "bg-surface border border-border-subtle rounded-brand-lg",
 +        elev ? "shadow-[var(--shadow-elev)]" : "shadow-[var(--shadow-soft)]",
 +        hover && "hover:border-primary/30 hover:shadow-[var(--shadow-warm)] transition-all duration-200 cursor-pointer",
@@ -191,7 +197,7 @@ index 765e6229..b971fac2 100644
 +        <div className="flex items-center justify-between gap-3 mb-4">
 +          <div className="flex items-center gap-2.5 min-w-0">
              {icon && (
--              <div className="p-2 rounded-[10px] bg-bg text-text-muted">
+-              <div className="p-2 rounded-full lg-inset text-text-muted">
 -                <span className="material-symbols-outlined text-[20px]">{icon}</span>
 +              <div className="shrink-0 p-1.5 rounded-brand bg-surface-2 text-text-muted">
 +                <span className="material-symbols-outlined text-[18px]">{icon}</span>
@@ -209,56 +215,57 @@ index 765e6229..b971fac2 100644
                )}
              </div>
            </div>
-@@ -62,7 +62,7 @@ Card.Section = function CardSection({ children, className, ...props }) {
+@@ -62,7 +62,8 @@ Card.Section = function CardSection({ children, className, ...props }) {
    return (
      <div
        className={cn(
--        "p-4 rounded-[10px]",
+-        "p-4 rounded-[14px] lg-inset",
 +        "p-3.5 rounded-brand",
-         "bg-bg border border-border-subtle",
++        "bg-bg border border-border-subtle",
          className
        )}
-@@ -98,7 +98,7 @@ Card.ListItem = function CardListItem({
+       {...props}
+@@ -97,7 +98,7 @@ Card.ListItem = function CardListItem({
    return (
      <div
        className={cn(
 -        "group flex items-center justify-between p-3 -mx-3 px-3",
 +        "group flex items-center justify-between gap-3 p-3 -mx-3 px-3",
          "border-b border-border-subtle last:border-b-0",
-         "hover:bg-surface-2/50 transition-colors",
+         "hover:bg-white/35 dark:hover:bg-white/5 transition-colors rounded-[10px]",
          className
 diff --git a/src/shared/components/Drawer.js b/src/shared/components/Drawer.js
-index e175e8ee..3313bccc 100644
+index 5e69d3a9..e0554f76 100644
 --- a/src/shared/components/Drawer.js
 +++ b/src/shared/components/Drawer.js
-@@ -42,7 +42,7 @@ export default function Drawer({
+@@ -29,7 +29,7 @@ export default function Drawer({
      <div className="fixed inset-0 z-50">
        {/* Overlay */}
        <div
--        className="absolute inset-0 bg-black/50 backdrop-blur-[2px] fade-in cursor-pointer"
+-        className="absolute inset-0 lg-scrim fade-in cursor-pointer"
 +        className="absolute inset-0 bg-overlay backdrop-blur-[2px] fade-in cursor-pointer"
          onClick={onClose}
          aria-hidden="true"
        />
-@@ -66,7 +66,7 @@ export default function Drawer({
-           <button
+@@ -61,7 +61,7 @@ export default function Drawer({
              type="button"
              onClick={onClose}
--            className="p-1.5 rounded-[10px] text-text-muted hover:bg-surface-2 hover:text-text-main transition-colors"
+             aria-label="Close panel"
+-            className="p-2.5 rounded-full text-text-muted hover:bg-white/45 dark:hover:bg-white/8 hover:text-text-main transition-colors"
 +            className="p-1.5 rounded-brand text-text-muted hover:bg-surface-2 hover:text-text-main transition-colors"
            >
              <span className="material-symbols-outlined text-[20px]">close</span>
            </button>
 diff --git a/src/shared/components/Input.js b/src/shared/components/Input.js
-index 959b2d98..b78c9000 100644
+index ee9eb7cc..c1d70c3a 100644
 --- a/src/shared/components/Input.js
 +++ b/src/shared/components/Input.js
-@@ -20,15 +20,15 @@ export default function Input({
+@@ -40,15 +40,15 @@ export default function Input({
    return (
      <div className={cn("flex flex-col gap-1.5", className)}>
        {label && (
--        <label htmlFor={props.id} className="text-sm font-medium text-text-main">
-+        <label htmlFor={props.id} className="text-xs font-medium text-text-muted">
+-        <label htmlFor={inputId} className="text-sm font-medium text-text-main">
++        <label htmlFor={inputId} className="text-xs font-medium text-text-muted">
            {label}
 -          {required && <span className="text-red-500 ml-1">*</span>}
 +          {required && <span className="text-danger ml-1">*</span>}
@@ -273,14 +280,14 @@ index 959b2d98..b78c9000 100644
            </div>
          )}
          <input
-@@ -38,27 +38,28 @@ export default function Input({
-           onChange={onChange}
-           disabled={disabled}
+@@ -66,15 +66,16 @@ export default function Input({
+           aria-describedby={describedBy}
+           aria-errormessage={error ? errorId : undefined}
            className={cn(
--            "w-full py-2.5 px-3 text-sm text-text-main bg-surface-2 rounded-[10px]",
--            "border border-transparent placeholder-text-muted/70",
--            "focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500/40",
--            "transition-all duration-150 ease-out disabled:opacity-50 disabled:cursor-not-allowed",
+-            "w-full py-2.5 px-3.5 text-sm text-text-main rounded-[14px] lg-inset",
+-            "placeholder-text-muted/70",
+-            "focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500/40 focus:bg-white/55 dark:focus:bg-white/8",
+-            "transition-all duration-200 ease-out disabled:opacity-50 disabled:cursor-not-allowed",
 +            "w-full h-9 px-3 text-[13px] text-text-main bg-surface-2 rounded-brand border border-border",
 +            "placeholder-text-subtle",
 +            "transition-colors duration-150",
@@ -289,38 +296,40 @@ index 959b2d98..b78c9000 100644
              // iOS zoom fix
 -            "text-[16px] sm:text-sm",
 -            icon && "pl-10",
--            error && "ring-1 ring-red-500 focus:ring-2 focus:ring-red-500/40 border-red-500/40",
 +            "text-[16px] sm:text-[13px]",
 +            icon && "pl-9",
+             canClear && "pr-10",
+-            error && "ring-1 ring-red-500 focus:ring-2 focus:ring-red-500/40 border-red-500/40",
 +            error && "border-danger/50 focus:border-danger focus:ring-danger/20",
              inputClassName
            )}
-           {...props}
          />
+@@ -94,13 +95,13 @@ export default function Input({
+         )}
        </div>
        {error && (
--        <p className="text-xs text-red-500 flex items-center gap-1">
--          <span className="material-symbols-outlined text-[14px]">error</span>
-+        <p className="text-[11px] text-danger flex items-center gap-1">
-+          <span className="material-symbols-outlined text-[13px]">error</span>
+-        <p id={errorId} role="alert" className="text-xs text-red-500 flex items-center gap-1">
+-          <span aria-hidden="true" className="material-symbols-outlined text-[14px]">error</span>
++        <p id={errorId} role="alert" className="text-[11px] text-danger flex items-center gap-1">
++          <span aria-hidden="true" className="material-symbols-outlined text-[13px]">error</span>
            {error}
          </p>
        )}
        {hint && !error && (
--        <p className="text-xs text-text-muted">{hint}</p>
-+        <p className="text-[11px] text-text-subtle">{hint}</p>
+-        <p id={hintId} className="text-xs text-text-muted">{hint}</p>
++        <p id={hintId} className="text-[11px] text-text-subtle">{hint}</p>
        )}
      </div>
    );
 diff --git a/src/shared/components/Loading.js b/src/shared/components/Loading.js
-index c187583f..e8d4843c 100644
+index 2ceaad88..e8d4843c 100644
 --- a/src/shared/components/Loading.js
 +++ b/src/shared/components/Loading.js
 @@ -14,7 +14,7 @@ export function Spinner({ size = "md", className }) {
    return (
      <span
        className={cn(
--        "material-symbols-outlined animate-spin text-brand-500",
+-        "material-symbols-outlined animate-spin text-brand-600",
 +        "material-symbols-outlined animate-spin text-primary",
          sizes[size],
          className
@@ -338,7 +347,7 @@ index c187583f..e8d4843c 100644
    return (
      <div
        className={cn(
--        "animate-pulse rounded-[10px] bg-surface-2",
+-        "animate-pulse rounded-[10px] bg-black/5 dark:bg-white/10",
 +        "animate-pulse rounded-brand bg-surface-2",
          className
        )}
@@ -347,7 +356,7 @@ index c187583f..e8d4843c 100644
  // Card skeleton
  export function CardSkeleton() {
    return (
--    <div className="p-6 rounded-[14px] border border-border-subtle bg-surface shadow-[var(--shadow-soft)]">
+-    <div className="p-6 rounded-[18px] lg-surface">
 +    <div className="p-5 rounded-brand-lg border border-border-subtle bg-surface shadow-[var(--shadow-soft)]">
        <div className="flex items-center justify-between mb-4">
 -        <Skeleton className="h-4 w-24" />
@@ -361,31 +370,33 @@ index c187583f..e8d4843c 100644
      </div>
    );
 diff --git a/src/shared/components/Modal.js b/src/shared/components/Modal.js
-index 4b5f1f5a..0dda8e86 100644
+index f6869c57..be41e4f3 100644
 --- a/src/shared/components/Modal.js
 +++ b/src/shared/components/Modal.js
-@@ -47,16 +47,16 @@ export default function Modal({
+@@ -107,7 +107,7 @@ export default function Modal({
      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
        {/* Overlay */}
        <div
--        className="absolute inset-0 bg-black/50 backdrop-blur-[2px] fade-in"
+-        className="absolute inset-0 lg-scrim fade-in"
 +        className="absolute inset-0 bg-overlay backdrop-blur-[2px] fade-in"
          onClick={closeOnOverlay ? onClose : undefined}
        />
  
-       {/* Modal content */}
-       <div
+@@ -120,9 +120,10 @@ export default function Modal({
+         aria-label={title || "Dialog"}
+         tabIndex={-1}
          className={cn(
--          "relative w-full bg-surface",
--          "border border-border-subtle",
--          "rounded-[14px] shadow-[var(--shadow-elev)]",
+-          "relative w-full lg-glass-strong",
+-          "rounded-[28px]",
+-          "lg-materialize",
 +          "relative w-full flex flex-col max-h-[85vh] bg-surface",
 +          "border border-border",
 +          "rounded-brand-lg shadow-[var(--shadow-elev)]",
-           "fade-in",
++          "fade-in",
            sizes[size],
            className
-@@ -99,11 +99,11 @@ export default function Modal({
+         )}
+@@ -147,11 +148,11 @@ export default function Modal({
          )}
  
          {/* Body */}
@@ -394,12 +405,12 @@ index 4b5f1f5a..0dda8e86 100644
  
          {/* Footer */}
          {footer && (
--          <div className="flex items-center justify-end gap-3 p-6 border-t border-border-subtle">
+-          <div className="flex items-center justify-end gap-3 p-5 px-6 border-t border-border">
 +          <div className="flex shrink-0 items-center justify-end gap-2 border-t border-border-subtle px-5 py-4">
              {footer}
            </div>
          )}
-@@ -140,7 +140,7 @@ export function ConfirmModal({
+@@ -188,7 +189,7 @@ export function ConfirmModal({
          </>
        }
      >
@@ -409,10 +420,10 @@ index 4b5f1f5a..0dda8e86 100644
    );
  }
 diff --git a/src/shared/components/SegmentedControl.js b/src/shared/components/SegmentedControl.js
-index d63ad8d4..24cef4bc 100644
+index a8fd9380..440833ec 100644
 --- a/src/shared/components/SegmentedControl.js
 +++ b/src/shared/components/SegmentedControl.js
-@@ -10,16 +10,16 @@ export default function SegmentedControl({
+@@ -11,9 +11,9 @@ export default function SegmentedControl({
    className,
  }) {
    const sizes = {
@@ -425,24 +436,25 @@ index d63ad8d4..24cef4bc 100644
    };
  
    return (
-     <div
+@@ -21,7 +21,8 @@ export default function SegmentedControl({
+       role="group"
+       aria-label={ariaLabel}
        className={cn(
--        "inline-flex items-center p-1 rounded-[10px] overflow-x-auto",
--        "bg-surface-2",
+-        "inline-flex items-center p-1 rounded-full overflow-x-auto lg-inset",
 +        "inline-flex items-center gap-0.5 p-0.5 rounded-brand overflow-x-auto",
 +        "border border-border bg-surface-2",
          className
        )}
      >
-@@ -28,15 +28,15 @@ export default function SegmentedControl({
-           key={option.value}
+@@ -32,15 +33,15 @@ export default function SegmentedControl({
            onClick={() => onChange(option.value)}
+           aria-pressed={value === option.value}
            className={cn(
--            "shrink-0 px-4 rounded-[8px] font-medium transition-all",
+-            "lg-btn shrink-0 px-4 rounded-full font-medium transition-all duration-300 [transition-timing-function:var(--lg-ease-spring)]",
 +            "shrink-0 inline-flex items-center justify-center rounded-brand-sm font-medium transition-colors duration-150",
              sizes[size],
              value === option.value
--              ? "bg-surface text-text-main shadow-sm"
+-              ? "lg-segment-active bg-white/90 text-text-main dark:bg-white/12"
 +              ? "bg-surface text-text-main shadow-[var(--shadow-soft)]"
                : "text-text-muted hover:text-text-main"
            )}
@@ -454,29 +466,29 @@ index d63ad8d4..24cef4bc 100644
              </span>
            )}
 diff --git a/src/shared/components/Select.js b/src/shared/components/Select.js
-index 73b4e5f4..33287f8d 100644
+index b737c9ab..d6156c9a 100644
 --- a/src/shared/components/Select.js
 +++ b/src/shared/components/Select.js
-@@ -19,9 +19,9 @@ export default function Select({
+@@ -31,9 +31,9 @@ export default function Select({
    return (
      <div className={cn("flex flex-col gap-1.5", className)}>
        {label && (
--        <label className="text-sm font-medium text-text-main">
-+        <label className="text-xs font-medium text-text-muted">
+-        <label htmlFor={selectId} className="text-sm font-medium text-text-main">
++        <label htmlFor={selectId} className="text-xs font-medium text-text-muted">
            {label}
 -          {required && <span className="text-red-500 ml-1">*</span>}
 +          {required && <span className="text-danger ml-1">*</span>}
          </label>
        )}
        <div className="relative">
-@@ -30,12 +30,13 @@ export default function Select({
-           onChange={onChange}
-           disabled={disabled}
+@@ -49,12 +49,13 @@ export default function Select({
+           aria-describedby={describedBy}
+           aria-errormessage={error ? errorId : undefined}
            className={cn(
--            "w-full py-2.5 px-3 pr-10 text-sm text-text-main",
--            "bg-surface-2 border border-transparent rounded-[10px] appearance-none",
--            "focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500/40",
--            "transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed",
+-            "w-full py-2.5 px-3.5 pr-10 text-sm text-text-main",
+-            "lg-inset rounded-[14px] appearance-none",
+-            "focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500/40 focus:bg-white/55 dark:focus:bg-white/8",
+-            "transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed",
 -            "text-[16px] sm:text-sm",
 -            error && "ring-1 ring-red-500 focus:ring-2 focus:ring-red-500/40 border-red-500/40",
 +            "w-full h-9 pl-3 pr-9 text-[13px] text-text-main",
@@ -488,41 +500,36 @@ index 73b4e5f4..33287f8d 100644
 +            error && "border-danger/50 focus:border-danger focus:ring-danger/20",
              selectClassName
            )}
-           {...props}
-@@ -49,18 +50,18 @@ export default function Select({
-             </option>
-           ))}
+         >
+@@ -69,13 +70,13 @@ export default function Select({
          </select>
--        <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-text-muted">
--          <span className="material-symbols-outlined text-[20px]">expand_more</span>
-+        <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-text-subtle">
-+          <span className="material-symbols-outlined text-[18px]">expand_more</span>
-         </div>
        </div>
        {error && (
--        <p className="text-xs text-red-500 flex items-center gap-1">
--          <span className="material-symbols-outlined text-[14px]">error</span>
-+        <p className="text-[11px] text-danger flex items-center gap-1">
-+          <span className="material-symbols-outlined text-[13px]">error</span>
+-        <p id={errorId} role="alert" className="text-xs text-red-500 flex items-center gap-1">
+-          <span aria-hidden="true" className="material-symbols-outlined text-[14px]">error</span>
++        <p id={errorId} role="alert" className="text-[11px] text-danger flex items-center gap-1">
++          <span aria-hidden="true" className="material-symbols-outlined text-[13px]">error</span>
            {error}
          </p>
        )}
        {hint && !error && (
--        <p className="text-xs text-text-muted">{hint}</p>
-+        <p className="text-[11px] text-text-subtle">{hint}</p>
+-        <p id={hintId} className="text-xs text-text-muted">{hint}</p>
++        <p id={hintId} className="text-[11px] text-text-subtle">{hint}</p>
        )}
      </div>
    );
 diff --git a/src/shared/components/Toggle.js b/src/shared/components/Toggle.js
-index e9df8604..54cbdb89 100644
+index afbb142f..0362c0de 100644
 --- a/src/shared/components/Toggle.js
 +++ b/src/shared/components/Toggle.js
-@@ -38,15 +38,14 @@ export default function Toggle({
+@@ -41,17 +41,16 @@ export default function Toggle({
          className={cn(
            "relative inline-flex shrink-0 cursor-pointer rounded-full",
-           "transition-colors duration-200 ease-in-out",
+           "before:absolute before:-inset-2.5 before:content-['']",
+-          "transition-all duration-300 [transition-timing-function:var(--lg-ease-spring)]",
 -          "focus:outline-none focus:ring-2 focus:ring-brand-500/30",
--          checked ? "bg-brand-500" : "bg-surface-3",
+-          checked ? "bg-brand-600" : "lg-inset",
++          "transition-colors duration-200 ease-in-out",
 +          checked ? "bg-primary" : "bg-surface-3",
            sizes[size].track,
            disabled && "cursor-not-allowed"
@@ -530,12 +537,14 @@ index e9df8604..54cbdb89 100644
        >
          <span
            className={cn(
--            "pointer-events-none inline-block rounded-full bg-white shadow-sm",
+-            "pointer-events-none inline-block rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.20)]",
+-            "transform transition duration-300 [transition-timing-function:var(--lg-ease-spring)]",
 +            "pointer-events-none inline-block rounded-full bg-white shadow-[var(--shadow-soft)]",
-             "transform transition duration-200 ease-in-out",
++            "transform transition duration-200 ease-in-out",
              checked ? sizes[size].translate : "translate-x-0.5",
              sizes[size].thumb,
-@@ -57,10 +56,10 @@ export default function Toggle({
+             "mt-0.5"
+@@ -61,10 +60,10 @@ export default function Toggle({
        {(label || description) && (
          <div className="flex flex-col">
            {label && (
@@ -549,15 +558,15 @@ index e9df8604..54cbdb89 100644
          </div>
        )}
 diff --git a/src/shared/components/Tooltip.js b/src/shared/components/Tooltip.js
-index 7e602b94..e5e72a87 100644
+index e63a0580..62f0b0e3 100644
 --- a/src/shared/components/Tooltip.js
 +++ b/src/shared/components/Tooltip.js
-@@ -31,7 +31,7 @@ export default function Tooltip({ text, children, position = "top", color }) {
-       {children}
+@@ -49,7 +49,7 @@ export default function Tooltip({ text, children, position = "top", color }) {
        {style && createPortal(
          <div
--          className={`pointer-events-none z-50 w-max max-w-56 rounded px-2 py-1 text-[11px] leading-snug text-white whitespace-normal ${color ? "" : "bg-gray-900"}`}
-+          className={`pointer-events-none z-50 w-max max-w-56 rounded px-2 py-1 text-[11px] leading-snug text-bg whitespace-normal ${color ? "" : "bg-text-main"}`}
+           role="tooltip"
+-          className={`pointer-events-none z-50 w-max max-w-56 rounded-[10px] border border-white/15 px-2.5 py-1.5 text-[11px] leading-snug text-white whitespace-normal backdrop-blur-xl shadow-[0_10px_30px_-10px_rgba(0,0,0,0.55)] lg-materialize ${color ? "" : "bg-neutral-900/85"}`}
++          className={`pointer-events-none z-50 w-max max-w-56 rounded px-2 py-1 text-[11px] leading-snug text-bg whitespace-normal lg-materialize ${color ? "" : "bg-text-main"}`}
            style={{ ...style, ...(color ? { backgroundColor: color } : {}) }}
          >
            {text}

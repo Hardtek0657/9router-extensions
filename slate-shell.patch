@@ -1,17 +1,17 @@
 diff --git a/src/shared/components/Header.js b/src/shared/components/Header.js
-index dd0a9b47..c3135df5 100644
+index 80084b10..c56f4a33 100644
 --- a/src/shared/components/Header.js
 +++ b/src/shared/components/Header.js
-@@ -228,7 +228,7 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
+@@ -235,7 +235,7 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
    };
  
    return (
--    <header className="shrink-0 flex items-center justify-between gap-3 px-4 lg:px-8 pt-3 pb-2 border-b border-border-subtle bg-surface/60 backdrop-blur-xl lg:bg-transparent lg:backdrop-blur-none z-20">
+-    <header className="shrink-0 flex items-center justify-between gap-3 px-4 lg:px-6 py-2 z-20">
 +    <header className="shrink-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-border-subtle bg-surface/40 px-4 backdrop-blur-xl lg:px-8">
        {/* Mobile menu button */}
        <div className="flex items-center gap-3 lg:hidden shrink-0">
          {showMenuButton && (
-@@ -253,14 +253,14 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
+@@ -262,14 +262,14 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
                  }`}
                >
                  {index > 0 && (
@@ -28,7 +28,7 @@ index dd0a9b47..c3135df5 100644
                    >
                      {crumb.label}
                    </Link>
-@@ -275,7 +275,7 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
+@@ -284,7 +284,7 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
                          fallbackText={crumb.label.slice(0, 2).toUpperCase()}
                        />
                      )}
@@ -37,7 +37,7 @@ index dd0a9b47..c3135df5 100644
                        {translate(crumb.label)}
                      </h1>
                    </div>
-@@ -287,16 +287,16 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
+@@ -296,16 +296,16 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
            <div>
              <div className="flex items-center gap-2">
                {icon && (
@@ -57,59 +57,59 @@ index dd0a9b47..c3135df5 100644
                  {translate(description)}
                </p>
              )}
-@@ -321,10 +321,10 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
-         <HeaderSearch />
+@@ -332,10 +332,10 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
          <button
+           type="button"
            onClick={() => setDonateOpen(true)}
--          className="hidden sm:flex items-center gap-1.5 px-3 h-8 rounded-lg border border-pink-500/30 bg-pink-500/10 text-pink-600 dark:text-pink-400 hover:bg-pink-500/20 transition-colors text-sm font-medium"
+-          className="hidden sm:flex h-9 items-center gap-1.5 px-3.5 rounded-full lg-inset text-sm font-medium text-text-muted transition-colors hover:text-text-main"
 +          className="hidden sm:flex h-8 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-medium text-text-muted transition-colors hover:border-warning/40 hover:bg-warning/10 hover:text-warning"
            aria-label="Donate"
          >
--          <span className="material-symbols-outlined text-[18px]">volunteer_activism</span>
-+          <span className="material-symbols-outlined text-[16px]">volunteer_activism</span>
+-          <span aria-hidden="true" className="material-symbols-outlined text-brand-500" style={{ fontSize: "18px" }}>volunteer_activism</span>
++          <span aria-hidden="true" className="material-symbols-outlined text-[16px]">volunteer_activism</span>
            <span className="hidden sm:inline">Donate</span>
          </button>
-         <ThemeToggle />
-@@ -355,7 +355,7 @@ function HeaderSearch() {
-         value={query}
+         <div className="flex h-9 items-center gap-0.5 rounded-full lg-inset p-0.5">
+@@ -395,7 +395,7 @@ function HeaderSearch() {
          onChange={(e) => setQuery(e.target.value)}
          placeholder={placeholder}
--        className="w-full h-8 pl-7 pr-7 rounded-lg border border-border bg-surface/60 text-sm focus:outline-none focus:border-primary/50 transition-colors"
+         aria-label={placeholder || "Search"}
+-        className="w-full h-9 pl-8 pr-8 rounded-full lg-inset text-sm text-text-main placeholder:text-text-muted/70 focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500/40 transition-all"
 +        className="w-full h-8 pl-7 pr-7 rounded-md border border-border bg-surface-2 text-text-main placeholder-text-subtle text-xs transition-colors focus:outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
        />
        {query && (
          <button
 diff --git a/src/shared/components/HeaderMenu.js b/src/shared/components/HeaderMenu.js
-index 54ba6763..432add53 100644
+index 7726d907..7544ebf4 100644
 --- a/src/shared/components/HeaderMenu.js
 +++ b/src/shared/components/HeaderMenu.js
-@@ -12,7 +12,7 @@ function MenuItem({ icon, label, onClick, trailing, danger }) {
+@@ -13,7 +13,7 @@ function MenuItem({ icon, label, onClick, trailing, danger }) {
        onClick={onClick}
-       className={`flex items-center gap-3 w-full px-4 py-2.5 text-sm transition-colors ${
+       className={`flex items-center gap-3 w-full px-3.5 py-1.5 text-[13px] rounded-[10px] transition-colors ${
          danger
--          ? "text-red-500 hover:bg-red-500/10"
+-          ? "text-red-700 dark:text-red-400 hover:bg-red-500/10"
 +          ? "text-danger hover:bg-danger/10"
-           : "text-text-main hover:bg-black/5 dark:hover:bg-white/5"
+           : "text-text-main hover:bg-white/50 dark:hover:bg-white/8"
        }`}
      >
 diff --git a/src/shared/components/LanguageSwitcher.js b/src/shared/components/LanguageSwitcher.js
-index bf5b255d..695532d9 100644
+index e61bfe92..2d32b20f 100644
 --- a/src/shared/components/LanguageSwitcher.js
 +++ b/src/shared/components/LanguageSwitcher.js
-@@ -133,7 +133,7 @@ export default function LanguageSwitcher({ className = "", isOpen: controlledOpe
+@@ -132,7 +132,7 @@ export default function LanguageSwitcher({ className = "", isOpen: controlledOpe
          <div className="fixed inset-0 z-50 flex items-center justify-center p-4" data-i18n-skip="true">
            {/* Overlay */}
            <div
--            className="absolute inset-0 bg-black/30 backdrop-blur-sm"
+-            className="absolute inset-0 lg-scrim"
 +            className="absolute inset-0 bg-overlay backdrop-blur-sm"
              onClick={() => setIsOpen(false)}
            />
  
 diff --git a/src/shared/components/Sidebar.js b/src/shared/components/Sidebar.js
-index 0479b502..a1999163 100644
+index c1dc1d53..06164f9c 100644
 --- a/src/shared/components/Sidebar.js
 +++ b/src/shared/components/Sidebar.js
-@@ -40,6 +40,77 @@ const systemItems = [
+@@ -41,6 +41,77 @@ const systemItems = [
    { href: "/dashboard/skills", label: "Skills", icon: "extension" },
  ];
  
@@ -149,8 +149,8 @@ index 0479b502..a1999163 100644
 +}
 +
 +/** Nav row: renders a Link when `href` is given, a button otherwise. */
-+function NavItem({ href, icon, label, active, indent, small, onSelect, trailing }) {
-+  const shared = { className: itemClass(active, { indent }), onClick: onSelect, title: label };
++function NavItem({ href, icon, label, active, indent, small, onSelect, trailing, ...props }) {
++  const shared = { className: itemClass(active, { indent }), onClick: onSelect, title: label, ...props };
 +  const inner = (
 +    <>
 +      <NavDecor icon={icon} active={active} small={small} />
@@ -187,7 +187,7 @@ index 0479b502..a1999163 100644
  export default function Sidebar({ onClose }) {
    const pathname = usePathname();
    const [mediaOpen, setMediaOpen] = useState(false);
-@@ -78,6 +149,8 @@ export default function Sidebar({ onClose }) {
+@@ -79,6 +150,8 @@ export default function Sidebar({ onClose }) {
      return pathname.startsWith(href);
    };
  
@@ -196,27 +196,27 @@ index 0479b502..a1999163 100644
    // Open manual update panel (no countdown yet — user must click Copy to trigger shutdown)
    const handleUpdate = () => {
      setShowUpdateModal(false);
-@@ -109,49 +182,44 @@ export default function Sidebar({ onClose }) {
+@@ -110,49 +183,44 @@ export default function Sidebar({ onClose }) {
    // Note: legacy updater poll removed. New flow: copy install cmd + shutdown server,
    // user runs the command manually in another terminal.
  
 -
    return (
      <>
--      <aside className="flex w-72 flex-col border-r border-border-subtle bg-vibrancy backdrop-blur-xl transition-colors duration-300 min-h-full">
+-      <aside aria-label="Sidebar" className="flex w-72 flex-col lg-glass-strong lg-pane rounded-[28px] overflow-hidden transition-colors duration-300 h-full">
 -        {/* Traffic lights */}
--        <div className="flex items-center gap-2 px-6 pt-5 pb-2">
+-        <div className="flex items-center gap-2 px-5 pt-4 pb-1.5">
 -          <div className="w-3 h-3 rounded-full bg-[#FF5F56]" />
 -          <div className="w-3 h-3 rounded-full bg-[#FFBD2E]" />
 -          <div className="w-3 h-3 rounded-full bg-[#27C93F]" />
 -        </div>
 -
 -        {/* Logo */}
--        <div className="px-6 py-4 flex flex-col gap-2">
+-        <div className="px-5 py-3 flex flex-col gap-2">
 -          <Link href="/dashboard" className="flex items-center gap-3">
--            <div className="flex items-center justify-center size-9 rounded-[10px] bg-gradient-to-br from-brand-500 to-brand-700 shadow-[var(--shadow-warm)]">
+-            <div className="flex items-center justify-center size-9 rounded-[12px] bg-gradient-to-br from-brand-500 to-brand-700 ring-1 ring-black/5 dark:ring-white/10">
 -              <span className="material-symbols-outlined text-white text-[20px]">hub</span>
-+      <aside className="flex w-64 flex-col border-r border-border-subtle bg-vibrancy backdrop-blur-xl transition-colors duration-300 min-h-full">
++      <aside aria-label="Sidebar" className="flex w-64 flex-col border-r border-border-subtle bg-vibrancy backdrop-blur-xl transition-colors duration-300 min-h-full">
 +        {/* Brand */}
 +        <div className="px-4 py-4 flex flex-col gap-2.5">
 +          <Link href="/dashboard" className="flex items-center gap-2.5">
@@ -238,7 +238,7 @@ index 0479b502..a1999163 100644
 +
            {updateInfo && (
 -            <div className="flex flex-col gap-1.5 rounded p-1 -m-1">
--              <span className="text-xs font-semibold text-green-600 dark:text-amber-500">
+-              <span className="text-xs font-semibold text-green-700 dark:text-amber-500">
 -                ↑ New version available: v{updateInfo.latestVersion}
 -              </span>
 -              <div className="flex items-center gap-2">
@@ -249,7 +249,7 @@ index 0479b502..a1999163 100644
 +              <div className="mt-1.5 flex items-center gap-1.5">
                  <button
                    onClick={() => setShowUpdateModal(true)}
--                  className="px-2 py-1 rounded bg-green-600 hover:bg-green-700 dark:bg-amber-500 dark:hover:bg-amber-600 text-white text-[11px] font-semibold transition-colors cursor-pointer"
+-                  className="px-2 py-1 rounded bg-green-700 hover:bg-green-800 dark:bg-amber-500 dark:hover:bg-amber-600 dark:text-[#1a1a1a] text-[11px] font-semibold transition-colors cursor-pointer"
 +                  className="shrink-0 rounded-brand-sm border border-warning/30 bg-warning/15 px-2 py-1 text-[11px] font-semibold text-warning transition-colors hover:bg-warning/25 cursor-pointer"
                  >
 -                  Update now
@@ -261,207 +261,42 @@ index 0479b502..a1999163 100644
 -                  className="flex-1 text-left hover:opacity-80 transition-opacity cursor-pointer min-w-0"
 +                  className="min-w-0 flex-1 text-left hover:opacity-80 transition-opacity cursor-pointer"
                  >
--                  <code className="block text-[10px] text-green-600/80 dark:text-amber-400/70 font-mono truncate">
+-                  <code className="block text-[10px] text-green-700/80 dark:text-amber-400/70 font-mono truncate">
 -                    {copied ? "✓ copied!" : INSTALL_CMD}
 +                  <code className="block truncate font-mono text-[10px] text-text-muted">
 +                    {copied ? "✓ copied" : INSTALL_CMD}
                    </code>
                  </button>
                </div>
-@@ -160,206 +228,129 @@ export default function Sidebar({ onClose }) {
+@@ -161,216 +229,131 @@ export default function Sidebar({ onClose }) {
          </div>
  
          {/* Navigation */}
--        <nav className="flex-1 px-4 py-2 space-y-0.5 overflow-y-auto custom-scrollbar">
-+        <nav className="flex-1 overflow-y-auto custom-scrollbar px-2.5 pb-4 space-y-0.5">
+-        <nav aria-label="Main navigation" className="flex-1 px-3 py-1 space-y-0.5 overflow-y-auto custom-scrollbar">
++        <nav aria-label="Main navigation" className="flex-1 overflow-y-auto custom-scrollbar px-2.5 pb-4 space-y-0.5">
            {navItems.map((item) => (
 -            <Link
 +            <NavItem
                key={item.href}
                href={item.href}
--              onClick={onClose}
--              className={cn(
--                "flex items-center gap-3 px-3 py-1 rounded-lg transition-all group",
--                isActive(item.href)
--                  ? "bg-primary/10 text-primary"
--                  : "text-text-muted hover:bg-surface-2 hover:text-text-main"
--              )}
--            >
--              <span
--                className={cn(
--                  "material-symbols-outlined text-[18px]",
--                  isActive(item.href) ? "fill-1" : "group-hover:text-primary transition-colors"
--                )}
--              >
--                {item.icon}
--              </span>
--              <span className="text-[13px] font-medium">{item.label}</span>
--            </Link>
 +              icon={item.icon}
 +              label={item.label}
 +              active={isActive(item.href)}
 +              onSelect={onClose}
 +            />
-           ))}
- 
--          {/* System section */}
--          <div className="pt-3 mt-2 space-y-0.5">
--            <p className="px-4 text-xs font-semibold text-text-muted/60 uppercase tracking-wider mb-2">
--              System
--            </p>
--
--            {/* Media Providers accordion */}
--            <button
--              onClick={() => setMediaOpen((v) => !v)}
--              className={cn(
--                "w-full flex items-center gap-3 px-3 py-1 rounded-lg transition-all group",
--                pathname.startsWith("/dashboard/media-providers")
--                  ? "bg-primary/10 text-primary"
--                  : "text-text-muted hover:bg-surface-2 hover:text-text-main"
--              )}
--            >
--              <span className="material-symbols-outlined text-[18px]">perm_media</span>
--              <span className="text-[13px] font-medium flex-1 text-left">Media Providers</span>
--              <span className="material-symbols-outlined text-[14px] transition-transform" style={{ transform: mediaOpen ? "rotate(180deg)" : "rotate(0deg)" }}>
--                expand_more
--              </span>
--            </button>
--            {mediaOpen && (
--              <div className="pl-4">
--                {MEDIA_PROVIDER_KINDS.filter((k) => VISIBLE_MEDIA_KINDS.includes(k.id)).map((kind) => (
--                  <Link
--                    key={kind.id}
--                    href={`/dashboard/media-providers/${kind.id}`}
--                    onClick={onClose}
--                    className={cn(
--                      "flex items-center gap-3 px-4 py-1 rounded-lg transition-all group",
--                      pathname.startsWith(`/dashboard/media-providers/${kind.id}`)
--                        ? "bg-primary/10 text-primary"
--                        : "text-text-muted hover:bg-surface-2 hover:text-text-main"
--                    )}
--                  >
--                    <span className="material-symbols-outlined text-[16px]">{kind.icon}</span>
--                    <span className="text-sm">{kind.label}</span>
--                  </Link>
--                ))}
--                <Link
--                  key={COMBINED_WEB_ITEM.id}
--                  href={COMBINED_WEB_ITEM.href}
--                  onClick={onClose}
--                  className={cn(
--                    "flex items-center gap-3 px-4 py-1 rounded-lg transition-all group",
--                    pathname.startsWith(COMBINED_WEB_ITEM.href)
--                      ? "bg-primary/10 text-primary"
--                      : "text-text-muted hover:bg-surface-2 hover:text-text-main"
--                  )}
--                >
--                  <span className="material-symbols-outlined text-[16px]">{COMBINED_WEB_ITEM.icon}</span>
--                  <span className="text-sm">{COMBINED_WEB_ITEM.label}</span>
--                </Link>
--              </div>
--            )}
++          ))}
++
 +          <p className="px-3 pt-5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-text-subtle">
 +            System
 +          </p>
  
--            {systemItems.map((item) => (
--              <Link
--                key={item.href}
--                href={item.href}
--                onClick={onClose}
--                className={cn(
--                  "flex items-center gap-3 px-3 py-1 rounded-lg transition-all group",
--                  isActive(item.href)
--                    ? "bg-primary/10 text-primary"
--                    : "text-text-muted hover:bg-surface-2 hover:text-text-main"
--                )}
--              >
--                <span
--                  className={cn(
--                    "material-symbols-outlined text-[18px]",
--                    isActive(item.href) ? "fill-1" : "group-hover:text-primary transition-colors"
--                  )}
--                >
--                  {item.icon}
--                </span>
--                <span className="text-[13px] font-medium">{item.label}</span>
--              </Link>
--            ))}
--
--            {/* Debug items (inside System section, before Settings) */}
--            {debugItems.map((item) => {
--              const show = item.href !== "/dashboard/translator" || enableTranslator;
--              return show ? (
--                <Link
--                  key={item.href}
--                  href={item.href}
--                  onClick={onClose}
--                  className={cn(
--                    "flex items-center gap-3 px-3 py-1 rounded-lg transition-all group",
--                    isActive(item.href)
--                      ? "bg-primary/10 text-primary"
--                      : "text-text-muted hover:bg-surface-2 hover:text-text-main"
--                  )}
--                >
--                  <span
--                    className={cn(
--                      "material-symbols-outlined text-[18px]",
--                      isActive(item.href) ? "fill-1" : "group-hover:text-primary transition-colors"
--                    )}
--                  >
--                    {item.icon}
--                  </span>
--                  <span className="text-[13px] font-medium">{item.label}</span>
--                </Link>
--              ) : null;
--            })}
--
--            {/* Remote */}
--            <a
--              href="https://9remote.cc"
--              target="_blank"
--              rel="noreferrer"
+-              aria-current={isActive(item.href) ? "page" : undefined}
 -              onClick={onClose}
 -              className={cn(
--                "flex items-center gap-3 px-3 py-1 rounded-lg transition-all group w-full",
--                "text-text-muted hover:bg-surface-2 hover:text-text-main"
--              )}
--            >
--              <span className="material-symbols-outlined text-[18px] group-hover:text-primary transition-colors">
--                computer
--              </span>
--              <span className="text-[13px] font-medium">9Remote</span>
--              <span className="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-[3px] bg-orange-500/15 text-orange-400">
--                HOT
--              </span>
--            </a>
--
--            {/* 9English */}
--            <a
--              href="https://9english.net/"
--              target="_blank"
--              rel="noreferrer"
--              onClick={onClose}
--              className={cn(
--                "flex items-center gap-3 px-3 py-1 rounded-lg transition-all group w-full",
--                "text-text-muted hover:bg-surface-2 hover:text-text-main"
--              )}
--            >
--              <span className="material-symbols-outlined text-[18px] group-hover:text-primary transition-colors">
--                translate
--              </span>
--              <span className="text-[13px] font-medium">9English</span>
--            </a>
--
--            {/* Settings */}
--            <Link
--              href="/dashboard/profile"
--              onClick={onClose}
--              className={cn(
--                "flex items-center gap-3 px-3 py-1 rounded-lg transition-all group",
--                isActive("/dashboard/profile")
--                  ? "bg-primary/10 text-primary"
--                  : "text-text-muted hover:bg-surface-2 hover:text-text-main"
+-                "lg-nav-item flex items-center gap-2.5 px-3 py-1 rounded-full transition-all group",
+-                isActive(item.href)
+-                  ? "lg-nav-active text-text-main"
+-                  : "text-text-muted hover:text-text-main"
 -              )}
 -            >
 +          {/* Media Providers accordion */}
@@ -469,25 +304,87 @@ index 0479b502..a1999163 100644
 +            icon="perm_media"
 +            label="Media Providers"
 +            active={mediaActive}
++            aria-expanded={mediaOpen}
++            aria-controls="media-providers-subnav"
 +            onSelect={() => setMediaOpen((v) => !v)}
 +            trailing={
                <span
                  className={cn(
--                  "material-symbols-outlined text-[18px]",
--                  isActive("/dashboard/profile") ? "fill-1" : "group-hover:text-primary transition-colors"
+-                  "material-symbols-outlined text-[12px]",
+-                  isActive(item.href) ? "fill-1" : "group-hover:text-primary transition-colors"
 +                  "material-symbols-outlined text-[16px] shrink-0 transition-transform duration-200",
 +                  mediaOpen && "rotate-180"
                  )}
                >
--                settings
-+                expand_more
-               </span>
--              <span className="text-[13px] font-medium">Settings</span>
+-                {item.icon}
+-              </span>
+-              <span className="text-[13px] font-medium">{item.label}</span>
 -            </Link>
+-          ))}
+-
+-          {/* System section */}
+-          <div className="pt-4 mt-2 space-y-0.5">
+-            <p className="px-3 text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-1.5">
+-              System
+-            </p>
+-
+-            {/* Media Providers accordion */}
+-            <button
+-              type="button"
+-              aria-expanded={mediaOpen}
+-              aria-controls="media-providers-subnav"
+-              onClick={() => setMediaOpen((v) => !v)}
+-              className={cn(
+-                "w-full lg-nav-item flex items-center gap-2.5 px-3 py-1 rounded-full transition-all group",
+-                pathname.startsWith("/dashboard/media-providers")
+-                  ? "lg-nav-active text-text-main"
+-                  : "text-text-muted hover:text-text-main"
+-              )}
+-            >
+-              <span className="material-symbols-outlined text-[12px]">perm_media</span>
+-              <span className="text-[13px] font-medium flex-1 text-left">Media Providers</span>
+-              <span className="material-symbols-outlined text-[10px] transition-transform" style={{ transform: mediaOpen ? "rotate(180deg)" : "rotate(0deg)" }}>
+                 expand_more
+               </span>
+-            </button>
+-            {mediaOpen && (
+-              <div id="media-providers-subnav" className="pl-3">
+-                {MEDIA_PROVIDER_KINDS.filter((k) => VISIBLE_MEDIA_KINDS.includes(k.id)).map((kind) => (
+-                  <Link
+-                    key={kind.id}
+-                    href={`/dashboard/media-providers/${kind.id}`}
+-                    onClick={onClose}
+-                    className={cn(
+-                      "lg-nav-item flex items-center gap-2 px-3.5 py-1 rounded-full transition-all group",
+-                      pathname.startsWith(`/dashboard/media-providers/${kind.id}`)
+-                        ? "lg-nav-active text-text-main"
+-                        : "text-text-muted hover:text-text-main"
+-                    )}
+-                  >
+-                    <span className="material-symbols-outlined text-[11px]">{kind.icon}</span>
+-                    <span className="text-[13px]">{kind.label}</span>
+-                  </Link>
+-                ))}
+-                <Link
+-                  key={COMBINED_WEB_ITEM.id}
+-                  href={COMBINED_WEB_ITEM.href}
+-                  onClick={onClose}
+-                  className={cn(
+-                    "lg-nav-item flex items-center gap-2 px-3.5 py-1 rounded-full transition-all group",
+-                    pathname.startsWith(COMBINED_WEB_ITEM.href)
+-                      ? "lg-nav-active text-text-main"
+-                      : "text-text-muted hover:text-text-main"
+-                  )}
+-                >
+-                  <span className="material-symbols-outlined text-[11px]">{COMBINED_WEB_ITEM.icon}</span>
+-                  <span className="text-[13px]">{COMBINED_WEB_ITEM.label}</span>
+-                </Link>
+-              </div>
+-            )}
 +            }
 +          />
 +          {mediaOpen && (
-+            <div className="space-y-0.5">
++            <div id="media-providers-subnav" className="space-y-0.5">
 +              {MEDIA_PROVIDER_KINDS.filter((k) => VISIBLE_MEDIA_KINDS.includes(k.id)).map((kind) => (
 +                <NavItem
 +                  key={kind.id}
@@ -512,9 +409,8 @@ index 0479b502..a1999163 100644
 +            </div>
 +          )}
  
--            <DashboardSlot name="sidebar.navigation" onClose={onClose} />
--          </div>
--        </nav>
+-            {systemItems.map((item) => (
+-              <Link
 +          {systemItems.map((item) => (
 +            <NavItem
 +              key={item.href}
@@ -525,13 +421,127 @@ index 0479b502..a1999163 100644
 +              onSelect={onClose}
 +            />
 +          ))}
- 
++
 +          {debugItems.map((item) => {
 +            const show = item.href !== "/dashboard/translator" || enableTranslator;
 +            return show ? (
 +              <NavItem
-+                key={item.href}
-+                href={item.href}
+                 key={item.href}
+                 href={item.href}
+-
+-                aria-current={isActive(item.href) ? "page" : undefined}
+-                onClick={onClose}
+-                className={cn(
+-                  "lg-nav-item flex items-center gap-2.5 px-3 py-1 rounded-full transition-all group",
+-                  isActive(item.href)
+-                    ? "lg-nav-active text-text-main"
+-                    : "text-text-muted hover:text-text-main"
+-                )}
+-              >
+-                <span
+-                  className={cn(
+-                    "material-symbols-outlined text-[12px]",
+-                    isActive(item.href) ? "fill-1" : "group-hover:text-primary transition-colors"
+-                  )}
+-                >
+-                  {item.icon}
+-                </span>
+-                <span className="text-[13px] font-medium">{item.label}</span>
+-              </Link>
+-            ))}
+-
+-            {/* Debug items (inside System section, before Settings) */}
+-            {debugItems.map((item) => {
+-              const show = item.href !== "/dashboard/translator" || enableTranslator;
+-              return show ? (
+-                <Link
+-                  key={item.href}
+-                  href={item.href}
+-
+-                  aria-current={isActive(item.href) ? "page" : undefined}
+-                  onClick={onClose}
+-                  className={cn(
+-                    "lg-nav-item flex items-center gap-2.5 px-3 py-1 rounded-full transition-all group",
+-                    isActive(item.href)
+-                      ? "lg-nav-active text-text-main"
+-                      : "text-text-muted hover:text-text-main"
+-                  )}
+-                >
+-                  <span
+-                    className={cn(
+-                      "material-symbols-outlined text-[12px]",
+-                      isActive(item.href) ? "fill-1" : "group-hover:text-primary transition-colors"
+-                    )}
+-                  >
+-                    {item.icon}
+-                  </span>
+-                  <span className="text-[13px] font-medium">{item.label}</span>
+-                </Link>
+-              ) : null;
+-            })}
+-
+-            {/* Remote */}
+-            <a
+-              href="https://9remote.cc"
+-              target="_blank"
+-              rel="noreferrer"
+-              onClick={onClose}
+-              className={cn(
+-                "lg-nav-item flex items-center gap-3 px-3 py-1.5 rounded-full transition-all group w-full",
+-                "text-text-muted hover:text-text-main"
+-              )}
+-            >
+-              <span className="material-symbols-outlined text-[12px] group-hover:text-primary transition-colors">
+-                computer
+-              </span>
+-              <span className="text-[13px] font-medium">9Remote</span>
+-              <span className="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-[3px] bg-orange-500/15 text-orange-700 dark:text-orange-300">
+-                HOT
+-              </span>
+-            </a>
+-
+-            {/* 9English */}
+-            <a
+-              href="https://9english.net/"
+-              target="_blank"
+-              rel="noreferrer"
+-              onClick={onClose}
+-              className={cn(
+-                "lg-nav-item flex items-center gap-3 px-3 py-1.5 rounded-full transition-all group w-full",
+-                "text-text-muted hover:text-text-main"
+-              )}
+-            >
+-              <span className="material-symbols-outlined text-[12px] group-hover:text-primary transition-colors">
+-                translate
+-              </span>
+-              <span className="text-[13px] font-medium">9English</span>
+-            </a>
+-
+-            {/* Settings */}
+-            <Link
+-              href="/dashboard/profile"
+-              aria-current={isActive("/dashboard/profile") ? "page" : undefined}
+-              onClick={onClose}
+-              className={cn(
+-                "lg-nav-item flex items-center gap-2.5 px-3 py-1 rounded-full transition-all group",
+-                isActive("/dashboard/profile")
+-                  ? "lg-nav-active text-text-main"
+-                  : "text-text-muted hover:text-text-main"
+-              )}
+-            >
+-              <span
+-                className={cn(
+-                  "material-symbols-outlined text-[12px]",
+-                  isActive("/dashboard/profile") ? "fill-1" : "group-hover:text-primary transition-colors"
+-                )}
+-              >
+-                settings
+-              </span>
+-              <span className="text-[13px] font-medium">Settings</span>
+-            </Link>
+-
+-            <DashboardSlot name="sidebar.navigation" onClose={onClose} />
+-          </div>
 +                icon={item.icon}
 +                label={item.label}
 +                active={isActive(item.href)}
@@ -576,54 +586,55 @@ index 0479b502..a1999163 100644
 +          />
 +
 +          <DashboardSlot name="sidebar.navigation" onClose={onClose} />
-+        </nav>
+         </nav>
+-
        </aside>
  
 -
        {/* Update Confirmation Modal */}
        <ConfirmModal
          isOpen={showUpdateModal}
-@@ -374,7 +365,7 @@ export default function Sidebar({ onClose }) {
- 
-       {/* Disconnected / Updating Overlay */}
-       {(isDisconnected || isUpdating) && (
--        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-6">
-+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-sm p-6">
+@@ -389,7 +372,7 @@ export default function Sidebar({ onClose }) {
+           role="alertdialog"
+           aria-modal="true"
+           aria-label="Server status"
+-          className="fixed inset-0 z-[100] flex items-center justify-center lg-scrim p-6"
++          className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-sm p-6"
+         >
            {isUpdating ? (
              <ManualUpdatePanel
-               latestVersion={updateInfo?.latestVersion}
-@@ -387,11 +378,11 @@ export default function Sidebar({ onClose }) {
+@@ -403,11 +386,11 @@ export default function Sidebar({ onClose }) {
              />
            ) : (
              <div className="text-center p-8">
 -              <div className="flex items-center justify-center size-16 rounded-full bg-red-500/20 text-red-500 mx-auto mb-4">
--                <span className="material-symbols-outlined text-[32px]">power_off</span>
+-                <span aria-hidden="true" className="material-symbols-outlined text-[32px]">power_off</span>
 +              <div className="flex items-center justify-center size-14 rounded-full bg-danger/15 text-danger mx-auto mb-4">
-+                <span className="material-symbols-outlined text-[28px]">power_off</span>
++                <span aria-hidden="true" className="material-symbols-outlined text-[28px]">power_off</span>
                </div>
--              <h2 className="text-xl font-semibold text-white mb-2">Server Disconnected</h2>
+-              <h2 className="text-xl font-semibold text-text-main mb-2">Server Disconnected</h2>
 -              <p className="text-text-muted mb-6">The proxy server has been stopped.</p>
 +              <h2 className="text-lg font-semibold text-text-main mb-1.5">Server disconnected</h2>
 +              <p className="text-sm text-text-muted mb-6">The proxy server has been stopped.</p>
                <Button variant="secondary" onClick={() => globalThis.location.reload()}>
                  Reload Page
                </Button>
-@@ -410,32 +401,34 @@ Sidebar.propTypes = {
+@@ -427,32 +410,34 @@ Sidebar.propTypes = {
  function ManualUpdatePanel({ latestVersion, installCmd, copied, onCopyAndShutdown, onCancel, countdown, isDisconnected }) {
    const isCountingDown = countdown > 0;
    return (
--    <div className="w-full max-w-lg rounded-xl bg-neutral-900/95 border border-white/10 p-6 text-white">
+-    <div className="w-full max-w-lg rounded-[28px] lg-glass-strong border border-border p-6 text-text-main">
 -      <div className="flex items-center gap-3 mb-4">
--        <div className="flex items-center justify-center size-11 rounded-full bg-amber-500/20 text-amber-400">
--          <span className="material-symbols-outlined text-[24px]">content_copy</span>
+-        <div className="flex items-center justify-center size-11 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400">
+-          <span aria-hidden="true" className="material-symbols-outlined text-[24px]">content_copy</span>
 +    <div className="w-full max-w-lg rounded-brand-lg border border-border bg-surface p-6 shadow-[var(--shadow-elev)]">
 +      <div className="flex items-start gap-3 mb-5">
 +        <div className="flex items-center justify-center size-10 shrink-0 rounded-lg bg-warning/15 text-warning">
-+          <span className="material-symbols-outlined text-[20px]">content_copy</span>
++          <span aria-hidden="true" className="material-symbols-outlined text-[20px]">content_copy</span>
          </div>
 -        <div>
 -          <h2 className="text-lg font-semibold">Update 9Router{latestVersion ? ` to v${latestVersion}` : ""}</h2>
--          <p className="text-xs text-white/60">
+-          <p className="text-xs text-text-muted">
 +        <div className="min-w-0">
 +          <h2 className="text-base font-semibold text-text-main">
 +            Update 9Router{latestVersion ? ` → v${latestVersion}` : ""}
@@ -639,33 +650,33 @@ index 0479b502..a1999163 100644
          </div>
        </div>
  
--      <p className="text-sm text-white/80 mb-2">Install command:</p>
--      <div className="w-full px-3 py-2 rounded bg-white/5 mb-4">
--        <code className="text-xs font-mono text-amber-400 break-all">{installCmd}</code>
+-      <p className="text-sm text-text-main mb-2">Install command:</p>
+-      <div className="w-full px-3 py-2 rounded-[12px] lg-inset mb-4">
+-        <code className="text-xs font-mono text-amber-700 dark:text-amber-400 break-all">{installCmd}</code>
 +      <p className="text-xs font-medium text-text-muted mb-1.5">Install command</p>
 +      <div className="w-full px-3 py-2.5 rounded-md border border-border-subtle bg-bg font-mono text-xs text-warning break-all mb-5">
 +        {installCmd}
        </div>
  
--      <ol className="text-xs text-white/70 space-y-1 list-decimal list-inside mb-4">
+-      <ol className="text-xs text-text-muted space-y-1 list-decimal list-inside mb-4">
 -        <li>Click <strong>Copy & Shutdown</strong> below.</li>
 +      <ol className="text-xs text-text-muted space-y-1.5 list-decimal list-inside mb-5">
 +        <li>Click <strong className="text-text-main font-medium">Copy &amp; Shutdown</strong> below.</li>
          <li>Paste the command into your terminal and press Enter.</li>
--        <li>Run <code className="px-1 rounded bg-white/10 text-green-400">9router</code> again after install.</li>
+-        <li>Run <code className="px-1 rounded bg-surface-2 text-green-700 dark:text-green-400">9router</code> again after install.</li>
 +        <li>Run <code className="px-1 rounded bg-surface-2 font-mono text-success">9router</code> again after install.</li>
        </ol>
  
        {isDisconnected ? (
 diff --git a/src/shared/components/layouts/DashboardLayout.js b/src/shared/components/layouts/DashboardLayout.js
-index 0f175f95..613424ae 100644
+index 90661981..5723c05b 100644
 --- a/src/shared/components/layouts/DashboardLayout.js
 +++ b/src/shared/components/layouts/DashboardLayout.js
 @@ -9,24 +9,24 @@ import Header from "../Header";
  function getToastStyle(type) {
    if (type === "success") {
      return {
--      wrapper: "border-green-500/30 bg-green-500/10 text-green-600 dark:text-green-400",
+-      wrapper: "border-green-500/30 bg-green-500/10 text-green-700 dark:text-green-400",
 +      wrapper: "border-success/30 bg-success/10 text-success",
        icon: "check_circle",
      };
@@ -679,7 +690,7 @@ index 0f175f95..613424ae 100644
    }
    if (type === "warning") {
      return {
--      wrapper: "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400",
+-      wrapper: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400",
 +      wrapper: "border-warning/30 bg-warning/10 text-warning",
        icon: "warning",
      };
@@ -690,20 +701,20 @@ index 0f175f95..613424ae 100644
      icon: "info",
    };
  }
-@@ -63,7 +63,7 @@ export default function DashboardLayout({ children }) {
+@@ -58,7 +58,7 @@ export default function DashboardLayout({ children }) {
            return (
              <div
                key={n.id}
--              className={`rounded-lg border px-3 py-2 shadow-lg backdrop-blur-sm ${style.wrapper}`}
-+              className={`rounded-brand border px-3 py-2 text-xs shadow-[var(--shadow-elev)] backdrop-blur-md ${style.wrapper}`}
+-              className={`lg-toast lg-materialize rounded-[18px] border px-3.5 py-2.5 ${style.wrapper}`}
++              className={`lg-toast lg-materialize rounded-brand border px-3 py-2 text-xs shadow-[var(--shadow-elev)] backdrop-blur-md ${style.wrapper}`}
              >
                <div className="flex items-start gap-2">
                  <span className="material-symbols-outlined text-[18px] leading-5">{style.icon}</span>
-@@ -89,7 +89,7 @@ export default function DashboardLayout({ children }) {
-       {/* Mobile sidebar overlay */}
+@@ -85,7 +85,7 @@ export default function DashboardLayout({ children }) {
        {sidebarOpen && (
          <div
--          className="fixed inset-0 z-40 bg-black/20 lg:hidden"
+           aria-hidden="true"
+-          className="fixed inset-0 z-40 lg-scrim lg:hidden"
 +          className="fixed inset-0 z-40 bg-overlay lg:hidden"
            onClick={() => setSidebarOpen(false)}
          />

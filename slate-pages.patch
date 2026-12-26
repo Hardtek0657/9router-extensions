@@ -1,43 +1,43 @@
 diff --git a/src/app/(dashboard)/dashboard/basic-chat/BasicChatPageClient.js b/src/app/(dashboard)/dashboard/basic-chat/BasicChatPageClient.js
-index f9331074..2a045f62 100644
+index 05a721bd..45281e66 100644
 --- a/src/app/(dashboard)/dashboard/basic-chat/BasicChatPageClient.js
 +++ b/src/app/(dashboard)/dashboard/basic-chat/BasicChatPageClient.js
-@@ -765,7 +765,7 @@ export default function BasicChatPageClient() {
+@@ -782,7 +782,7 @@ export default function BasicChatPageClient() {
                  </div>
                  <div className="max-h-[60vh] overflow-y-auto p-2 custom-scrollbar">
                    {providerGroups.map((group) => (
--                    <div key={group.providerId} className="mb-2 rounded-[16px] border border-white/10 bg-black/20 p-2">
-+                    <div key={group.providerId} className="mb-2 rounded-brand-lg border border-white/10 bg-surface-2 p-2">
+-                    <div key={group.providerId} className="mb-2 rounded-[16px] border border-border bg-surface-2 p-2">
++                    <div key={group.providerId} className="mb-2 rounded-brand-lg border border-border bg-surface-2 p-2">
                        <div className="flex items-center justify-between px-2 py-2">
-                         <p className="text-sm font-semibold text-white">{group.providerName}</p>
+                         <p className="text-sm font-semibold text-text-main">{group.providerName}</p>
                          <Badge size="sm" variant="default">{group.models.length}</Badge>
-@@ -778,14 +778,14 @@ export default function BasicChatPageClient() {
+@@ -795,14 +795,14 @@ export default function BasicChatPageClient() {
                                key={model.id}
                                type="button"
                                onClick={() => handleSelectModel(model.id)}
--                              className={`rounded-[14px] border px-3 py-3 text-left transition ${isActive ? "border-blue-400/40 bg-blue-500/15" : "border-white/10 bg-white/5 hover:bg-white/8"}`}
-+                              className={`rounded-brand-lg border px-3 py-3 text-left transition ${isActive ? "border-primary/40 bg-primary/15" : "border-white/10 bg-white/5 hover:bg-white/8"}`}
+-                              className={`rounded-[14px] border px-3 py-3 text-left transition ${isActive ? "border-primary/40 bg-primary/10" : "border-border bg-surface-2 hover:bg-surface-2"}`}
++                              className={`rounded-brand-lg border px-3 py-3 text-left transition ${isActive ? "border-primary/40 bg-primary/15" : "border-border bg-surface-2 hover:bg-surface-2"}`}
                              >
                                <div className="flex items-start justify-between gap-3">
                                  <div className="min-w-0">
-                                   <p className="truncate text-sm font-medium text-white">{model.name}</p>
-                                   <p className="truncate text-[11px] text-white/45">{model.requestModel}</p>
+                                   <p className="truncate text-sm font-medium text-text-main">{model.name}</p>
+                                   <p className="truncate text-[11px] text-text-muted">{model.requestModel}</p>
                                  </div>
 -                                {isActive ? <span className="material-symbols-outlined text-[18px] text-blue-300">check_circle</span> : null}
 +                                {isActive ? <span className="material-symbols-outlined text-[18px] text-primary">check_circle</span> : null}
                                </div>
                              </button>
                            );
-@@ -830,7 +830,7 @@ export default function BasicChatPageClient() {
+@@ -850,7 +850,7 @@ export default function BasicChatPageClient() {
                      key={session.id}
                      type="button"
                      onClick={() => handleSelectSession(session.id)}
--                    className={`w-full rounded-[16px] border px-3 py-3 text-left transition ${isActive ? "border-blue-400/40 bg-blue-500/15" : "border-white/10 bg-white/5 hover:bg-white/8"}`}
-+                    className={`w-full rounded-brand-lg border px-3 py-3 text-left transition ${isActive ? "border-primary/40 bg-primary/15" : "border-white/10 bg-white/5 hover:bg-white/8"}`}
+-                    className={`w-full rounded-[16px] border px-3 py-3 text-left transition ${isActive ? "border-primary/40 bg-primary/10" : "border-border bg-surface-2 hover:bg-surface-2"}`}
++                    className={`w-full rounded-brand-lg border px-3 py-3 text-left transition ${isActive ? "border-primary/40 bg-primary/15" : "border-border bg-surface-2 hover:bg-surface-2"}`}
                    >
                      <div className="flex items-start justify-between gap-3">
                        <div className="min-w-0 flex-1">
-@@ -847,7 +847,7 @@ export default function BasicChatPageClient() {
+@@ -867,7 +867,7 @@ export default function BasicChatPageClient() {
          ) : null}
  
          {loadError ? (
@@ -46,54 +46,17 @@ index f9331074..2a045f62 100644
              <div className="flex items-start gap-3">
                <span className="material-symbols-outlined text-[20px]">error</span>
                <p className="text-sm leading-6">{loadError}</p>
-@@ -890,7 +890,7 @@ export default function BasicChatPageClient() {
+@@ -910,7 +910,7 @@ export default function BasicChatPageClient() {
                        {message.attachments?.length ? (
                          <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-3 mt-2">
                            {message.attachments.map((attachment) => (
--                            <a key={attachment.id} href={attachment.dataUrl} target="_blank" rel="noreferrer" className="overflow-hidden rounded-[18px] border border-white/10 bg-black/20">
-+                            <a key={attachment.id} href={attachment.dataUrl} target="_blank" rel="noreferrer" className="overflow-hidden rounded-brand-lg border border-white/10 bg-surface-2">
+-                            <a key={attachment.id} href={attachment.dataUrl} target="_blank" rel="noreferrer" className="overflow-hidden rounded-[18px] border border-border bg-surface-2">
++                            <a key={attachment.id} href={attachment.dataUrl} target="_blank" rel="noreferrer" className="overflow-hidden rounded-brand-lg border border-border bg-surface-2">
                                <img src={attachment.dataUrl} alt={attachment.name} className="h-28 w-full object-cover" loading="lazy" decoding="async" />
                              </a>
                            ))}
-diff --git a/src/app/(dashboard)/dashboard/console-log/ConsoleLogClient.js b/src/app/(dashboard)/dashboard/console-log/ConsoleLogClient.js
-index 01a8a757..42f3584b 100644
---- a/src/app/(dashboard)/dashboard/console-log/ConsoleLogClient.js
-+++ b/src/app/(dashboard)/dashboard/console-log/ConsoleLogClient.js
-@@ -5,17 +5,17 @@ import { Card, Button } from "@/shared/components";
- import { CONSOLE_LOG_CONFIG } from "@/shared/constants/config";
- 
- const LOG_LEVEL_COLORS = {
--  LOG: "text-green-400",
--  INFO: "text-blue-400",
--  WARN: "text-yellow-400",
--  ERROR: "text-red-400",
--  DEBUG: "text-purple-400",
-+  LOG: "text-success",
-+  INFO: "text-primary",
-+  WARN: "text-warning",
-+  ERROR: "text-danger",
-+  DEBUG: "text-brand-300",
- };
- 
- function colorLine(line) {
-   const match = line.match(/\[(\w+)\]/g);
-   const levelTag = match ? match[1]?.replace(/\[|\]/g, "") : null;
--  const color = LOG_LEVEL_COLORS[levelTag] || "text-green-400";
-+  const color = LOG_LEVEL_COLORS[levelTag] || "text-success";
-   return <span className={color}>{line}</span>;
- }
- 
-@@ -78,7 +78,7 @@ export default function ConsoleLogClient() {
-         </div>
-         <div
-           ref={logRef}
--          className="bg-black rounded-b-lg p-4 text-xs font-mono h-[calc(100vh-220px)] overflow-y-auto"
-+          className="bg-bg rounded-b-lg p-4 text-xs font-mono h-[calc(100vh-220px)] overflow-y-auto"
-         >
-           {logs.length === 0 ? (
-             <span className="text-text-muted">No console logs yet.</span>
 diff --git a/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/EmbeddingExampleCard.js b/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/EmbeddingExampleCard.js
-index c5312a5a..aa4b5c97 100644
+index f0c4f2d9..473f65bf 100644
 --- a/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/EmbeddingExampleCard.js
 +++ b/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/EmbeddingExampleCard.js
 @@ -122,13 +122,13 @@ export function EmbeddingExampleCard({ providerId, customAlias }) {
@@ -158,7 +121,7 @@ index c5312a5a..aa4b5c97 100644
          {/* Response — default example or real result */}
          <div>
 diff --git a/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/GenericExampleCard.js b/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/GenericExampleCard.js
-index 40c3517c..e1e3dd49 100644
+index 9522e873..d6d7d49a 100644
 --- a/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/GenericExampleCard.js
 +++ b/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/GenericExampleCard.js
 @@ -277,7 +277,7 @@ export function GenericExampleCard({ providerId, kind }) {
@@ -261,7 +224,7 @@ index 40c3517c..e1e3dd49 100644
          {/* Response */}
          <div>
 diff --git a/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/SttExampleCard.js b/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/SttExampleCard.js
-index 1e0c3c22..a64e6431 100644
+index 59c5b002..5d24cc64 100644
 --- a/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/SttExampleCard.js
 +++ b/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/SttExampleCard.js
 @@ -132,7 +132,7 @@ export function SttExampleCard({ providerId }) {
@@ -337,7 +300,7 @@ index 1e0c3c22..a64e6431 100644
          {/* Response */}
          <div>
 diff --git a/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/TtsExampleCard.js b/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/TtsExampleCard.js
-index 2e8b2d77..58fabeb7 100644
+index 72085f83..73ff1c08 100644
 --- a/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/TtsExampleCard.js
 +++ b/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/components/TtsExampleCard.js
 @@ -392,7 +392,7 @@ export function TtsExampleCard({ providerId }) {
@@ -371,11 +334,11 @@ index 2e8b2d77..58fabeb7 100644
                      {v.language ? ` · ${v.language}` : ""}
                      {v.gender ? ` · ${v.gender[0].toUpperCase()}` : ""}
                      {v.free_users_allowed === true && (
--                      <span className="ml-1.5 px-1 py-0.5 text-[9px] font-semibold rounded bg-green-500/15 text-green-600 border border-green-500/20">Free</span>
+-                      <span className="ml-1.5 px-1 py-0.5 text-[9px] font-semibold rounded bg-green-500/15 text-green-700 border border-green-500/20">Free</span>
 +                      <span className="ml-1.5 px-1 py-0.5 text-[9px] font-semibold rounded bg-success/15 text-success border border-success/20">Free</span>
                      )}
                      {v.free_users_allowed === false && (
--                      <span className="ml-1.5 px-1 py-0.5 text-[9px] font-semibold rounded bg-amber-500/15 text-amber-600 border border-amber-500/20">Paid</span>
+-                      <span className="ml-1.5 px-1 py-0.5 text-[9px] font-semibold rounded bg-amber-500/15 text-amber-700 border border-amber-500/20">Paid</span>
 +                      <span className="ml-1.5 px-1 py-0.5 text-[9px] font-semibold rounded bg-warning/15 text-warning border border-warning/20">Paid</span>
                      )}
                    </button>
@@ -434,31 +397,15 @@ index 2e8b2d77..58fabeb7 100644
  
            {/* Audio player */}
            {audioUrl ? (
-@@ -681,13 +681,13 @@ export function TtsExampleCard({ providerId }) {
-                 value={modalSearch}
-                 onChange={(e) => setModalSearch(e.target.value)}
-                 placeholder="Search language..."
--                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
-+                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-surface-2 focus:outline-none focus:border-primary"
-               />
-             </div>
- 
-             {/* Language list */}
-             <div className="overflow-y-auto flex-1 p-2">
--              {modalError && <p className="text-xs text-red-500 px-2 py-1">{modalError}</p>}
-+              {modalError && <p className="text-xs text-danger px-2 py-1">{modalError}</p>}
-               {modalLoading ? (
-                 <p className="text-xs text-text-muted px-2 py-3">Loading...</p>
-               ) : (
 diff --git a/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/page.js b/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/page.js
-index 4ccf9fa9..21401b93 100644
+index 50b1c8b6..21401b93 100644
 --- a/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/page.js
 +++ b/src/app/(dashboard)/dashboard/media-providers/[kind]/[id]/page.js
 @@ -132,7 +132,7 @@ export default function MediaProviderDetailPage() {
  
        {/* Kind-specific notice (e.g. codex/image requires Plus) */}
        {!isCustom && provider.kindNotice?.[kind] && (
--        <div className="flex items-start gap-3 px-4 py-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400">
+-        <div className="flex items-start gap-3 px-4 py-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400">
 +        <div className="flex items-start gap-3 px-4 py-3 rounded-lg bg-warning/10 border border-warning/30 text-warning">
            <span className="material-symbols-outlined text-[20px] mt-0.5">warning</span>
            <p className="text-sm">{provider.kindNotice[kind]}</p>
@@ -478,25 +425,25 @@ index 4ccf9fa9..21401b93 100644
                href={provider.notice.apiKeyUrl}
                target="_blank"
                rel="noopener noreferrer"
--              className="inline-flex justify-center rounded bg-blue-500 px-2 py-1 text-xs font-medium text-white transition-colors hover:bg-blue-600 sm:py-0.5"
+-              className="inline-flex justify-center rounded bg-blue-600 px-2 py-1 text-xs font-medium text-white transition-colors hover:bg-blue-700 sm:py-0.5"
 +              className="inline-flex justify-center rounded bg-primary px-2 py-1 text-xs font-medium text-white transition-colors hover:bg-primary-hover sm:py-0.5"
              >
                Get API Key →
              </a>
 diff --git a/src/app/(dashboard)/dashboard/media-providers/[kind]/page.js b/src/app/(dashboard)/dashboard/media-providers/[kind]/page.js
-index e7d0cf28..c671a0d9 100644
+index c79b2607..6befa1b4 100644
 --- a/src/app/(dashboard)/dashboard/media-providers/[kind]/page.js
 +++ b/src/app/(dashboard)/dashboard/media-providers/[kind]/page.js
-@@ -52,7 +52,7 @@ function MediaProviderCard({ provider, kind, connections, isCustom, onToggle })
-     <Link href={`/dashboard/media-providers/${kind}/${provider.id}`} className="group">
-       <Card
-         padding="xs"
--        className={`h-full hover:bg-black/[0.01] dark:hover:bg-white/[0.01] transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}
-+        className={`h-full hover:bg-surface-2 transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}
-       >
-         <div className="flex min-w-0 items-center justify-between gap-3">
+@@ -51,7 +51,7 @@ function MediaProviderCard({ provider, kind, connections, isCustom, onToggle })
+       <Link href={`/dashboard/media-providers/${kind}/${provider.id}`} className="block">
+         <Card
+           padding="xs"
+-          className={`h-full hover:bg-black/[0.01] dark:hover:bg-white/[0.01] transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}
++          className={`h-full hover:bg-surface-2 transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}
+         >
+         <div className="flex min-w-0 items-center justify-between gap-3 pr-12">
            <div className="flex min-w-0 items-center gap-3">
-@@ -102,7 +102,7 @@ function ComboList({ combos }) {
+@@ -99,7 +99,7 @@ function ComboList({ combos }) {
      <div className="flex flex-col gap-2">
        {combos.map((combo) => (
          <Link key={combo.id} href={`/dashboard/media-providers/combo/${combo.id}`}>
@@ -506,7 +453,7 @@ index e7d0cf28..c671a0d9 100644
                <span className="material-symbols-outlined text-primary text-[18px]">layers</span>
                <code className="text-sm font-mono font-medium flex-1 truncate">{combo.name}</code>
 diff --git a/src/app/(dashboard)/dashboard/media-providers/combo/[id]/page.js b/src/app/(dashboard)/dashboard/media-providers/combo/[id]/page.js
-index b402d6a3..e026d6df 100644
+index dc76d0cf..8b131596 100644
 --- a/src/app/(dashboard)/dashboard/media-providers/combo/[id]/page.js
 +++ b/src/app/(dashboard)/dashboard/media-providers/combo/[id]/page.js
 @@ -255,7 +255,7 @@ export default function ComboDetailPage() {
@@ -577,19 +524,19 @@ index b402d6a3..e026d6df 100644
            </pre>
          )}
 diff --git a/src/app/(dashboard)/dashboard/media-providers/web/page.js b/src/app/(dashboard)/dashboard/media-providers/web/page.js
-index 755126da..cf23bcff 100644
+index c044ffcf..ab9b3962 100644
 --- a/src/app/(dashboard)/dashboard/media-providers/web/page.js
 +++ b/src/app/(dashboard)/dashboard/media-providers/web/page.js
-@@ -38,7 +38,7 @@ function ProviderCard({ provider, kind, connections }) {
- 
+@@ -43,7 +43,7 @@ function ProviderCard({ provider, kind, connections, onToggle }) {
    return (
-     <Link href={`/dashboard/media-providers/${kind}/${provider.id}`} className="group">
--      <Card padding="xs" className={`h-full hover:bg-black/[0.01] dark:hover:bg-white/[0.01] transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}>
-+      <Card padding="xs" className={`h-full hover:bg-surface-2 transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}>
-         <div className="flex min-w-0 items-center gap-3">
-           <div
-             className="size-8 rounded-lg flex items-center justify-center shrink-0"
-@@ -71,7 +71,7 @@ function ComboList({ combos }) {
+     <div className="group relative">
+       <Link href={`/dashboard/media-providers/${kind}/${provider.id}`} className="block">
+-        <Card padding="xs" className={`h-full hover:bg-black/[0.01] dark:hover:bg-white/[0.01] transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}>
++        <Card padding="xs" className={`h-full hover:bg-surface-2 transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}>
+           <div className="flex min-w-0 items-center gap-3 pr-12">
+             <div
+               className="size-8 rounded-lg flex items-center justify-center shrink-0"
+@@ -87,7 +87,7 @@ function ComboList({ combos }) {
      <div className="flex flex-col gap-2">
        {combos.map((combo) => (
          <Link key={combo.id} href={`/dashboard/media-providers/combo/${combo.id}`}>
@@ -599,27 +546,27 @@ index 755126da..cf23bcff 100644
                <span className="material-symbols-outlined text-primary text-[18px]">layers</span>
                <code className="text-sm font-mono font-medium flex-1 truncate">{combo.name}</code>
 diff --git a/src/app/(dashboard)/dashboard/mitm/MitmPageClient.js b/src/app/(dashboard)/dashboard/mitm/MitmPageClient.js
-index 2b0169b3..b4c8f44a 100644
+index 2197660d..70639a56 100644
 --- a/src/app/(dashboard)/dashboard/mitm/MitmPageClient.js
 +++ b/src/app/(dashboard)/dashboard/mitm/MitmPageClient.js
 @@ -76,9 +76,9 @@ export default function MitmPageClient() {
  
    return (
      <div className="flex w-full flex-col gap-6">
--      <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-yellow-500/10 border border-yellow-500/30">
--        <span className="material-symbols-outlined text-[16px] text-yellow-500 mt-0.5 shrink-0">warning</span>
--        <p className="text-xs text-red-600 dark:text-yellow-400 leading-relaxed">
-+      <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-warning/10 border border-warning/30">
-+        <span className="material-symbols-outlined text-[16px] text-warning mt-0.5 shrink-0">warning</span>
+-      <div className="flex items-start gap-2 px-3 py-2 rounded-[12px] bg-amber-500/10 border border-amber-500/30">
+-        <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-amber-600 dark:text-amber-400 mt-0.5 shrink-0">warning</span>
+-        <p className="text-xs text-amber-600 dark:text-amber-300 leading-relaxed">
++      <div className="flex items-start gap-2 px-3 py-2 rounded-[12px] bg-warning/10 border border-warning/30">
++        <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-warning mt-0.5 shrink-0">warning</span>
 +        <p className="text-xs text-warning leading-relaxed">
-           ⚠️ MITM intercepts HTTPS traffic of IDE tools (Antigravity, GitHub Copilot, Kiro) via local CA to redirect requests to your providers. May violate ToS → account ban. Use at your own risk.
+           MITM intercepts HTTPS traffic of IDE tools (Antigravity, GitHub Copilot, Kiro) via local CA to redirect requests to your providers. May violate ToS → account ban. Use at your own risk.
          </p>
        </div>
 diff --git a/src/app/(dashboard)/dashboard/profile/page.js b/src/app/(dashboard)/dashboard/profile/page.js
-index 685d053a..d0b15d39 100644
+index 51c21741..bd7393c1 100644
 --- a/src/app/(dashboard)/dashboard/profile/page.js
 +++ b/src/app/(dashboard)/dashboard/profile/page.js
-@@ -770,7 +770,7 @@ export default function ProfilePage() {
+@@ -764,7 +764,7 @@ export default function ProfilePage() {
          <Card>
            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
              <div className="flex items-center gap-3 sm:gap-4">
@@ -628,25 +575,7 @@ index 685d053a..d0b15d39 100644
                  <span className="material-symbols-outlined text-xl sm:text-2xl">computer</span>
                </div>
                <div>
-@@ -778,7 +778,7 @@ export default function ProfilePage() {
-                 <p className="text-sm text-text-muted">Running on your machine</p>
-               </div>
-             </div>
--            <div className="inline-flex p-1 rounded-lg bg-black/5 dark:bg-white/5 w-full sm:w-auto">
-+            <div className="inline-flex p-1 rounded-lg bg-surface-2 w-full sm:w-auto">
-               {["light", "dark", "system"].map((option) => (
-                 <button
-                   key={option}
-@@ -787,7 +787,7 @@ export default function ProfilePage() {
-                   className={cn(
-                     "flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-md font-medium transition-all flex-1 sm:flex-initial",
-                     theme === option
--                      ? "bg-white dark:bg-white/10 text-text-main shadow-sm"
-+                      ? "bg-surface text-text-main shadow-sm"
-                       : "text-text-muted hover:text-text-main"
-                   )}
-                 >
-@@ -834,7 +834,7 @@ export default function ProfilePage() {
+@@ -829,7 +829,7 @@ export default function ProfilePage() {
                />
              </div>
              {dbStatus.message && (
@@ -655,7 +584,7 @@ index 685d053a..d0b15d39 100644
                  {dbStatus.message}
                </p>
              )}
-@@ -844,7 +844,7 @@ export default function ProfilePage() {
+@@ -839,7 +839,7 @@ export default function ProfilePage() {
          {/* Language */}
          <Card>
            <div className="flex items-center gap-3 mb-4">
@@ -664,7 +593,7 @@ index 685d053a..d0b15d39 100644
                <span className="material-symbols-outlined text-[20px]">language</span>
              </div>
              <h3 className="text-base sm:text-lg font-semibold">Language</h3>
-@@ -926,7 +926,7 @@ export default function ProfilePage() {
+@@ -921,7 +921,7 @@ export default function ProfilePage() {
                  </div>
  
                  {passStatus.message && (
@@ -673,7 +602,7 @@ index 685d053a..d0b15d39 100644
                      {passStatus.message}
                    </p>
                  )}
-@@ -948,7 +948,7 @@ export default function ProfilePage() {
+@@ -943,7 +943,7 @@ export default function ProfilePage() {
              onClick={() => setOidcExpanded((v) => !v)}
              className="w-full flex items-center gap-3 text-left"
            >
@@ -682,42 +611,16 @@ index 685d053a..d0b15d39 100644
                <span className="material-symbols-outlined text-[20px]">lock_open</span>
              </div>
              <div className="flex-1 min-w-0">
-@@ -974,14 +974,14 @@ export default function ProfilePage() {
-               {/* SSO Protocol Switcher Tabs */}
-               <div className="flex flex-col gap-2">
-                 <label className="font-medium text-sm sm:text-base">SSO Protocol</label>
--                <div className="flex p-1 rounded-lg bg-black/5 dark:bg-white/5 border border-border">
-+                <div className="flex p-1 rounded-lg bg-surface-2 border border-border">
-                   <button
-                     type="button"
-                     onClick={() => setSsoTypeTab("saml")}
-                     className={cn(
-                       "flex-1 py-1.5 px-3 rounded-md font-medium text-xs sm:text-sm transition-all text-center",
-                       ssoTypeTab === "saml"
--                        ? "bg-white dark:bg-white/10 text-text-main shadow-sm"
-+                        ? "bg-surface text-text-main shadow-sm"
-                         : "text-text-muted hover:text-text-main"
-                     )}
-                   >
-@@ -993,7 +993,7 @@ export default function ProfilePage() {
-                     className={cn(
-                       "flex-1 py-1.5 px-3 rounded-md font-medium text-xs sm:text-sm transition-all text-center",
-                       ssoTypeTab === "oidc"
--                        ? "bg-white dark:bg-white/10 text-text-main shadow-sm"
-+                        ? "bg-surface text-text-main shadow-sm"
-                         : "text-text-muted hover:text-text-main"
-                     )}
-                   >
-@@ -1039,7 +1039,7 @@ export default function ProfilePage() {
+@@ -1036,7 +1036,7 @@ export default function ProfilePage() {
                            "text-left rounded-lg border p-3 transition-colors",
                            active
-                             ? "border-primary bg-primary/5"
+                             ? "border-brand-500 bg-brand-500/5"
 -                            : "border-border bg-bg hover:bg-black/5 dark:hover:bg-white/5"
 +                            : "border-border bg-bg hover:bg-surface-3"
                          )}
                          disabled={loading || oidcLoading || samlLoading}
                        >
-@@ -1324,13 +1324,13 @@ export default function ProfilePage() {
+@@ -1321,13 +1321,13 @@ export default function ProfilePage() {
                    </div>
  
                    {samlTestStatus.message && (
@@ -733,7 +636,7 @@ index 685d053a..d0b15d39 100644
                        {samlStatus.message}
                      </p>
                    )}
-@@ -1407,13 +1407,13 @@ export default function ProfilePage() {
+@@ -1404,13 +1404,13 @@ export default function ProfilePage() {
                    </div>
  
                    {oidcTestStatus.message && (
@@ -749,7 +652,7 @@ index 685d053a..d0b15d39 100644
                        {oidcStatus.message}
                      </p>
                    )}
-@@ -1421,13 +1421,13 @@ export default function ProfilePage() {
+@@ -1418,13 +1418,13 @@ export default function ProfilePage() {
                )}
  
                {settings.authMode === "oidc" || settings.authMode === "saml" || settings.authMode === "sso" ? (
@@ -765,7 +668,7 @@ index 685d053a..d0b15d39 100644
                    Password and SSO login ({settings.ssoType === "saml" ? "SAML 2.0" : "OIDC"}) are both active.
                  </p>
                )}
-@@ -1438,7 +1438,7 @@ export default function ProfilePage() {
+@@ -1435,7 +1435,7 @@ export default function ProfilePage() {
          {/* Routing Preferences */}
          <Card>
            <div className="flex items-center gap-3 mb-4">
@@ -774,7 +677,7 @@ index 685d053a..d0b15d39 100644
                <span className="material-symbols-outlined text-[20px]">route</span>
              </div>
              <h3 className="text-base sm:text-lg font-semibold">Routing Strategy</h3>
-@@ -1529,7 +1529,7 @@ export default function ProfilePage() {
+@@ -1526,7 +1526,7 @@ export default function ProfilePage() {
          {/* Network */}
          <Card>
            <div className="flex items-center gap-3 mb-4">
@@ -783,7 +686,7 @@ index 685d053a..d0b15d39 100644
                <span className="material-symbols-outlined text-[20px]">wifi</span>
              </div>
              <h3 className="text-base sm:text-lg font-semibold">Network</h3>
-@@ -1591,7 +1591,7 @@ export default function ProfilePage() {
+@@ -1588,7 +1588,7 @@ export default function ProfilePage() {
              )}
  
              {proxyStatus.message && (
@@ -792,7 +695,7 @@ index 685d053a..d0b15d39 100644
                  {proxyStatus.message}
                </p>
              )}
-@@ -1601,7 +1601,7 @@ export default function ProfilePage() {
+@@ -1598,7 +1598,7 @@ export default function ProfilePage() {
          {/* Observability Settings */}
          <Card>
            <div className="flex items-center gap-3 mb-4">
@@ -801,7 +704,7 @@ index 685d053a..d0b15d39 100644
                <span className="material-symbols-outlined text-[20px]">monitoring</span>
              </div>
              <h3 className="text-base sm:text-lg font-semibold">Observability</h3>
-@@ -1628,7 +1628,7 @@ export default function ProfilePage() {
+@@ -1625,7 +1625,7 @@ export default function ProfilePage() {
              fullWidth
              icon="power_settings_new"
              onClick={() => setShutdownOpen(true)}
@@ -811,17 +714,10 @@ index 685d053a..d0b15d39 100644
              Shutdown
            </Button>
 diff --git a/src/app/(dashboard)/dashboard/proxy-pools/page.js b/src/app/(dashboard)/dashboard/proxy-pools/page.js
-index 1a7bd7b1..48bf7e39 100644
+index 30129dfa..383fc20b 100644
 --- a/src/app/(dashboard)/dashboard/proxy-pools/page.js
 +++ b/src/app/(dashboard)/dashboard/proxy-pools/page.js
-@@ -650,15 +650,15 @@ export default function ProxyPoolsPage() {
-             </Button>
- 
-             {showRelayMenu && (
--              <div className="absolute left-0 top-full z-50 mt-1 w-48 rounded-xl border border-black/10 bg-white p-1 shadow-xl dark:border-white/10 dark:bg-zinc-900 sm:left-auto sm:right-0">
-+              <div className="absolute left-0 top-full z-50 mt-1 w-48 rounded-xl border border-border bg-surface p-1 shadow-xl sm:left-auto sm:right-0">
-                 <button
-                   onClick={() => {
+@@ -661,9 +661,9 @@ export default function ProxyPoolsPage() {
                      openCloudflareModal();
                      setShowRelayMenu(false);
                    }}
@@ -833,7 +729,7 @@ index 1a7bd7b1..48bf7e39 100644
                    Cloudflare Relay
                  </button>
                  <button
-@@ -666,9 +666,9 @@ export default function ProxyPoolsPage() {
+@@ -671,9 +671,9 @@ export default function ProxyPoolsPage() {
                      openVercelModal();
                      setShowRelayMenu(false);
                    }}
@@ -845,7 +741,7 @@ index 1a7bd7b1..48bf7e39 100644
                    Vercel Relay
                  </button>
                  <button
-@@ -676,9 +676,9 @@ export default function ProxyPoolsPage() {
+@@ -681,9 +681,9 @@ export default function ProxyPoolsPage() {
                      openDenoModal();
                      setShowRelayMenu(false);
                    }}
@@ -857,7 +753,7 @@ index 1a7bd7b1..48bf7e39 100644
                    Deno Relay
                  </button>
                  <button
-@@ -725,7 +725,7 @@ export default function ProxyPoolsPage() {
+@@ -730,7 +730,7 @@ export default function ProxyPoolsPage() {
                  checked={allSelected}
                  onChange={toggleSelectAll}
                  disabled={bulkBusy || healthChecking}
@@ -866,7 +762,7 @@ index 1a7bd7b1..48bf7e39 100644
                />
                {allSelected ? "Unselect visible" : "Select all visible"}
              </label>
-@@ -781,7 +781,7 @@ export default function ProxyPoolsPage() {
+@@ -786,7 +786,7 @@ export default function ProxyPoolsPage() {
          ) : visiblePools.length === 0 ? (
            <p className="py-10 text-center text-sm text-text-muted">No proxy pools match this status.</p>
          ) : (
@@ -875,7 +771,7 @@ index 1a7bd7b1..48bf7e39 100644
              {visiblePools.map((pool) => (
                <div key={pool.id} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
                  <div className="flex items-start gap-3 min-w-0 flex-1">
-@@ -791,7 +791,7 @@ export default function ProxyPoolsPage() {
+@@ -796,7 +796,7 @@ export default function ProxyPoolsPage() {
                      onChange={(event) => toggleSelect(pool.id, event.target.checked, event.nativeEvent.shiftKey === true)}
                      disabled={bulkBusy || healthChecking}
                      aria-label={`Select ${pool.name}`}
@@ -884,7 +780,7 @@ index 1a7bd7b1..48bf7e39 100644
                    />
                    <div className="min-w-0 flex-1">
                    <div className="flex items-center gap-2 flex-wrap">
-@@ -838,7 +838,7 @@ export default function ProxyPoolsPage() {
+@@ -843,7 +843,7 @@ export default function ProxyPoolsPage() {
                    />
                    <button
                      onClick={() => handleTest(pool.id)}
@@ -893,7 +789,7 @@ index 1a7bd7b1..48bf7e39 100644
                      title="Test proxy"
                      disabled={testingId === pool.id}
                    >
-@@ -851,14 +851,14 @@ export default function ProxyPoolsPage() {
+@@ -856,14 +856,14 @@ export default function ProxyPoolsPage() {
                    </button>
                    <button
                      onClick={() => openEditModal(pool)}
@@ -910,16 +806,7 @@ index 1a7bd7b1..48bf7e39 100644
                      title="Delete"
                    >
                      <span className="material-symbols-outlined text-[18px]">delete</span>
-@@ -882,7 +882,7 @@ export default function ProxyPoolsPage() {
-               value={batchImportText}
-               onChange={(e) => setBatchImportText(e.target.value)}
-               placeholder={"http://user:pass@127.0.0.1:7897\n127.0.0.1:7897:user:pass"}
--              className="w-full min-h-[180px] py-2 px-3 text-sm text-text-main bg-white dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-md focus:ring-1 focus:ring-primary/30 focus:border-primary/50 focus:outline-none transition-all"
-+              className="w-full min-h-[180px] py-2 px-3 text-sm text-text-main bg-surface border border-border rounded-md focus:ring-1 focus:ring-primary/30 focus:border-primary/50 focus:outline-none transition-all"
-             />
-             <p className="text-xs text-text-muted mt-1">
-               Supported formats: protocol://user:pass@host:port, host:port:user:pass
-@@ -906,7 +906,7 @@ export default function ProxyPoolsPage() {
+@@ -912,7 +912,7 @@ export default function ProxyPoolsPage() {
          onClose={closeVercelModal}
        >
          <div className="flex flex-col gap-4">
@@ -928,7 +815,7 @@ index 1a7bd7b1..48bf7e39 100644
              <p className="text-sm text-text-main font-medium">What is Vercel Relay?</p>
              <p className="text-xs text-text-muted">
                Deploys an edge relay function to Vercel. All AI provider requests will be forwarded through Vercel&apos;s edge network, masking your real IP from providers.
-@@ -954,7 +954,7 @@ export default function ProxyPoolsPage() {
+@@ -960,7 +960,7 @@ export default function ProxyPoolsPage() {
          onClose={closeCloudflareModal}
        >
          <div className="flex flex-col gap-4">
@@ -937,7 +824,7 @@ index 1a7bd7b1..48bf7e39 100644
              <p className="text-sm text-text-main font-medium">What is Cloudflare Relay?</p>
              <p className="text-xs text-text-muted">
                Deploys a Cloudflare Worker as a proxy relay. All AI provider requests will be forwarded through Cloudflare&apos;s global edge network.
-@@ -964,7 +964,7 @@ export default function ProxyPoolsPage() {
+@@ -970,7 +970,7 @@ export default function ProxyPoolsPage() {
                <li>Free tier: 100,000 requests per day</li>
                <li>Requires Cloudflare Account ID and a Workers API Token (Edit Workers permission)</li>
              </ul>
@@ -946,7 +833,7 @@ index 1a7bd7b1..48bf7e39 100644
                <p className="font-medium text-text-main mb-1">How to generate your API Token:</p>
                <ol className="list-decimal pl-4 space-y-0.5">
                  <li>Go to <b>My Profile</b> → <b>API Tokens</b> → <b>Create Token</b></li>
-@@ -1018,7 +1018,7 @@ export default function ProxyPoolsPage() {
+@@ -1024,7 +1024,7 @@ export default function ProxyPoolsPage() {
          onClose={closeDenoModal}
        >
          <div className="flex flex-col gap-4">
@@ -955,7 +842,7 @@ index 1a7bd7b1..48bf7e39 100644
              <p className="text-sm text-text-main font-medium">What is Deno Relay?</p>
              <p className="text-xs text-text-muted">
                Deploys a relay worker to Deno Deploy&apos;s global edge network. All AI provider requests are forwarded through Deno&apos;s edge, masking your real IP.
-@@ -1030,7 +1030,7 @@ export default function ProxyPoolsPage() {
+@@ -1036,7 +1036,7 @@ export default function ProxyPoolsPage() {
                <li>Support up to 20 active apps & 50 custom domains</li>
                <li>Deploy multiple relays for maximum IP diversity</li>
              </ul>
@@ -965,28 +852,10 @@ index 1a7bd7b1..48bf7e39 100644
                <ol className="list-decimal pl-4 space-y-0.5">
                  <li>Go to <b>console.deno.com</b></li>
 diff --git a/src/app/(dashboard)/dashboard/pxpipe/PxpipeClient.js b/src/app/(dashboard)/dashboard/pxpipe/PxpipeClient.js
-index b3a42473..d0c42379 100644
+index e14c86d5..14850a1b 100644
 --- a/src/app/(dashboard)/dashboard/pxpipe/PxpipeClient.js
 +++ b/src/app/(dashboard)/dashboard/pxpipe/PxpipeClient.js
-@@ -135,7 +135,7 @@ export default function PxpipeClient() {
-       <Card className="p-4">
-         <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
-           <h3 className="font-medium">Token savings (estimated)</h3>
--          <div className="flex items-center gap-1 rounded-lg border border-border bg-bg-subtle p-1">
-+          <div className="flex items-center gap-1 rounded-lg border border-border bg-surface-2 p-1">
-             {WINDOW_TABS.map((tab) => (
-               <button
-                 key={tab.id}
-@@ -143,7 +143,7 @@ export default function PxpipeClient() {
-                 className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
-                   windowId === tab.id
-                     ? "bg-primary text-white shadow-sm"
--                    : "text-text-muted hover:text-text hover:bg-bg-hover"
-+                    : "text-text-muted hover:text-text hover:bg-surface-3"
-                 }`}
-               >
-                 {tab.label}
-@@ -271,7 +271,7 @@ export default function PxpipeClient() {
+@@ -284,7 +284,7 @@ export default function PxpipeClient() {
        <Card className="p-4" id="logs">
          <h3 className="font-medium mb-3">PXPIPE Logs</h3>
          {logs?.installLog ? (
@@ -996,32 +865,32 @@ index b3a42473..d0c42379 100644
            </pre>
          ) : (
 diff --git a/src/app/(dashboard)/dashboard/skills/page.js b/src/app/(dashboard)/dashboard/skills/page.js
-index de3c67dd..a3b2e53e 100644
+index 81af5131..f04e41ab 100644
 --- a/src/app/(dashboard)/dashboard/skills/page.js
 +++ b/src/app/(dashboard)/dashboard/skills/page.js
-@@ -29,7 +29,7 @@ function SkillRow({ skill }) {
+@@ -31,7 +31,7 @@ function SkillRow({ skill }) {
    const url = getSkillRawUrl(skill.id);
    return (
      <div
--      className={`flex items-start gap-3 p-4 rounded-[14px] border shadow-[var(--shadow-soft)] transition-colors ${
-+      className={`flex items-start gap-3 p-4 rounded-brand-lg border shadow-[var(--shadow-soft)] transition-colors ${
+-      className={`lg-surface flex items-start gap-3 p-4 rounded-[14px] border transition-colors ${
++      className={`lg-surface flex items-start gap-3 p-4 rounded-brand-lg border transition-colors ${
          skill.isEntry
            ? "border-brand-500/40 bg-brand-500/5"
-           : "border-border-subtle bg-surface hover:bg-surface-2"
+           : "border-border-subtle hover:bg-surface-2"
 diff --git a/src/app/(dashboard)/dashboard/token-saver/TokenSaverClient.js b/src/app/(dashboard)/dashboard/token-saver/TokenSaverClient.js
-index 4688fb55..fb2c0345 100644
+index fe4219a9..1413b126 100644
 --- a/src/app/(dashboard)/dashboard/token-saver/TokenSaverClient.js
 +++ b/src/app/(dashboard)/dashboard/token-saver/TokenSaverClient.js
-@@ -596,7 +596,7 @@ export default function TokenSaverClient() {
+@@ -783,7 +783,7 @@ export default function TokenSaverClient() {
                          type="button"
                          onClick={() => handleRemoveExtra(extra)}
                          disabled={removingExtra === extra}
 -                        className="ml-1 text-error underline hover:opacity-80 disabled:opacity-50"
 +                        className="ml-1 text-danger underline hover:opacity-80 disabled:opacity-50"
-                         title={`Uninstall [${extra}]`}
+                         title={`${translate("Uninstall")} [${extra}]`}
                        >
                          {removingExtra === extra ? "Uninstalling…" : "Uninstall"}
-@@ -639,7 +639,7 @@ export default function TokenSaverClient() {
+@@ -826,7 +826,7 @@ export default function TokenSaverClient() {
                )}
              </div>
              {extrasActionError && (
@@ -1031,10 +900,10 @@ index 4688fb55..fb2c0345 100644
              {restartingProxy && (
                <p className="text-xs text-text-muted mt-1">Restarting proxy…</p>
 diff --git a/src/app/(dashboard)/dashboard/translator/page.js b/src/app/(dashboard)/dashboard/translator/page.js
-index 571c2344..f9bc91c9 100644
+index 85d3b120..76222b6d 100644
 --- a/src/app/(dashboard)/dashboard/translator/page.js
 +++ b/src/app/(dashboard)/dashboard/translator/page.js
-@@ -227,11 +227,11 @@ export default function TranslatorPage() {
+@@ -229,11 +229,11 @@ export default function TranslatorPage() {
          </div>
          {meta && (
            <div className="flex items-center gap-2 flex-wrap justify-end">
@@ -1050,22 +919,22 @@ index 571c2344..f9bc91c9 100644
            </div>
          )}
        </div>
-@@ -253,7 +253,7 @@ export default function TranslatorPage() {
-                   <span className="text-xs font-mono text-text-muted/60 w-4">{step.id}</span>
+@@ -255,7 +255,7 @@ export default function TranslatorPage() {
+                   <span className="text-xs font-mono text-text-muted w-4">{step.id}</span>
                    <h3 className="text-sm font-semibold text-text-main">{step.label}</h3>
-                   <span className="text-xs text-text-muted/60 font-mono">{step.file}</span>
--                  {content && <span className="text-xs text-green-500">({content.length} chars)</span>}
+                   <span className="text-xs text-text-muted font-mono">{step.file}</span>
+-                  {content && <span className="text-xs text-green-600 dark:text-green-400">({content.length} chars)</span>}
 +                  {content && <span className="text-xs text-success">({content.length} chars)</span>}
                  </button>
                  {!isExpanded && (
                    <div className="flex gap-1 shrink-0">
-@@ -297,10 +297,10 @@ export default function TranslatorPage() {
+@@ -299,10 +299,10 @@ export default function TranslatorPage() {
  
  function MetaBadge({ label, value, color }) {
    const colors = {
 -    blue: "bg-blue-500/10 text-blue-500",
 -    orange: "bg-orange-500/10 text-orange-500",
--    green: "bg-green-500/10 text-green-500",
+-    green: "bg-green-500/10 text-green-600 dark:text-green-400",
 -    purple: "bg-purple-500/10 text-purple-500",
 +    primary: "bg-primary/10 text-primary",
 +    warning: "bg-warning/10 text-warning",
@@ -1074,112 +943,3 @@ index 571c2344..f9bc91c9 100644
    };
    return (
      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono ${colors[color]}`}>
-diff --git a/src/app/(dashboard)/dashboard/usage/components/ProviderTopology.js b/src/app/(dashboard)/dashboard/usage/components/ProviderTopology.js
-index 7db34791..c017dff8 100644
---- a/src/app/(dashboard)/dashboard/usage/components/ProviderTopology.js
-+++ b/src/app/(dashboard)/dashboard/usage/components/ProviderTopology.js
-@@ -101,7 +101,7 @@ function RouterNode({ data }) {
-     <div
-       className={`relative z-[1] flex items-center justify-center px-5 py-3 rounded-xl border-2 min-w-[130px] ${
-         powering
--          ? "topology-router-core border-yellow-300 bg-gradient-to-br from-primary/30 via-yellow-400/20 to-cyan-400/25"
-+          ? "topology-router-core border-brand-400 bg-gradient-to-br from-primary/30 via-brand-400/25 to-brand-300/25"
-           : "border-primary bg-primary/5 shadow-md"
-       }`}
-     >
-@@ -117,11 +117,11 @@ function RouterNode({ data }) {
-         loading="lazy"
-         decoding="async"
-       />
--      <span className={`text-sm font-bold ${powering ? "topology-router-label text-yellow-300" : "text-primary"}`}>
-+      <span className={`text-sm font-bold ${powering ? "topology-router-label text-brand-300" : "text-primary"}`}>
-         9Router
-       </span>
-       {data.activeCount > 0 && (
--        <span className="ml-2 px-1.5 py-0.5 rounded-full bg-yellow-400 text-black text-xs font-bold topology-router-badge">
-+        <span className="ml-2 px-1.5 py-0.5 rounded-full bg-brand-500 text-white text-xs font-bold topology-router-badge">
-           {data.activeCount}
-         </span>
-       )}
-@@ -437,7 +437,7 @@ export default function ProviderTopology({ providers = [], activeRequests = [],
-   }, [nodes.length]);
- 
-   return (
--    <div ref={containerRef} className="h-[320px] w-full min-w-0 rounded-lg border border-border bg-bg-subtle/30 sm:h-[480px]">
-+    <div ref={containerRef} className="h-[320px] w-full min-w-0 rounded-lg border border-border bg-surface-2/30 sm:h-[480px]">
-       {providers.length === 0 ? (
-         <div className="h-full flex items-center justify-center text-text-muted text-sm">
-           No providers connected
-diff --git a/src/app/(dashboard)/dashboard/usage/components/UsageChart.js b/src/app/(dashboard)/dashboard/usage/components/UsageChart.js
-index a76e7ebb..ebf3a66e 100644
---- a/src/app/(dashboard)/dashboard/usage/components/UsageChart.js
-+++ b/src/app/(dashboard)/dashboard/usage/components/UsageChart.js
-@@ -62,14 +62,14 @@ export default function UsageChart({ period = "7d", refreshKey = 0 }) {
-   return (
-     <Card className="flex min-w-0 flex-col gap-3 p-3 sm:p-4">
-       <div
--        className="grid w-full items-center gap-1 rounded-lg border border-border bg-bg-subtle p-1 sm:w-auto sm:self-start"
-+        className="grid w-full items-center gap-1 rounded-lg border border-border bg-surface-2 p-1 sm:w-auto sm:self-start"
-         style={{ gridTemplateColumns: `repeat(${VIEW_MODES.length}, minmax(0, 1fr))` }}
-       >
-         {VIEW_MODES.map((m) => (
-           <button
-             key={m.value}
-             onClick={() => setViewMode(m.value)}
--            className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${viewMode === m.value ? "bg-primary text-white shadow-sm" : "text-text-muted hover:text-text hover:bg-bg-hover"}`}
-+            className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${viewMode === m.value ? "bg-primary text-white shadow-sm" : "text-text-muted hover:text-text hover:bg-surface-3"}`}
-           >
-             {m.label}
-           </button>
-diff --git a/src/app/(dashboard)/dashboard/usage/components/UsageTable.js b/src/app/(dashboard)/dashboard/usage/components/UsageTable.js
-index 93096b80..6ddcac62 100644
---- a/src/app/(dashboard)/dashboard/usage/components/UsageTable.js
-+++ b/src/app/(dashboard)/dashboard/usage/components/UsageTable.js
-@@ -156,17 +156,17 @@ export default function UsageTable({
- 
-   return (
-     <Card className="overflow-hidden">
--      <div className="p-4 border-b border-border bg-bg-subtle/50">
-+      <div className="p-4 border-b border-border bg-surface-2/50">
-         <h3 className="font-semibold">{title}</h3>
-       </div>
-       <div className="overflow-x-auto">
-         <table className="w-full text-sm text-left">
--          <thead className="bg-bg-subtle/30 text-text-muted uppercase text-xs">
-+          <thead className="bg-surface-2/30 text-text-muted uppercase text-xs">
-             <tr>
-               {columns.map((col) => (
-                 <th
-                   key={col.field}
--                  className={`px-6 py-3 cursor-pointer hover:bg-bg-subtle/50 ${col.align === "right" ? "text-right" : ""}`}
-+                  className={`px-6 py-3 cursor-pointer hover:bg-surface-2/50 ${col.align === "right" ? "text-right" : ""}`}
-                   onClick={() => onToggleSort(tableType, col.field)}
-                 >
-                   {col.label}{" "}
-@@ -176,7 +176,7 @@ export default function UsageTable({
-               {valueColumns.map((col) => (
-                 <th
-                   key={col.field}
--                  className="px-6 py-3 text-right cursor-pointer hover:bg-bg-subtle/50"
-+                  className="px-6 py-3 text-right cursor-pointer hover:bg-surface-2/50"
-                   onClick={() => onToggleSort(tableType, col.field)}
-                 >
-                   {col.label}{" "}
-@@ -190,7 +190,7 @@ export default function UsageTable({
-               <Fragment key={group.groupKey}>
-                 {/* Group summary row */}
-                 <tr
--                  className="group-summary cursor-pointer hover:bg-bg-subtle/50 transition-colors"
-+                  className="group-summary cursor-pointer hover:bg-surface-2/50 transition-colors"
-                   onClick={() => toggleGroup(group.groupKey)}
-                 >
-                   <td className="px-6 py-3">
-@@ -210,7 +210,7 @@ export default function UsageTable({
-                 {expanded.has(group.groupKey) && group.items.map((item) => (
-                   <tr
-                     key={`detail-${item.key}`}
--                    className="group-detail hover:bg-bg-subtle/20 transition-colors"
-+                    className="group-detail hover:bg-surface-2/20 transition-colors"
-                   >
-                     {renderDetailCells(item)}
-                     <ValueCells item={item} viewMode={viewMode} />

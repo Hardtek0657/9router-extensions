@@ -9,7 +9,7 @@ Run these PowerShell commands from the host checkout root. This is a local previ
 ```powershell
 # 1. Stage the production glue into a new detached worktree (kept: no --test).
 #    Add any flags from the staging section below before --production to preview them too.
-node extensions/stage.mjs 5ae63d22847e07042e235b40e1d926b65e509013 --production
+node extensions/stage.mjs e6214d74f5830fb8f2301cdf449d471031f0e154 --production
 # -> Staging: <staged-dir>
 
 # 2. Install dependencies inside that kept stage only (registry access needed unless cached).

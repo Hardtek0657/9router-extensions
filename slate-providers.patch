@@ -1,8 +1,8 @@
 diff --git a/src/app/(dashboard)/dashboard/combos/page.js b/src/app/(dashboard)/dashboard/combos/page.js
-index 3250718d..f6ca3f41 100644
+index 6d3ad1d6..b1870775 100644
 --- a/src/app/(dashboard)/dashboard/combos/page.js
 +++ b/src/app/(dashboard)/dashboard/combos/page.js
-@@ -693,7 +693,7 @@ function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], cop
+@@ -704,7 +704,7 @@ function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], cop
                  <span className="text-xs text-text-muted italic">No models</span>
                ) : (
                  combo.models.slice(0, 3).map((model, index) => (
@@ -11,7 +11,7 @@ index 3250718d..f6ca3f41 100644
                      <span>{model}</span>
                      <CapacityBadges caps={
                        comboByName[model]
-@@ -729,7 +729,7 @@ function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], cop
+@@ -740,7 +740,7 @@ function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], cop
                  {judge && (
                    <button
                      onClick={() => onSetStrategy({ judgeModel: "" })}
@@ -20,7 +20,7 @@ index 3250718d..f6ca3f41 100644
                      title="Reset judge to Auto"
                    >
                      <span className="material-symbols-outlined text-[13px]">close</span>
-@@ -804,7 +804,7 @@ function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], cop
+@@ -815,7 +815,7 @@ function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], cop
            <div className="grid grid-cols-3 gap-1 sm:flex">
              <button
                onClick={(e) => { e.stopPropagation(); onCopy(combo.name, `combo-${combo.id}`); }}
@@ -29,7 +29,7 @@ index 3250718d..f6ca3f41 100644
                title="Copy combo name"
              >
                <span className="material-symbols-outlined text-[18px]">
-@@ -814,7 +814,7 @@ function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], cop
+@@ -825,7 +825,7 @@ function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], cop
              </button>
              <button
                onClick={onEdit}
@@ -38,7 +38,7 @@ index 3250718d..f6ca3f41 100644
                title="Edit"
              >
                <span className="material-symbols-outlined text-[18px]">edit</span>
-@@ -822,7 +822,7 @@ function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], cop
+@@ -833,7 +833,7 @@ function ComboCard({ combo, getCaps, comboByName = {}, activeProviders = [], cop
              </button>
              <button
                onClick={onDelete}
@@ -47,7 +47,7 @@ index 3250718d..f6ca3f41 100644
                title="Delete"
              >
                <span className="material-symbols-outlined text-[18px]">delete</span>
-@@ -1105,7 +1105,7 @@ function ModelItem({ id, index, model, isFirst, isLast, onEdit, onMoveUp, onMove
+@@ -1116,7 +1116,7 @@ function ModelItem({ id, index, model, isFirst, isLast, onEdit, onMoveUp, onMove
      <div
        ref={setNodeRef}
        style={style}
@@ -56,7 +56,7 @@ index 3250718d..f6ca3f41 100644
      >
        {/* Drag handle */}
        <button
-@@ -1133,11 +1133,11 @@ function ModelItem({ id, index, model, isFirst, isLast, onEdit, onMoveUp, onMove
+@@ -1144,11 +1144,11 @@ function ModelItem({ id, index, model, isFirst, isLast, onEdit, onMoveUp, onMove
            onChange={(e) => setDraft(e.target.value)}
            onBlur={commit}
            onKeyDown={handleKeyDown}
@@ -70,7 +70,7 @@ index 3250718d..f6ca3f41 100644
            onClick={() => setEditing(true)}
            title="Click to edit"
          >
-@@ -1150,7 +1150,7 @@ function ModelItem({ id, index, model, isFirst, isLast, onEdit, onMoveUp, onMove
+@@ -1161,7 +1161,7 @@ function ModelItem({ id, index, model, isFirst, isLast, onEdit, onMoveUp, onMove
          <button
            onClick={onMoveUp}
            disabled={isFirst}
@@ -79,7 +79,7 @@ index 3250718d..f6ca3f41 100644
            title="Move up"
          >
            <span className="material-symbols-outlined text-[12px]">arrow_upward</span>
-@@ -1158,7 +1158,7 @@ function ModelItem({ id, index, model, isFirst, isLast, onEdit, onMoveUp, onMove
+@@ -1169,7 +1169,7 @@ function ModelItem({ id, index, model, isFirst, isLast, onEdit, onMoveUp, onMove
          <button
            onClick={onMoveDown}
            disabled={isLast}
@@ -88,7 +88,7 @@ index 3250718d..f6ca3f41 100644
            title="Move down"
          >
            <span className="material-symbols-outlined text-[12px]">arrow_downward</span>
-@@ -1168,7 +1168,7 @@ function ModelItem({ id, index, model, isFirst, isLast, onEdit, onMoveUp, onMove
+@@ -1179,7 +1179,7 @@ function ModelItem({ id, index, model, isFirst, isLast, onEdit, onMoveUp, onMove
        {/* Remove */}
        <button
          onClick={onRemove}
@@ -97,7 +97,7 @@ index 3250718d..f6ca3f41 100644
          title="Remove"
        >
          <span className="material-symbols-outlined text-[12px]">close</span>
-@@ -1304,7 +1304,7 @@ function ComboFormModal({ isOpen, combo, onClose, onSave, activeProviders, kindF
+@@ -1315,7 +1315,7 @@ function ComboFormModal({ isOpen, combo, onClose, onSave, activeProviders, kindF
              <label className="text-sm font-medium mb-1.5 block">Models</label>
  
              {models.length === 0 ? (
@@ -106,7 +106,7 @@ index 3250718d..f6ca3f41 100644
                  <span className="material-symbols-outlined text-text-muted text-xl mb-1">layers</span>
                  <p className="text-xs text-text-muted">No models added yet</p>
                </div>
-@@ -1338,7 +1338,7 @@ function ComboFormModal({ isOpen, combo, onClose, onSave, activeProviders, kindF
+@@ -1349,7 +1349,7 @@ function ComboFormModal({ isOpen, combo, onClose, onSave, activeProviders, kindF
              {/* Add Model button */}
              <button
                onClick={() => setShowModelSelect(true)}
@@ -116,19 +116,19 @@ index 3250718d..f6ca3f41 100644
                <span className="material-symbols-outlined text-[16px]">add</span>
                Add Model
 diff --git a/src/app/(dashboard)/dashboard/providers/[id]/AddApiKeyModal.js b/src/app/(dashboard)/dashboard/providers/[id]/AddApiKeyModal.js
-index b6b92795..d745772c 100644
+index b760a68a..3e9a9a94 100644
 --- a/src/app/(dashboard)/dashboard/providers/[id]/AddApiKeyModal.js
 +++ b/src/app/(dashboard)/dashboard/providers/[id]/AddApiKeyModal.js
-@@ -274,7 +274,7 @@ export default function AddApiKeyModal({ isOpen, provider, providerName, isCompa
+@@ -293,7 +293,7 @@ export default function AddApiKeyModal({ isOpen, provider, providerName, isCompa
                onChange={(e) => setBulkText(e.target.value)}
              />
              {bulkResult && (
--              <div className={`text-sm font-medium ${bulkResult.failed > 0 ? "text-yellow-400" : "text-green-400"}`}>
+-              <div className={`text-sm font-medium ${bulkResult.failed > 0 ? "text-amber-600 dark:text-amber-400" : "text-green-600 dark:text-green-400"}`}>
 +              <div className={`text-sm font-medium ${bulkResult.failed > 0 ? "text-warning" : "text-success"}`}>
                  ✓ {bulkResult.success} added{bulkResult.failed > 0 ? `, ✗ ${bulkResult.failed} failed` : ""}
                </div>
              )}
-@@ -389,7 +389,7 @@ export default function AddApiKeyModal({ isOpen, provider, providerName, isCompa
+@@ -408,7 +408,7 @@ export default function AddApiKeyModal({ isOpen, provider, providerName, isCompa
            </Badge>
          )}
          {error && (
@@ -167,7 +167,7 @@ index 5ebd9dde..97df965f 100644
              <span>{testError || "Model not reachable"}</span>
            </div>
 diff --git a/src/app/(dashboard)/dashboard/providers/[id]/BulkImportCodexModal.js b/src/app/(dashboard)/dashboard/providers/[id]/BulkImportCodexModal.js
-index d18abefe..84a0c7c2 100644
+index 70305db0..84a0c7c2 100644
 --- a/src/app/(dashboard)/dashboard/providers/[id]/BulkImportCodexModal.js
 +++ b/src/app/(dashboard)/dashboard/providers/[id]/BulkImportCodexModal.js
 @@ -101,14 +101,14 @@ export default function BulkImportCodexModal({ isOpen, onClose, onSuccess }) {
@@ -182,7 +182,7 @@ index d18abefe..84a0c7c2 100644
            <div className="flex flex-col gap-2">
              <div
                className={`text-sm font-medium ${
--                result.failed > 0 ? "text-yellow-400" : "text-green-400"
+-                result.failed > 0 ? "text-amber-600 dark:text-amber-400" : "text-green-600 dark:text-green-400"
 +                result.failed > 0 ? "text-warning" : "text-success"
                }`}
              >
@@ -191,18 +191,18 @@ index d18abefe..84a0c7c2 100644
              {failedItems.length > 0 && (
                <ul className="rounded border border-accent/20 bg-sidebar/50 p-2 text-xs font-mono max-h-40 overflow-y-auto">
                  {failedItems.map((item) => (
--                  <li key={item.index} className="text-red-400">
+-                  <li key={item.index} className="text-red-700 dark:text-red-400">
 +                  <li key={item.index} className="text-danger">
                      [{item.index}] {item.error}
                    </li>
                  ))}
 diff --git a/src/app/(dashboard)/dashboard/providers/[id]/CompatibleModelsSection.js b/src/app/(dashboard)/dashboard/providers/[id]/CompatibleModelsSection.js
-index bfc12a13..691bb7d0 100644
+index 8c751c0f..ba89f6b4 100644
 --- a/src/app/(dashboard)/dashboard/providers/[id]/CompatibleModelsSection.js
 +++ b/src/app/(dashboard)/dashboard/providers/[id]/CompatibleModelsSection.js
-@@ -6,9 +6,9 @@ import { Button } from "@/shared/components";
- import { getProviderCustomModelRows } from "@/shared/utils/providerCustomModels";
- function CompatibleModelRow({ modelId, fullModel, copied, onCopy, onDeleteAlias, onTest, testStatus, isTesting }) {
+@@ -7,9 +7,9 @@ import { getProviderCustomModelRows } from "@/shared/utils/providerCustomModels"
+ function CompatibleModelRow({ modelId, fullModel, copied, onCopy, onDeleteAlias, onTest, testResult, isTesting }) {
+   const testStatus = testResult ? (testResult.ok ? "ok" : "error") : null;
    const borderColor = testStatus === "ok"
 -    ? "border-green-500/40"
 +    ? "border-success/40"
@@ -212,7 +212,7 @@ index bfc12a13..691bb7d0 100644
      : "border-border";
  
    const iconColor = testStatus === "ok"
-@@ -62,7 +62,7 @@ function CompatibleModelRow({ modelId, fullModel, copied, onCopy, onDeleteAlias,
+@@ -66,7 +66,7 @@ function CompatibleModelRow({ modelId, fullModel, copied, onCopy, onDeleteAlias,
        </div>
        <button
          onClick={onDeleteAlias}
@@ -221,7 +221,7 @@ index bfc12a13..691bb7d0 100644
          title="Remove model"
        >
          <span className="material-symbols-outlined text-sm">delete</span>
-@@ -176,7 +176,7 @@ export default function CompatibleModelsSection({ providerStorageAlias, provider
+@@ -182,7 +182,7 @@ export default function CompatibleModelsSection({ providerStorageAlias, provider
              onChange={(e) => setNewModel(e.target.value)}
              onKeyDown={(e) => e.key === "Enter" && handleAdd()}
              placeholder={isAnthropic ? "claude-3-opus-20240229" : "gpt-4o"}
@@ -231,19 +231,19 @@ index bfc12a13..691bb7d0 100644
          </div>
          <Button size="sm" icon="add" onClick={handleAdd} disabled={!newModel.trim() || adding}>
 diff --git a/src/app/(dashboard)/dashboard/providers/[id]/ConnectionRow.js b/src/app/(dashboard)/dashboard/providers/[id]/ConnectionRow.js
-index 73eabd9c..ae3d3af1 100644
+index 97f9d0d3..3936368e 100644
 --- a/src/app/(dashboard)/dashboard/providers/[id]/ConnectionRow.js
 +++ b/src/app/(dashboard)/dashboard/providers/[id]/ConnectionRow.js
-@@ -183,7 +183,7 @@ export default function ConnectionRow({ connection, proxyPools, isOAuth, isFirst
-   };
+@@ -185,7 +185,7 @@ export default function ConnectionRow({ connection, proxyPools, isOAuth, isFirst
+   const actionCount = 2 + ((proxyPools || []).length > 0 ? 1 : 0) + (autoPing ? 1 : 0);
  
    return (
--    <div className={`group flex min-w-0 flex-col gap-3 rounded-lg p-2 transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.02] sm:flex-row sm:items-center sm:justify-between ${connection.isActive === false ? "opacity-60" : ""}`}>
-+    <div className={`group flex min-w-0 flex-col gap-3 rounded-lg p-2 transition-colors hover:bg-surface-2 sm:flex-row sm:items-center sm:justify-between ${connection.isActive === false ? "opacity-60" : ""}`}>
-       <div className="flex min-w-0 flex-1 items-start gap-2 sm:items-center sm:gap-3">
+-    <div className={`group relative flex min-w-0 flex-col gap-3 rounded-lg p-2 transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.02] sm:flex-row sm:items-center sm:justify-between ${connection.isActive === false ? "opacity-60" : ""}`}>
++    <div className={`group relative flex min-w-0 flex-col gap-3 rounded-lg p-2 transition-colors hover:bg-surface-2 sm:flex-row sm:items-center sm:justify-between ${connection.isActive === false ? "opacity-60" : ""}`}>
+       <div className="flex min-w-0 flex-1 items-start gap-2 pr-12 sm:items-center sm:gap-3 sm:pr-0">
          {/* Priority arrows */}
          <div className="flex shrink-0 flex-col">
-@@ -224,7 +224,7 @@ export default function ConnectionRow({ connection, proxyPools, isOAuth, isFirst
+@@ -226,7 +226,7 @@ export default function ConnectionRow({ connection, proxyPools, isOAuth, isFirst
              )}
              {isCooldown && connection.isActive !== false && <CooldownTimer until={modelLockUntil} />}
              {connection.lastError && connection.isActive !== false && (
@@ -252,7 +252,7 @@ index 73eabd9c..ae3d3af1 100644
                  {connection.lastError}
                </span>
              )}
-@@ -244,7 +244,7 @@ export default function ConnectionRow({ connection, proxyPools, isOAuth, isFirst
+@@ -246,7 +246,7 @@ export default function ConnectionRow({ connection, proxyPools, isOAuth, isFirst
                  {proxyDisplayText}
                </span>
                {maskedProxyUrl && (
@@ -261,25 +261,25 @@ index 73eabd9c..ae3d3af1 100644
                    {maskedProxyUrl}
                  </code>
                )}
-@@ -265,7 +265,7 @@ export default function ConnectionRow({ connection, proxyPools, isOAuth, isFirst
-               <button
-                 ref={proxyBtnRef}
+@@ -271,7 +271,7 @@ export default function ConnectionRow({ connection, proxyPools, isOAuth, isFirst
+                 aria-haspopup="menu"
+                 aria-controls="row-proxy-menu"
                  onClick={toggleProxyDropdown}
--                className={`flex w-full flex-col items-center rounded px-2 py-1 transition-colors hover:bg-black/5 dark:hover:bg-white/5 ${hasAnyProxy ? "text-primary" : "text-text-muted hover:text-primary"}`}
-+                className={`flex w-full flex-col items-center rounded px-2 py-1 transition-colors hover:bg-surface-2 ${hasAnyProxy ? "text-primary" : "text-text-muted hover:text-primary"}`}
+-                className={`flex w-full flex-col items-center rounded px-1.5 py-1 transition-colors hover:bg-black/5 dark:hover:bg-white/5 ${hasAnyProxy ? "text-primary" : "text-text-muted hover:text-primary"}`}
++                className={`flex w-full flex-col items-center rounded px-1.5 py-1 transition-colors hover:bg-surface-2 ${hasAnyProxy ? "text-primary" : "text-text-muted hover:text-primary"}`}
                  disabled={updatingProxy}
                >
                  <span className="material-symbols-outlined text-[18px]">
-@@ -281,7 +281,7 @@ export default function ConnectionRow({ connection, proxyPools, isOAuth, isFirst
-                 >
-                   <button
+@@ -291,7 +291,7 @@ export default function ConnectionRow({ connection, proxyPools, isOAuth, isFirst
+                     type="button"
+                     role="menuitem"
                      onClick={() => handleSelectProxy("__none__")}
 -                    className={`w-full text-left px-3 py-1.5 text-sm hover:bg-black/5 dark:hover:bg-white/5 ${!boundProxyPoolId ? "text-primary font-medium" : "text-text-main"}`}
 +                    className={`w-full text-left px-3 py-1.5 text-sm hover:bg-surface-2 ${!boundProxyPoolId ? "text-primary font-medium" : "text-text-main"}`}
                    >
                      None
                    </button>
-@@ -289,7 +289,7 @@ export default function ConnectionRow({ connection, proxyPools, isOAuth, isFirst
+@@ -299,7 +299,7 @@ export default function ConnectionRow({ connection, proxyPools, isOAuth, isFirst
                      <button
                        key={pool.id}
                        onClick={() => handleSelectProxy(pool.id)}
@@ -288,27 +288,27 @@ index 73eabd9c..ae3d3af1 100644
                      >
                        {pool.name}
                      </button>
-@@ -303,18 +303,18 @@ export default function ConnectionRow({ connection, proxyPools, isOAuth, isFirst
+@@ -313,18 +313,18 @@ export default function ConnectionRow({ connection, proxyPools, isOAuth, isFirst
              <Tooltip text={autoPingTooltip}>
                <button
                  onClick={autoPing.onConfigure}
--                className={`flex w-full flex-col items-center rounded px-2 py-1 transition-colors hover:bg-black/5 dark:hover:bg-white/5 ${autoPing.isActive ? "text-primary" : "text-text-muted hover:text-primary"}`}
-+                className={`flex w-full flex-col items-center rounded px-2 py-1 transition-colors hover:bg-surface-2 ${autoPing.isActive ? "text-primary" : "text-text-muted hover:text-primary"}`}
+-                className={`flex w-full flex-col items-center rounded px-1.5 py-1 transition-colors hover:bg-black/5 dark:hover:bg-white/5 ${autoPing.isActive ? "text-primary" : "text-text-muted hover:text-primary"}`}
++                className={`flex w-full flex-col items-center rounded px-1.5 py-1 transition-colors hover:bg-surface-2 ${autoPing.isActive ? "text-primary" : "text-text-muted hover:text-primary"}`}
                >
                  <span className="material-symbols-outlined text-[18px]">bolt</span>
-                 <span className="text-[10px] leading-tight">Auto-ping</span>
+                 <span className="text-[10px] leading-tight whitespace-nowrap">Auto-ping</span>
                </button>
              </Tooltip>
            )}
--          <button onClick={onEdit} className="flex flex-col items-center rounded px-2 py-1 text-text-muted hover:bg-black/5 hover:text-primary dark:hover:bg-white/5">
-+          <button onClick={onEdit} className="flex flex-col items-center rounded px-2 py-1 text-text-muted hover:bg-surface-2 hover:text-primary">
+-          <button onClick={onEdit} className="flex flex-col items-center rounded px-1.5 py-1 text-text-muted hover:bg-black/5 hover:text-primary dark:hover:bg-white/5">
++          <button onClick={onEdit} className="flex flex-col items-center rounded px-1.5 py-1 text-text-muted hover:bg-surface-2 hover:text-primary">
              <span className="material-symbols-outlined text-[18px]">edit</span>
-             <span className="text-[10px] leading-tight">Edit</span>
+             <span className="text-[10px] leading-tight whitespace-nowrap">Edit</span>
            </button>
--          <button onClick={onDelete} className="flex flex-col items-center rounded px-2 py-1 text-red-500 hover:bg-red-500/10">
-+          <button onClick={onDelete} className="flex flex-col items-center rounded px-2 py-1 text-danger hover:bg-danger/10">
+-          <button onClick={onDelete} className="flex flex-col items-center rounded px-1.5 py-1 text-red-500 hover:bg-red-500/10">
++          <button onClick={onDelete} className="flex flex-col items-center rounded px-1.5 py-1 text-danger hover:bg-danger/10">
              <span className="material-symbols-outlined text-[18px]">delete</span>
-             <span className="text-[10px] leading-tight">Delete</span>
+             <span className="text-[10px] leading-tight whitespace-nowrap">Delete</span>
            </button>
 diff --git a/src/app/(dashboard)/dashboard/providers/[id]/CooldownTimer.js b/src/app/(dashboard)/dashboard/providers/[id]/CooldownTimer.js
 index 50e99dad..e3a2291d 100644
@@ -324,7 +324,7 @@ index 50e99dad..e3a2291d 100644
      </span>
    );
 diff --git a/src/app/(dashboard)/dashboard/providers/[id]/ModelRow.js b/src/app/(dashboard)/dashboard/providers/[id]/ModelRow.js
-index 5a3fda40..cdc2d671 100644
+index 34a2e3bb..8026f660 100644
 --- a/src/app/(dashboard)/dashboard/providers/[id]/ModelRow.js
 +++ b/src/app/(dashboard)/dashboard/providers/[id]/ModelRow.js
 @@ -4,9 +4,9 @@ import { CapacityBadges } from "@/shared/components";
@@ -374,10 +374,10 @@ index 606db9e7..9645f538 100644
          </div>
          <Button size="sm" icon="add" onClick={handleAdd} disabled={!newModel.trim() || adding}>
 diff --git a/src/app/(dashboard)/dashboard/providers/[id]/page.js b/src/app/(dashboard)/dashboard/providers/[id]/page.js
-index 9ac79189..21df14e3 100644
+index 56ecd788..b8129c2a 100644
 --- a/src/app/(dashboard)/dashboard/providers/[id]/page.js
 +++ b/src/app/(dashboard)/dashboard/providers/[id]/page.js
-@@ -1055,7 +1055,7 @@ export default function ProviderDetailPage() {
+@@ -1073,7 +1073,7 @@ export default function ProviderDetailPage() {
    const isSelected = (connectionId) => selectedConnectionIds.includes(connectionId);
  
    const connectionsList = (
@@ -386,7 +386,7 @@ index 9ac79189..21df14e3 100644
        {connections
          .map((conn, index) => (
            <div key={conn.id} className="flex min-w-0 items-stretch">
-@@ -1064,7 +1064,7 @@ export default function ProviderDetailPage() {
+@@ -1082,7 +1082,7 @@ export default function ProviderDetailPage() {
                  type="checkbox"
                  checked={isSelected(conn.id)}
                  onChange={() => toggleSelectConnection(conn.id)}
@@ -395,7 +395,7 @@ index 9ac79189..21df14e3 100644
                />
              </div>
              <div className="flex-1 min-w-0">
-@@ -1129,7 +1129,7 @@ export default function ProviderDetailPage() {
+@@ -1147,7 +1147,7 @@ export default function ProviderDetailPage() {
            <button
              onClick={handleApplyOneToOne}
              disabled={bulkUpdatingProxy || activePools.length === 0}
@@ -404,7 +404,7 @@ index 9ac79189..21df14e3 100644
            >
              <span className="material-symbols-outlined text-text-muted text-[18px]">sync_alt</span>
              <span className="text-sm text-text-main">One-to-one (rotate)</span>
-@@ -1137,7 +1137,7 @@ export default function ProviderDetailPage() {
+@@ -1155,7 +1155,7 @@ export default function ProviderDetailPage() {
            <button
              onClick={() => handleApplySinglePool(null)}
              disabled={bulkUpdatingProxy}
@@ -413,7 +413,7 @@ index 9ac79189..21df14e3 100644
            >
              <span className="material-symbols-outlined text-text-muted text-[18px]">link_off</span>
              <span className="text-sm text-text-main">None (unbind all)</span>
-@@ -1147,7 +1147,7 @@ export default function ProviderDetailPage() {
+@@ -1165,7 +1165,7 @@ export default function ProviderDetailPage() {
                key={pool.id}
                onClick={() => handleApplySinglePool(pool.id)}
                disabled={bulkUpdatingProxy || pool.isActive !== true}
@@ -422,7 +422,7 @@ index 9ac79189..21df14e3 100644
              >
                <span className="material-symbols-outlined text-text-muted text-[18px]">lan</span>
                <span className="truncate text-sm text-text-main">{pool.name}</span>
-@@ -1293,7 +1293,7 @@ export default function ProviderDetailPage() {
+@@ -1311,7 +1311,7 @@ export default function ProviderDetailPage() {
            <button
              onClick={handleImportQoderModels}
              disabled={importingQoderModels}
@@ -431,7 +431,7 @@ index 9ac79189..21df14e3 100644
            >
              <span className="material-symbols-outlined text-sm" style={importingQoderModels ? { animation: "spin 1s linear infinite" } : undefined}>
                {importingQoderModels ? "progress_activity" : "download"}
-@@ -1337,7 +1337,7 @@ export default function ProviderDetailPage() {
+@@ -1355,7 +1355,7 @@ export default function ProviderDetailPage() {
                      onClick={async () => {
                        await handleAddCustomModel(m.id, "llm", providerStorageAlias);
                      }}
@@ -440,7 +440,7 @@ index 9ac79189..21df14e3 100644
                      title={`${m.name} · ${(m.contextLength / 1000).toFixed(0)}k ctx`}
                    >
                      <span className="material-symbols-outlined text-[13px]">add</span>
-@@ -1358,7 +1358,7 @@ export default function ProviderDetailPage() {
+@@ -1376,7 +1376,7 @@ export default function ProviderDetailPage() {
                  <button
                    key={m.id}
                    onClick={() => handleEnableModel(m.id)}
@@ -449,7 +449,7 @@ index 9ac79189..21df14e3 100644
                    title="Restore model"
                  >
                    <span className="material-symbols-outlined text-[13px]">add</span>
-@@ -1463,22 +1463,22 @@ export default function ProviderDetailPage() {
+@@ -1481,22 +1481,22 @@ export default function ProviderDetailPage() {
        </div>
  
        {providerInfo.deprecated && (
@@ -474,21 +474,12 @@ index 9ac79189..21df14e3 100644
                href={providerInfo.notice.apiKeyUrl}
                target="_blank"
                rel="noopener noreferrer"
--              className="inline-flex justify-center rounded bg-blue-500 px-2 py-1 text-xs font-medium text-white transition-colors hover:bg-blue-600 sm:py-0.5"
+-              className="inline-flex justify-center rounded bg-blue-600 px-2 py-1 text-xs font-medium text-white transition-colors hover:bg-blue-700 sm:py-0.5"
 +              className="inline-flex justify-center rounded bg-primary px-2 py-1 text-xs font-medium text-white transition-colors hover:bg-primary-hover sm:py-0.5"
              >
                Get API Key →
              </a>
-@@ -1615,7 +1615,7 @@ export default function ProviderDetailPage() {
-                       value={providerStickyLimit}
-                       onChange={(e) => handleStickyLimitChange(e.target.value)}
-                       placeholder="1"
--                      className="w-14 px-2 py-1 text-xs border border-border rounded-md bg-background focus:outline-none focus:border-primary"
-+                      className="w-14 px-2 py-1 text-xs border border-border rounded-md bg-surface-2 focus:outline-none focus:border-primary"
-                     />
-                   </div>
-                 )}
-@@ -1685,14 +1685,14 @@ export default function ProviderDetailPage() {
+@@ -1704,14 +1704,14 @@ export default function ProviderDetailPage() {
            ) : (
              <>
                {oneByOneSummary && (
@@ -505,7 +496,7 @@ index 9ac79189..21df14e3 100644
                      )}
                      {oneByOneRunning && oneByOneCurrentConnectionId && (
                        <span>Running: {connections.find((conn) => conn.id === oneByOneCurrentConnectionId)?.name || oneByOneCurrentConnectionId}</span>
-@@ -1701,13 +1701,13 @@ export default function ProviderDetailPage() {
+@@ -1720,13 +1720,13 @@ export default function ProviderDetailPage() {
                  </div>
                )}
                {connections.length > 0 && (
@@ -521,16 +512,7 @@ index 9ac79189..21df14e3 100644
                      />
                      Select All
                    </label>
-@@ -1810,7 +1810,7 @@ export default function ProviderDetailPage() {
-                 value={thinkingMode}
-                 onChange={(e) => handleThinkingModeChange(e.target.value)}
-                 title="Appends (level) suffix to copied model names"
--                className="rounded-md border border-border bg-background px-2 py-1 text-xs focus:border-primary focus:outline-none"
-+                className="rounded-md border border-border bg-surface-2 px-2 py-1 text-xs focus:border-primary focus:outline-none"
-               >
-                 {providerThinkingLevels.map((opt) => (
-                   <option key={opt} value={opt}>{`Thinking: ${opt.charAt(0).toUpperCase() + opt.slice(1)}`}</option>
-@@ -1842,7 +1842,7 @@ export default function ProviderDetailPage() {
+@@ -1881,7 +1881,7 @@ export default function ProviderDetailPage() {
          </div>
          {!!modelsTestError && (
            <div className="mb-3">
@@ -539,10 +521,10 @@ index 9ac79189..21df14e3 100644
              {/RegionError|hosted in China|regionNotAllowed/i.test(modelsTestError) && (() => {
                const str = typeof modelsTestError === "string" ? modelsTestError : JSON.stringify(modelsTestError);
                const linkMatch = str.match(/https:\/\/opencode\.ai\/workspace\/[^\s"')]+/);
-@@ -1870,7 +1870,7 @@ export default function ProviderDetailPage() {
+@@ -1909,7 +1909,7 @@ export default function ProviderDetailPage() {
            </div>
          )}
-         {providerId === "zed" && !!liveModelsError && (
+         {!!liveModelsError && (
 -          <p className="text-xs text-red-500 mb-3 break-words">{liveModelsError}</p>
 +          <p className="text-xs text-danger mb-3 break-words">{liveModelsError}</p>
          )}
@@ -562,7 +544,7 @@ index d0951d71..0a26d301 100644
      );
    };
 diff --git a/src/app/(dashboard)/dashboard/providers/components/ConnectionsCard.js b/src/app/(dashboard)/dashboard/providers/components/ConnectionsCard.js
-index 5d9f3548..f2316929 100644
+index 1a28d337..16f2966d 100644
 --- a/src/app/(dashboard)/dashboard/providers/components/ConnectionsCard.js
 +++ b/src/app/(dashboard)/dashboard/providers/components/ConnectionsCard.js
 @@ -25,7 +25,7 @@ function CooldownTimer({ until }) {
@@ -600,24 +582,24 @@ index 5d9f3548..f2316929 100644
                {noProxyText && <span className="text-[11px] text-text-muted truncate max-w-[320px]" title={noProxyText}>no_proxy: {noProxyText}</span>}
              </div>
            )}
-@@ -140,7 +140,7 @@ function ConnectionRow({ connection, proxyPools, isOAuth, isFirst, isLast, onMov
-             <div className="relative" ref={proxyDropdownRef}>
-               <button
+@@ -144,7 +144,7 @@ function ConnectionRow({ connection, proxyPools, isOAuth, isFirst, isLast, onMov
+                 aria-haspopup="menu"
+                 aria-controls="connection-proxy-menu"
                  onClick={() => setShowProxyDropdown((v) => !v)}
 -                className={`flex flex-col items-center px-2 py-1 rounded hover:bg-black/5 dark:hover:bg-white/5 transition-colors ${hasAnyProxy ? "text-primary" : "text-text-muted hover:text-primary"}`}
 +                className={`flex flex-col items-center px-2 py-1 rounded hover:bg-surface-2 transition-colors ${hasAnyProxy ? "text-primary" : "text-text-muted hover:text-primary"}`}
                  disabled={updatingProxy}
                >
                  <span className="material-symbols-outlined text-[18px]">{updatingProxy ? "progress_activity" : "lan"}</span>
-@@ -148,19 +148,19 @@ function ConnectionRow({ connection, proxyPools, isOAuth, isFirst, isLast, onMov
+@@ -152,19 +152,19 @@ function ConnectionRow({ connection, proxyPools, isOAuth, isFirst, isLast, onMov
                </button>
                {showProxyDropdown && (
-                 <div className="absolute right-0 top-full mt-1 z-50 bg-bg border border-border rounded-lg shadow-lg py-1 min-w-[160px]">
--                  <button onClick={() => handleSelectProxy("__none__")} className={`w-full text-left px-3 py-1.5 text-sm hover:bg-black/5 dark:hover:bg-white/5 ${!boundProxyPoolId ? "text-primary font-medium" : "text-text-main"}`}>None</button>
-+                  <button onClick={() => handleSelectProxy("__none__")} className={`w-full text-left px-3 py-1.5 text-sm hover:bg-surface-2 ${!boundProxyPoolId ? "text-primary font-medium" : "text-text-main"}`}>None</button>
+                 <div id="connection-proxy-menu" role="menu" className="absolute right-0 top-full mt-1 z-50 lg-menu rounded-[16px] p-1.5 min-w-[160px]">
+-                  <button type="button" role="menuitem" onClick={() => handleSelectProxy("__none__")} className={`w-full text-left px-3 py-1.5 text-sm rounded-[10px] hover:bg-black/5 dark:hover:bg-white/5 ${!boundProxyPoolId ? "text-primary font-medium" : "text-text-main"}`}>None</button>
++                  <button type="button" role="menuitem" onClick={() => handleSelectProxy("__none__")} className={`w-full text-left px-3 py-1.5 text-sm rounded-[10px] hover:bg-surface-2 ${!boundProxyPoolId ? "text-primary font-medium" : "text-text-main"}`}>None</button>
                    {(proxyPools || []).map((pool) => (
--                    <button key={pool.id} onClick={() => handleSelectProxy(pool.id)} className={`w-full text-left px-3 py-1.5 text-sm hover:bg-black/5 dark:hover:bg-white/5 ${boundProxyPoolId === pool.id ? "text-primary font-medium" : "text-text-main"}`}>{pool.name}</button>
-+                    <button key={pool.id} onClick={() => handleSelectProxy(pool.id)} className={`w-full text-left px-3 py-1.5 text-sm hover:bg-surface-2 ${boundProxyPoolId === pool.id ? "text-primary font-medium" : "text-text-main"}`}>{pool.name}</button>
+-                    <button type="button" role="menuitem" key={pool.id} onClick={() => handleSelectProxy(pool.id)} className={`w-full text-left px-3 py-1.5 text-sm rounded-[10px] hover:bg-black/5 dark:hover:bg-white/5 ${boundProxyPoolId === pool.id ? "text-primary font-medium" : "text-text-main"}`}>{pool.name}</button>
++                    <button type="button" role="menuitem" key={pool.id} onClick={() => handleSelectProxy(pool.id)} className={`w-full text-left px-3 py-1.5 text-sm rounded-[10px] hover:bg-surface-2 ${boundProxyPoolId === pool.id ? "text-primary font-medium" : "text-text-main"}`}>{pool.name}</button>
                    ))}
                  </div>
                )}
@@ -633,7 +615,7 @@ index 5d9f3548..f2316929 100644
              <span className="material-symbols-outlined text-[18px]">delete</span>
              <span className="text-[10px] leading-tight">Delete</span>
            </button>
-@@ -250,12 +250,12 @@ function AddApiKeyModal({ isOpen, provider, providerName, proxyPools, onSave, on
+@@ -254,12 +254,12 @@ function AddApiKeyModal({ isOpen, provider, providerName, proxyPools, onSave, on
        <div className="flex flex-col gap-4">
          <div>
            <label className="text-xs text-text-muted mb-1 block">Name</label>
@@ -648,7 +630,7 @@ index 5d9f3548..f2316929 100644
            </div>
            <div className="pt-6">
              <Button onClick={handleValidate} disabled={!formData.apiKey || validating || saving} variant="secondary">
-@@ -270,7 +270,7 @@ function AddApiKeyModal({ isOpen, provider, providerName, proxyPools, onSave, on
+@@ -274,7 +274,7 @@ function AddApiKeyModal({ isOpen, provider, providerName, proxyPools, onSave, on
          )}
          <div>
            <label className="text-xs text-text-muted mb-1 block">Priority</label>
@@ -657,7 +639,7 @@ index 5d9f3548..f2316929 100644
          </div>
          <Select label="Proxy Pool" value={formData.proxyPoolId} onChange={(e) => setFormData({ ...formData, proxyPoolId: e.target.value })}
            options={[{ value: NONE, label: "None" }, ...(proxyPools || []).map((p) => ({ value: p.id, label: p.name }))]} />
-@@ -397,7 +397,7 @@ export default function ConnectionsCard({ providerId, isOAuth, loginProviderId =
+@@ -401,7 +401,7 @@ export default function ConnectionsCard({ providerId, isOAuth, loginProviderId =
      } catch (e) { console.log("update connection error:", e); }
    };
  
@@ -666,7 +648,7 @@ index 5d9f3548..f2316929 100644
  
    return (
      <>
-@@ -421,7 +421,7 @@ export default function ConnectionsCard({ providerId, isOAuth, loginProviderId =
+@@ -425,7 +425,7 @@ export default function ConnectionsCard({ providerId, isOAuth, loginProviderId =
                  <input
                    type="number" min={1} value={providerStickyLimit}
                    onChange={(e) => { setProviderStickyLimit(e.target.value); saveStrategy("round-robin", e.target.value); }}
@@ -675,7 +657,7 @@ index 5d9f3548..f2316929 100644
                  />
                </div>
              )}
-@@ -440,7 +440,7 @@ export default function ConnectionsCard({ providerId, isOAuth, loginProviderId =
+@@ -444,7 +444,7 @@ export default function ConnectionsCard({ providerId, isOAuth, loginProviderId =
            </div>
          ) : (
            <>
@@ -684,58 +666,8 @@ index 5d9f3548..f2316929 100644
                {connections.map((conn, idx) => (
                  <ConnectionRow
                    key={conn.id}
-diff --git a/src/app/(dashboard)/dashboard/providers/components/ModelAvailabilityBadge.js b/src/app/(dashboard)/dashboard/providers/components/ModelAvailabilityBadge.js
-index 9150bef1..2825b3ab 100644
---- a/src/app/(dashboard)/dashboard/providers/components/ModelAvailabilityBadge.js
-+++ b/src/app/(dashboard)/dashboard/providers/components/ModelAvailabilityBadge.js
-@@ -12,10 +12,10 @@ import { Button } from "@/shared/components";
- import { useNotificationStore } from "@/store/notificationStore";
- 
- const STATUS_CONFIG = {
--  available: { icon: "check_circle", color: "#22c55e", label: "Available" },
--  cooldown: { icon: "schedule", color: "#f59e0b", label: "Cooldown" },
--  unavailable: { icon: "error", color: "#ef4444", label: "Unavailable" },
--  unknown: { icon: "help", color: "#6b7280", label: "Unknown" },
-+  available: { icon: "check_circle", color: "var(--color-success)", label: "Available" },
-+  cooldown: { icon: "schedule", color: "var(--color-warning)", label: "Cooldown" },
-+  unavailable: { icon: "error", color: "var(--color-danger)", label: "Unavailable" },
-+  unknown: { icon: "help", color: "var(--color-text-muted)", label: "Unknown" },
- };
- 
- export default function ModelAvailabilityBadge() {
-@@ -93,29 +93,13 @@ export default function ModelAvailabilityBadge() {
- 
-   return (
-     <div className="relative" ref={ref}>
--      {/* <button
--        onClick={() => setExpanded(!expanded)}
--        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
--          isHealthy
--            ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-500 hover:bg-emerald-500/15"
--            : "bg-amber-500/10 border-amber-500/20 text-amber-500 hover:bg-amber-500/15"
--        }`}
--      >
--        <span className="material-symbols-outlined text-[14px]">
--          {isHealthy ? "verified" : "warning"}
--        </span>
--        {isHealthy
--          ? "All models operational"
--          : `${unavailableCount} model${unavailableCount !== 1 ? "s" : ""} with issues`}
--      </button> */}
--
-       {expanded && (
-         <div className="absolute top-full right-0 mt-2 w-80 bg-surface border border-border rounded-xl shadow-2xl z-50 overflow-hidden">
-           <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-bg">
-             <div className="flex items-center gap-2">
-               <span
-                 className="material-symbols-outlined text-[16px]"
--                style={{ color: isHealthy ? "#22c55e" : "#f59e0b" }}
-+                style={{ color: isHealthy ? "var(--color-success)" : "var(--color-warning)" }}
-               >
-                 {isHealthy ? "verified" : "warning"}
-               </span>
 diff --git a/src/app/(dashboard)/dashboard/providers/components/ModelsCard.js b/src/app/(dashboard)/dashboard/providers/components/ModelsCard.js
-index 5f57660f..c714f35a 100644
+index 692a1aaa..c8bab6c7 100644
 --- a/src/app/(dashboard)/dashboard/providers/components/ModelsCard.js
 +++ b/src/app/(dashboard)/dashboard/providers/components/ModelsCard.js
 @@ -11,8 +11,8 @@ import { useCopyToClipboard } from "@/shared/hooks/useCopyToClipboard";
@@ -753,11 +685,11 @@ index 5f57660f..c714f35a 100644
              {copied === `model-${model.id}` ? "Copied!" : "Copy"}
            </span>
          </div>
--        {isFree && <span className="text-[10px] font-bold text-green-500 bg-green-500/10 px-1.5 py-0.5 rounded">FREE</span>}
+-        {isFree && <span className="text-[10px] font-bold text-green-700 dark:text-green-400 bg-green-500/10 px-1.5 py-0.5 rounded">FREE</span>}
 +        {isFree && <span className="text-[10px] font-bold text-success bg-success/10 px-1.5 py-0.5 rounded">FREE</span>}
          {isCustom && (
--          <button onClick={onDeleteAlias} className="p-0.5 hover:bg-red-500/10 rounded text-text-muted hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity ml-auto" title="Remove custom model">
-+          <button onClick={onDeleteAlias} className="p-0.5 hover:bg-danger/10 rounded text-text-muted hover:text-danger opacity-0 group-hover:opacity-100 transition-opacity ml-auto" title="Remove custom model">
+-          <button type="button" aria-label={`Remove ${fullModel}`} onClick={onDeleteAlias} className="p-0.5 hover:bg-red-500/10 rounded text-text-muted hover:text-red-500 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity ml-auto" title="Remove custom model">
++          <button type="button" aria-label={`Remove ${fullModel}`} onClick={onDeleteAlias} className="p-0.5 hover:bg-danger/10 rounded text-text-muted hover:text-danger opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity ml-auto" title="Remove custom model">
              <span className="material-symbols-outlined text-sm">close</span>
            </button>
          )}
@@ -789,7 +721,7 @@ index 5f57660f..c714f35a 100644
              <span className="material-symbols-outlined text-sm">add</span>
              Add Model
 diff --git a/src/app/(dashboard)/dashboard/providers/new/page.js b/src/app/(dashboard)/dashboard/providers/new/page.js
-index 57d0a7f5..7b19575a 100644
+index 1451e540..38a4b883 100644
 --- a/src/app/(dashboard)/dashboard/providers/new/page.js
 +++ b/src/app/(dashboard)/dashboard/providers/new/page.js
 @@ -128,7 +128,7 @@ export default function NewProviderPage() {
@@ -811,28 +743,10 @@ index 57d0a7f5..7b19575a 100644
              </div>
            )}
 diff --git a/src/app/(dashboard)/dashboard/providers/page.js b/src/app/(dashboard)/dashboard/providers/page.js
-index f03d1b4a..5fd2d27b 100644
+index d2f9afd2..e989c086 100644
 --- a/src/app/(dashboard)/dashboard/providers/page.js
 +++ b/src/app/(dashboard)/dashboard/providers/page.js
-@@ -450,7 +450,7 @@ export default function ProvidersPage() {
-               variant="secondary"
-               icon="add"
-               onClick={() => setShowAddCompatibleModal(true)}
--              className="w-full !bg-white !text-black hover:!bg-gray-100 sm:w-auto"
-+              className="w-full !bg-white !text-black hover:!bg-bg-alt sm:w-auto"
-             >
-               Add OpenAI Compatible
-             </Button>
-@@ -675,7 +675,7 @@ export default function ProvidersPage() {
-           className="fixed inset-0 z-50 flex items-start justify-center px-3 pt-[6vh] sm:pt-[10vh]"
-           onClick={() => setTestResults(null)}
-         >
--          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
-+          <div className="absolute inset-0 bg-overlay backdrop-blur-sm" />
-           <div
-             className="relative bg-surface border border-border rounded-xl w-full max-w-[600px] max-h-[86vh] sm:max-h-[80vh] overflow-y-auto shadow-2xl"
-             onClick={(e) => e.stopPropagation()}
-@@ -704,24 +704,11 @@ function ProviderCard({ providerId, provider, stats, authType, onToggle }) {
+@@ -543,25 +543,12 @@ function ProviderCard({ providerId, provider, stats, authType, onToggle }) {
    const { connected, error, errorCode, errorTime, allDisabled } = stats;
    const isNoAuth = !!provider.noAuth;
  
@@ -850,15 +764,16 @@ index f03d1b4a..5fd2d27b 100644
 -  };
 -
    return (
-     <Link href={`/dashboard/providers/${providerId}`} className="group min-w-0">
+     <div className="group relative min-w-0">
+       <Link href={`/dashboard/providers/${providerId}`} className="block">
        <Card
          padding="xs"
 -        className={`h-full hover:bg-black/[0.01] dark:hover:bg-white/[0.01] transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}
 +        className={`h-full hover:bg-surface-2 transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}
        >
-         <div className="flex min-w-0 items-center justify-between gap-3">
+         <div className="flex min-w-0 items-center justify-between gap-3 pr-12">
            <div className="flex min-w-0 items-center gap-3">
-@@ -823,19 +810,6 @@ function ApiKeyProviderCard({
+@@ -655,19 +642,6 @@ function ApiKeyProviderCard({
      ANTHROPIC_COMPATIBLE_PREFIX,
    );
  
@@ -878,16 +793,16 @@ index f03d1b4a..5fd2d27b 100644
    const getIconPath = () => {
      if (isCompatible && provider.apiType)
        return provider.apiType === "responses"
-@@ -849,7 +823,7 @@ function ApiKeyProviderCard({
-     <Link href={`/dashboard/providers/${providerId}`} className="group min-w-0">
+@@ -682,7 +656,7 @@ function ApiKeyProviderCard({
+       <Link href={`/dashboard/providers/${providerId}`} className="block">
        <Card
          padding="xs"
 -        className={`h-full hover:bg-black/[0.01] dark:hover:bg-white/[0.01] transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}
 +        className={`h-full hover:bg-surface-2 transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}
        >
-         <div className="flex min-w-0 items-center justify-between gap-3">
+         <div className="flex min-w-0 items-center justify-between gap-3 pr-12">
            <div className="flex min-w-0 items-center gap-3">
-@@ -953,10 +927,10 @@ function ProviderTestResultsView({ results }) {
+@@ -778,10 +752,10 @@ function ProviderTestResultsView({ results }) {
    if (results.error && !results.results) {
      return (
        <div className="text-center py-6">
@@ -895,26 +810,26 @@ index f03d1b4a..5fd2d27b 100644
 +        <span className="material-symbols-outlined text-danger text-[32px] mb-2 block">
            error
          </span>
--        <p className="text-sm text-red-400">{results.error}</p>
+-        <p className="text-sm text-red-700 dark:text-red-400">{results.error}</p>
 +        <p className="text-sm text-danger">{results.error}</p>
        </div>
      );
    }
-@@ -977,11 +951,11 @@ function ProviderTestResultsView({ results }) {
+@@ -802,11 +776,11 @@ function ProviderTestResultsView({ results }) {
        {summary && (
          <div className="flex flex-wrap items-center gap-2 text-xs mb-1 sm:gap-3">
            <span className="text-text-muted">{modeLabel} Test</span>
--          <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-medium">
+-          <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-medium">
 +          <span className="px-2 py-0.5 rounded bg-success/15 text-success font-medium">
              {summary.passed} passed
            </span>
            {summary.failed > 0 && (
--            <span className="px-2 py-0.5 rounded bg-red-500/15 text-red-400 font-medium">
+-            <span className="px-2 py-0.5 rounded bg-red-500/15 text-red-700 dark:text-red-400 font-medium">
 +            <span className="px-2 py-0.5 rounded bg-danger/15 text-danger font-medium">
                {summary.failed} failed
              </span>
            )}
-@@ -993,10 +967,10 @@ function ProviderTestResultsView({ results }) {
+@@ -818,10 +792,10 @@ function ProviderTestResultsView({ results }) {
        {items.map((r, i) => (
          <div
            key={r.connectionId || i}
@@ -922,17 +837,17 @@ index f03d1b4a..5fd2d27b 100644
 +          className="flex min-w-0 flex-wrap items-center gap-2 rounded-lg bg-surface-2 px-3 py-2 text-xs sm:flex-nowrap"
          >
            <span
--            className={`material-symbols-outlined text-[16px] ${r.valid ? "text-emerald-500" : "text-red-500"}`}
+-            className={`material-symbols-outlined text-[16px] ${r.valid ? "text-emerald-700 dark:text-emerald-400" : "text-red-700 dark:text-red-400"}`}
 +            className={`material-symbols-outlined text-[16px] ${r.valid ? "text-success" : "text-danger"}`}
            >
              {r.valid ? "check_circle" : "error"}
            </span>
-@@ -1016,8 +990,8 @@ function ProviderTestResultsView({ results }) {
+@@ -841,8 +815,8 @@ function ProviderTestResultsView({ results }) {
            <span
              className={`shrink-0 text-[10px] uppercase font-bold px-1.5 py-0.5 rounded ${
                r.valid
--                ? "bg-emerald-500/15 text-emerald-400"
--                : "bg-red-500/15 text-red-400"
+-                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+-                : "bg-red-500/15 text-red-700 dark:text-red-400"
 +                ? "bg-success/15 text-success"
 +                : "bg-danger/15 text-danger"
              }`}

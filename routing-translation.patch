@@ -1,8 +1,8 @@
 diff --git a/open-sse/rtk/systemInject.js b/open-sse/rtk/systemInject.js
-index b4e744f8..b78cf8fe 100644
+index c1b40771..ce24333b 100644
 --- a/open-sse/rtk/systemInject.js
 +++ b/open-sse/rtk/systemInject.js
-@@ -33,6 +33,17 @@ export function injectSystemPrompt(body, format, prompt) {
+@@ -34,6 +34,17 @@ export function injectSystemPrompt(body, format, prompt) {
        return;
      }
  
@@ -34,10 +34,10 @@ index 251850c1..1684395f 100644
        for (const id of toolCallIds) {
          // OpenAI format: role = "tool"
 diff --git a/open-sse/translator/index.js b/open-sse/translator/index.js
-index 02ff9093..12c666d5 100644
+index 63e9eaf5..edc8dc44 100644
 --- a/open-sse/translator/index.js
 +++ b/open-sse/translator/index.js
-@@ -131,6 +131,8 @@ export function translateRequest(sourceFormat, targetFormat, model, body, stream
+@@ -142,6 +142,8 @@ export function translateRequest(sourceFormat, targetFormat, model, body, stream
      }
    }
  

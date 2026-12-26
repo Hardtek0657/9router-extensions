@@ -1,8 +1,8 @@
 diff --git a/src/app/layout.js b/src/app/layout.js
 --- a/src/app/layout.js
 +++ b/src/app/layout.js
-@@ -3,3 +3,3 @@
- import "material-symbols/outlined.css";
+@@ -2,3 +2,3 @@
+ import DeferredGoogleAnalytics from "@/shared/components/DeferredGoogleAnalytics";
 -import "./globals.css";
 +import "./slate-console.css";
  import { ThemeProvider } from "@/shared/components/ThemeProvider";

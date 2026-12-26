@@ -1,5 +1,5 @@
 diff --git a/src/app/(dashboard)/dashboard/cli-tools/components/AntigravityToolCard.js b/src/app/(dashboard)/dashboard/cli-tools/components/AntigravityToolCard.js
-index 6a7339d3..8945425f 100644
+index 13dcec0d..8b0a90b2 100644
 --- a/src/app/(dashboard)/dashboard/cli-tools/components/AntigravityToolCard.js
 +++ b/src/app/(dashboard)/dashboard/cli-tools/components/AntigravityToolCard.js
 @@ -273,11 +273,11 @@ export default function AntigravityToolCard({
@@ -34,15 +34,6 @@ index 6a7339d3..8945425f 100644
                <span className="material-symbols-outlined text-[14px]">error</span>
                <span>{message.text}</span>
              </div>
-@@ -353,7 +353,7 @@ export default function AntigravityToolCard({
-                     {modelMappings[model.alias] && (
-                       <button
-                         onClick={() => handleModelMappingChange(model.alias, "")}
--                        className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-red-500 rounded transition-colors"
-+                        className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-danger rounded transition-colors"
-                         title="Clear"
-                       >
-                         <span className="material-symbols-outlined text-[14px]">close</span>
 @@ -386,7 +386,7 @@ export default function AntigravityToolCard({
  
            {/* Windows admin warning */}
@@ -72,24 +63,11 @@ index 6a7339d3..8945425f 100644
                <span className="material-symbols-outlined text-[14px]">{message.type === "success" ? "check_circle" : "error"}</span>
                <span>{message.text}</span>
              </div>
-diff --git a/src/app/(dashboard)/dashboard/cli-tools/components/BaseUrlSelect.js b/src/app/(dashboard)/dashboard/cli-tools/components/BaseUrlSelect.js
-index cfea9c95..2d9e6551 100644
---- a/src/app/(dashboard)/dashboard/cli-tools/components/BaseUrlSelect.js
-+++ b/src/app/(dashboard)/dashboard/cli-tools/components/BaseUrlSelect.js
-@@ -176,7 +176,7 @@ export default function BaseUrlSelect({
-           {canSave && <option value={SAVE_VALUE}>+ Save current as...</option>}
-         </select>
-         {isSaved && (
--          <button type="button" onClick={handleDeleteSaved} className="p-1 text-text-muted hover:text-red-500 rounded transition-colors shrink-0" title="Delete saved endpoint">
-+          <button type="button" onClick={handleDeleteSaved} className="p-1 text-text-muted hover:text-danger rounded transition-colors shrink-0" title="Delete saved endpoint">
-             <span className="material-symbols-outlined text-[14px]">delete</span>
-           </button>
-         )}
 diff --git a/src/app/(dashboard)/dashboard/cli-tools/components/ClaudeToolCard.js b/src/app/(dashboard)/dashboard/cli-tools/components/ClaudeToolCard.js
-index c1329cca..3255ce24 100644
+index f48f4c76..9bb326ec 100644
 --- a/src/app/(dashboard)/dashboard/cli-tools/components/ClaudeToolCard.js
 +++ b/src/app/(dashboard)/dashboard/cli-tools/components/ClaudeToolCard.js
-@@ -305,9 +305,9 @@ export default function ClaudeToolCard({
+@@ -304,9 +304,9 @@ export default function ClaudeToolCard({
            <div className="min-w-0">
              <div className="flex min-w-0 flex-wrap items-center gap-2">
                <h3 className="font-medium text-sm">{tool.name}</h3>
@@ -102,7 +80,7 @@ index c1329cca..3255ce24 100644
              </div>
              <p className="text-xs text-text-muted truncate">{tool.description}</p>
            </div>
-@@ -326,16 +326,16 @@ export default function ClaudeToolCard({
+@@ -325,16 +325,16 @@ export default function ClaudeToolCard({
  
            {!checkingClaude && claudeStatus && !claudeStatus.installed && (
              <div className="flex flex-col gap-4">
@@ -123,7 +101,7 @@ index c1329cca..3255ce24 100644
                      <span className="material-symbols-outlined text-[18px] mr-1">content_copy</span>
                      Manual Config
                    </Button>
-@@ -351,9 +351,9 @@ export default function ClaudeToolCard({
+@@ -350,9 +350,9 @@ export default function ClaudeToolCard({
                    <div className="space-y-3 text-sm">
                      <div>
                        <p className="text-text-muted mb-1">macOS / Linux / Windows:</p>
@@ -135,7 +113,7 @@ index c1329cca..3255ce24 100644
                    </div>
                  </div>
                )}
-@@ -488,7 +488,7 @@ export default function ClaudeToolCard({
+@@ -486,7 +486,7 @@ export default function ClaudeToolCard({
                </div>
  
                {message && (
@@ -145,7 +123,7 @@ index c1329cca..3255ce24 100644
                    <span>{message.text}</span>
                  </div>
 diff --git a/src/app/(dashboard)/dashboard/cli-tools/components/ClineToolCard.js b/src/app/(dashboard)/dashboard/cli-tools/components/ClineToolCard.js
-index b1deb02f..d961645b 100644
+index 8ef12793..aec1599b 100644
 --- a/src/app/(dashboard)/dashboard/cli-tools/components/ClineToolCard.js
 +++ b/src/app/(dashboard)/dashboard/cli-tools/components/ClineToolCard.js
 @@ -166,9 +166,9 @@ export default function ClineToolCard({ tool, isExpanded, onToggle, baseUrl, api
@@ -182,15 +160,7 @@ index b1deb02f..d961645b 100644
                      <span className="material-symbols-outlined text-[18px] mr-1">content_copy</span>
                      Manual Config
                    </Button>
-@@ -256,14 +256,14 @@ export default function ClineToolCard({ tool, isExpanded, onToggle, baseUrl, api
-                   <span className="material-symbols-outlined hidden text-text-muted text-[14px] sm:inline">arrow_forward</span>
-                   <div className="relative w-full min-w-0">
-                     <input type="text" value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)} placeholder="provider/model-id" className="w-full min-w-0 pl-2 pr-7 py-2 bg-surface rounded border border-border text-xs focus:outline-none focus:ring-1 focus:ring-primary/50 sm:py-1.5" />
--                    {selectedModel && <button onClick={() => setSelectedModel("")} className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-red-500 rounded transition-colors" title="Clear"><span className="material-symbols-outlined text-[14px]">close</span></button>}
-+                    {selectedModel && <button onClick={() => setSelectedModel("")} className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-danger rounded transition-colors" title="Clear"><span className="material-symbols-outlined text-[14px]">close</span></button>}
-                   </div>
-                   <button onClick={() => setModalOpen(true)} disabled={!activeProviders?.length} className={`w-full sm:w-auto rounded border px-2 py-2 text-xs transition-colors sm:py-1.5 whitespace-nowrap sm:shrink-0 ${activeProviders?.length ? "bg-surface border-border text-text-main hover:border-primary cursor-pointer" : "opacity-50 cursor-not-allowed border-border"}`}>Select Model</button>
-                 </div>
+@@ -263,7 +263,7 @@ export default function ClineToolCard({ tool, isExpanded, onToggle, baseUrl, api
                </div>
  
                {message && (
@@ -200,7 +170,7 @@ index b1deb02f..d961645b 100644
                    <span>{message.text}</span>
                  </div>
 diff --git a/src/app/(dashboard)/dashboard/cli-tools/components/CodexToolCard.js b/src/app/(dashboard)/dashboard/cli-tools/components/CodexToolCard.js
-index f0cdd32b..bc646f1a 100644
+index a91b67e7..2cf41284 100644
 --- a/src/app/(dashboard)/dashboard/cli-tools/components/CodexToolCard.js
 +++ b/src/app/(dashboard)/dashboard/cli-tools/components/CodexToolCard.js
 @@ -296,9 +296,9 @@ default_subagent_model = "${effectiveSubagentModel}"
@@ -253,24 +223,6 @@ index f0cdd32b..bc646f1a 100644
                          Click &quot;Apply&quot; to auto-configure.
                        </p>
                      </div>
-@@ -402,7 +402,7 @@ default_subagent_model = "${effectiveSubagentModel}"
-                   <span className="material-symbols-outlined hidden text-text-muted text-[14px] sm:inline">arrow_forward</span>
-                   <div className="relative w-full min-w-0">
-                     <input type="text" value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)} placeholder="provider/model-id" className="w-full min-w-0 pl-2 pr-7 py-2 bg-surface rounded border border-border text-xs focus:outline-none focus:ring-1 focus:ring-primary/50 sm:py-1.5" />
--                    {selectedModel && <button onClick={() => setSelectedModel("")} className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-red-500 rounded transition-colors" title="Clear"><span className="material-symbols-outlined text-[14px]">close</span></button>}
-+                    {selectedModel && <button onClick={() => setSelectedModel("")} className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-danger rounded transition-colors" title="Clear"><span className="material-symbols-outlined text-[14px]">close</span></button>}
-                   </div>
-                   <button onClick={() => setModalOpen(true)} disabled={!activeProviders?.length} className={`w-full sm:w-auto rounded border px-2 py-2 text-xs transition-colors sm:py-1.5 whitespace-nowrap sm:shrink-0 ${activeProviders?.length ? "bg-surface border-border text-text-main hover:border-primary cursor-pointer" : "opacity-50 cursor-not-allowed border-border"}`}>Select Model</button>
-                 </div>
-@@ -422,7 +422,7 @@ default_subagent_model = "${effectiveSubagentModel}"
-                     {subagentModel && (
-                       <button
-                         onClick={() => setSubagentModel("")}
--                        className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-red-500 rounded transition-colors"
-+                        className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-danger rounded transition-colors"
-                         title="Clear (will use main model)"
-                       >
-                         <span className="material-symbols-outlined text-[14px]">close</span>
 @@ -440,7 +440,7 @@ default_subagent_model = "${effectiveSubagentModel}"
                </div>
  
@@ -281,7 +233,7 @@ index f0cdd32b..bc646f1a 100644
                    <span>{message.text}</span>
                  </div>
 diff --git a/src/app/(dashboard)/dashboard/cli-tools/components/CopilotToolCard.js b/src/app/(dashboard)/dashboard/cli-tools/components/CopilotToolCard.js
-index 43242938..308ac811 100644
+index 5e470f70..4e6d0cf3 100644
 --- a/src/app/(dashboard)/dashboard/cli-tools/components/CopilotToolCard.js
 +++ b/src/app/(dashboard)/dashboard/cli-tools/components/CopilotToolCard.js
 @@ -193,9 +193,9 @@ export default function CopilotToolCard({ tool, isExpanded, onToggle, baseUrl, a
@@ -316,8 +268,8 @@ index 43242938..308ac811 100644
                          <span className="text-xs text-text-muted">No models selected</span>
                        ) : (
                          selectedModels.map((model) => (
--                          <span key={model} className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-black/5 dark:bg-white/5 text-text-muted border border-transparent hover:border-border">
-+                          <span key={model} className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-surface-2 text-text-muted border border-transparent hover:border-border">
+-                          <span key={model} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-black/5 dark:bg-white/5 text-text-muted border border-transparent hover:border-border">
++                          <span key={model} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-surface-2 text-text-muted border border-transparent hover:border-border">
                              {model}
 -                            <button onClick={(e) => { e.stopPropagation(); removeModel(model); }} className="ml-0.5 hover:text-red-500">
 +                            <button onClick={(e) => { e.stopPropagation(); removeModel(model); }} className="ml-0.5 hover:text-danger">
@@ -334,15 +286,15 @@ index 43242938..308ac811 100644
                    <span>{message.text}</span>
                  </div>
 diff --git a/src/app/(dashboard)/dashboard/cli-tools/components/CoworkToolCard.js b/src/app/(dashboard)/dashboard/cli-tools/components/CoworkToolCard.js
-index 367ef5db..06b16e72 100644
+index 98cb9801..2fe7f4c2 100644
 --- a/src/app/(dashboard)/dashboard/cli-tools/components/CoworkToolCard.js
 +++ b/src/app/(dashboard)/dashboard/cli-tools/components/CoworkToolCard.js
 @@ -259,9 +259,9 @@ export default function CoworkToolCard({
            <div className="min-w-0">
              <div className="flex min-w-0 flex-wrap items-center gap-2">
                <h3 className="font-medium text-sm">{tool.name}</h3>
--              {configStatus === "configured" && <span className="px-1.5 py-0.5 text-[10px] font-medium bg-green-500/10 text-green-600 dark:text-green-400 rounded-full">Connected</span>}
--              {configStatus === "not_configured" && <span className="px-1.5 py-0.5 text-[10px] font-medium bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 rounded-full">Not configured</span>}
+-              {configStatus === "configured" && <span className="px-1.5 py-0.5 text-[10px] font-medium bg-green-500/10 text-green-700 dark:text-green-400 rounded-full">Connected</span>}
+-              {configStatus === "not_configured" && <span className="px-1.5 py-0.5 text-[10px] font-medium bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 rounded-full">Not configured</span>}
 -              {configStatus === "other" && <span className="px-1.5 py-0.5 text-[10px] font-medium bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-full">Other</span>}
 +              {configStatus === "configured" && <span className="px-1.5 py-0.5 text-[10px] font-medium bg-success/10 text-success rounded-full">Connected</span>}
 +              {configStatus === "not_configured" && <span className="px-1.5 py-0.5 text-[10px] font-medium bg-warning/10 text-warning rounded-full">Not configured</span>}
@@ -360,7 +312,7 @@ index 367ef5db..06b16e72 100644
 -                <span className="material-symbols-outlined text-yellow-500">warning</span>
 +                <span className="material-symbols-outlined text-warning">warning</span>
                  <div className="flex-1">
--                  <p className="font-medium text-yellow-600 dark:text-yellow-400">Claude Desktop (Cowork mode) not detected</p>
+-                  <p className="font-medium text-yellow-700 dark:text-yellow-400">Claude Desktop (Cowork mode) not detected</p>
 +                  <p className="font-medium text-warning">Claude Desktop (Cowork mode) not detected</p>
                    <p className="text-sm text-text-muted">Open Claude Desktop → Help → Troubleshooting → Enable Developer mode → Configure third-party inference, then return here.</p>
                  </div>
@@ -375,8 +327,8 @@ index 367ef5db..06b16e72 100644
                          <span className="text-xs text-text-muted">No models selected</span>
                        ) : (
                          selectedModels.map((m) => (
--                          <span key={m} className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-black/5 dark:bg-white/5 text-text-muted border border-transparent hover:border-border">
-+                          <span key={m} className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-surface-2 text-text-muted border border-transparent hover:border-border">
+-                          <span key={m} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-black/5 dark:bg-white/5 text-text-muted border border-transparent hover:border-border">
++                          <span key={m} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-surface-2 text-text-muted border border-transparent hover:border-border">
                              {m}
 -                            <button onClick={() => handleRemoveModel(m)} className="ml-0.5 hover:text-red-500">
 +                            <button onClick={() => handleRemoveModel(m)} className="ml-0.5 hover:text-danger">
@@ -387,7 +339,7 @@ index 367ef5db..06b16e72 100644
                      {plugins.filter((p) => p.name !== "exa").map((p) => (
                        <div key={p.name} className="flex items-center gap-2 px-2 py-1 bg-surface rounded border border-border">
                          <span className="text-xs font-medium min-w-0 truncate flex-shrink-0">{p.title || p.name}</span>
--                        {p.oauth && <span className="text-[8px] text-amber-600 shrink-0">OAuth</span>}
+-                        {p.oauth && <span className="text-[8px] text-amber-700 shrink-0">OAuth</span>}
 +                        {p.oauth && <span className="text-[8px] text-warning shrink-0">OAuth</span>}
                          <div className="flex-1 flex flex-wrap gap-1 overflow-hidden" style={{ maxHeight: "1.5rem" }}>
                            {Array.isArray(p.toolNames) && p.toolNames.slice(0, 6).map((t) => (
@@ -420,7 +372,7 @@ index 367ef5db..06b16e72 100644
                                <div className="flex-1 min-w-0">
                                  <div className="flex flex-wrap items-center gap-1.5">
                                    <span className="text-xs font-medium">{p.title}</span>
--                                  <span className="text-[8px] text-amber-600">stdio</span>
+-                                  <span className="text-[8px] text-amber-700">stdio</span>
 +                                  <span className="text-[8px] text-warning">stdio</span>
                                  </div>
                                  <p className="text-[10px] text-text-muted leading-snug">{p.description}</p>
@@ -438,22 +390,13 @@ index 367ef5db..06b16e72 100644
                </div>
  
                {message && (
--                <div className={`flex items-center gap-2 px-2 py-1.5 rounded text-xs ${message.type === "success" ? "bg-green-500/10 text-green-600" : "bg-red-500/10 text-red-600"}`}>
+-                <div className={`flex items-center gap-2 px-2 py-1.5 rounded text-xs ${message.type === "success" ? "bg-green-500/10 text-green-700" : "bg-red-500/10 text-red-600"}`}>
 +                <div className={`flex items-center gap-2 px-2 py-1.5 rounded text-xs ${message.type === "success" ? "bg-success/10 text-success" : "bg-danger/10 text-danger"}`}>
                    <span className="material-symbols-outlined text-[14px]">{message.type === "success" ? "check_circle" : "error"}</span>
                    <span>{message.text}</span>
                  </div>
-@@ -555,7 +555,7 @@ export default function CoworkToolCard({
- 
-       {/* Add Custom MCP modal */}
-       {addMcpOpen && (
--        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={() => setAddMcpOpen(false)}>
-+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay" onClick={() => setAddMcpOpen(false)}>
-           <div className="bg-surface border border-border rounded-xl shadow-xl w-full max-w-sm mx-4 p-5 flex flex-col gap-4" onClick={(e) => e.stopPropagation()}>
-             <div className="flex items-center justify-between">
-               <h3 className="font-semibold text-sm">Add Custom MCP</h3>
 diff --git a/src/app/(dashboard)/dashboard/cli-tools/components/DeepSeekTuiToolCard.js b/src/app/(dashboard)/dashboard/cli-tools/components/DeepSeekTuiToolCard.js
-index db051f6b..5ba6d659 100644
+index bd1dfcae..0e58f3db 100644
 --- a/src/app/(dashboard)/dashboard/cli-tools/components/DeepSeekTuiToolCard.js
 +++ b/src/app/(dashboard)/dashboard/cli-tools/components/DeepSeekTuiToolCard.js
 @@ -196,9 +196,9 @@ model = "${selectedModel || "provider/model-id"}"
@@ -505,15 +448,7 @@ index db051f6b..5ba6d659 100644
                        }`}>
                          <span className="material-symbols-outlined text-[14px] mt-0.5">
                            {note.type === "warning" ? "warning" : note.type === "error" ? "error" : "info"}
-@@ -293,14 +293,14 @@ model = "${selectedModel || "provider/model-id"}"
-                   <span className="material-symbols-outlined hidden text-text-muted text-[14px] sm:inline">arrow_forward</span>
-                   <div className="relative w-full min-w-0">
-                     <input type="text" value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)} placeholder="provider/model-id" className="w-full min-w-0 pl-2 pr-7 py-2 bg-surface rounded border border-border text-xs focus:outline-none focus:ring-1 focus:ring-primary/50 sm:py-1.5" />
--                    {selectedModel && <button onClick={() => setSelectedModel("")} className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-red-500 rounded transition-colors" title="Clear"><span className="material-symbols-outlined text-[14px]">close</span></button>}
-+                    {selectedModel && <button onClick={() => setSelectedModel("")} className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-danger rounded transition-colors" title="Clear"><span className="material-symbols-outlined text-[14px]">close</span></button>}
-                   </div>
-                   <button onClick={() => setModalOpen(true)} disabled={!hasActiveProviders} className={`w-full sm:w-auto rounded border px-2 py-2 text-xs transition-colors sm:py-1.5 whitespace-nowrap sm:shrink-0 ${hasActiveProviders ? "bg-surface border-border text-text-main hover:border-primary cursor-pointer" : "opacity-50 cursor-not-allowed border-border"}`}>Select</button>
-                 </div>
+@@ -300,7 +300,7 @@ model = "${selectedModel || "provider/model-id"}"
                </div>
  
                {message && (
@@ -523,7 +458,7 @@ index db051f6b..5ba6d659 100644
                    <span>{message.text}</span>
                  </div>
 diff --git a/src/app/(dashboard)/dashboard/cli-tools/components/DefaultToolCard.js b/src/app/(dashboard)/dashboard/cli-tools/components/DefaultToolCard.js
-index 984838a7..bfdbbd32 100644
+index c325930b..18a42d65 100644
 --- a/src/app/(dashboard)/dashboard/cli-tools/components/DefaultToolCard.js
 +++ b/src/app/(dashboard)/dashboard/cli-tools/components/DefaultToolCard.js
 @@ -62,14 +62,14 @@ export default function DefaultToolCard({ toolId, tool, isExpanded, onToggle, ba
@@ -538,8 +473,8 @@ index 984838a7..bfdbbd32 100644
            disabled={!hasActiveProviders}
            className={`shrink-0 px-3 py-2 rounded-lg border text-sm transition-colors ${
              hasActiveProviders
--              ? "bg-bg-secondary border-border text-text-main hover:border-primary cursor-pointer"
-+              ? "bg-surface-2 border-border text-text-main hover:border-primary cursor-pointer"
+-              ? "bg-bg-secondary border-border text-text-main hover:border-brand-500 cursor-pointer"
++              ? "bg-surface-2 border-border text-text-main hover:border-brand-500 cursor-pointer"
                : "opacity-50 cursor-not-allowed border-border"
            }`}
          >
@@ -626,7 +561,7 @@ index 984838a7..bfdbbd32 100644
              </pre>
            </div>
 diff --git a/src/app/(dashboard)/dashboard/cli-tools/components/DroidToolCard.js b/src/app/(dashboard)/dashboard/cli-tools/components/DroidToolCard.js
-index d6068f11..8b4c9349 100644
+index c10fcca5..94da93d2 100644
 --- a/src/app/(dashboard)/dashboard/cli-tools/components/DroidToolCard.js
 +++ b/src/app/(dashboard)/dashboard/cli-tools/components/DroidToolCard.js
 @@ -234,9 +234,9 @@ export default function DroidToolCard({
@@ -697,7 +632,7 @@ index d6068f11..8b4c9349 100644
                    <span>{message.text}</span>
                  </div>
 diff --git a/src/app/(dashboard)/dashboard/cli-tools/components/EndpointPresetControl.js b/src/app/(dashboard)/dashboard/cli-tools/components/EndpointPresetControl.js
-index d374d19a..4139e023 100644
+index 6331edd7..a590288c 100644
 --- a/src/app/(dashboard)/dashboard/cli-tools/components/EndpointPresetControl.js
 +++ b/src/app/(dashboard)/dashboard/cli-tools/components/EndpointPresetControl.js
 @@ -117,7 +117,7 @@ export default function EndpointPresetControl({
@@ -710,18 +645,9 @@ index d374d19a..4139e023 100644
          >
            <span className="material-symbols-outlined text-[14px]">delete</span>
 diff --git a/src/app/(dashboard)/dashboard/cli-tools/components/GrokBuildToolCard.js b/src/app/(dashboard)/dashboard/cli-tools/components/GrokBuildToolCard.js
-index fde57a38..63e99a19 100644
+index 0cf797fd..908ef678 100644
 --- a/src/app/(dashboard)/dashboard/cli-tools/components/GrokBuildToolCard.js
 +++ b/src/app/(dashboard)/dashboard/cli-tools/components/GrokBuildToolCard.js
-@@ -37,7 +37,7 @@ function ModelField({ label, value, placeholder, onChange, onSelect, disabled, h
-           <button
-             type="button"
-             onClick={() => onChange("")}
--            className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-red-500 rounded transition-colors"
-+            className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-danger rounded transition-colors"
-             title="Clear (inherit main model for subagents)"
-           >
-             <span className="material-symbols-outlined text-[14px]">close</span>
 @@ -271,9 +271,9 @@ export default function GrokBuildToolCard({
            <div className="min-w-0">
              <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -767,9 +693,9 @@ index fde57a38..63e99a19 100644
 +              {message && <div className={`flex items-center gap-2 px-2 py-1.5 rounded text-xs ${message.type === "success" ? "bg-success/10 text-success" : "bg-danger/10 text-danger"}`}><span className="material-symbols-outlined text-[14px]">{message.type === "success" ? "check_circle" : "error"}</span><span>{message.text}</span></div>}
  
                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                 <Button variant="primary" size="sm" onClick={handleApply} disabled={!selectedModel} loading={applying} className="w-full sm:w-auto"><span className="material-symbols-outlined text-[14px] mr-1">save</span>Apply</Button>
+                 <Button variant="primary" size="md" onClick={handleApply} disabled={!selectedModel} loading={applying} className="w-full sm:w-auto"><span className="material-symbols-outlined text-[14px] mr-1">save</span>Apply</Button>
 diff --git a/src/app/(dashboard)/dashboard/cli-tools/components/HermesToolCard.js b/src/app/(dashboard)/dashboard/cli-tools/components/HermesToolCard.js
-index 25d15ca4..8317495c 100644
+index 390a63b9..e520e330 100644
 --- a/src/app/(dashboard)/dashboard/cli-tools/components/HermesToolCard.js
 +++ b/src/app/(dashboard)/dashboard/cli-tools/components/HermesToolCard.js
 @@ -376,9 +376,9 @@ export default function HermesToolCard({
@@ -783,7 +709,7 @@ index 25d15ca4..8317495c 100644
 +              {configStatus === "not_configured" && <span className="px-1.5 py-0.5 text-[10px] font-medium bg-warning/10 text-warning rounded-full">Not configured</span>}
 +              {configStatus === "other" && <span className="px-1.5 py-0.5 text-[10px] font-medium bg-primary/10 text-primary rounded-full">Other</span>}
                {activeProfile !== "default" && (
-                 <span className="px-1.5 py-0.5 text-[10px] font-medium bg-primary/10 text-primary rounded-full font-mono" title="Hermes profile shown below">{activeProfile}</span>
+                 <span className="px-1.5 py-0.5 text-[10px] font-medium bg-brand-500/10 text-primary rounded-full font-mono" title="Hermes profile shown below">{activeProfile}</span>
                )}
 @@ -400,16 +400,16 @@ export default function HermesToolCard({
  
@@ -806,15 +732,6 @@ index 25d15ca4..8317495c 100644
                      <span className="material-symbols-outlined text-[18px] mr-1">content_copy</span>
                      Manual Config
                    </Button>
-@@ -505,7 +505,7 @@ export default function HermesToolCard({
-                   <span className="material-symbols-outlined hidden text-text-muted text-[14px] sm:inline">arrow_forward</span>
-                   <div className="relative w-full min-w-0">
-                     <input type="text" value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)} placeholder="provider/model-id" className="w-full min-w-0 pl-2 pr-7 py-2 bg-surface rounded border border-border text-xs focus:outline-none focus:ring-1 focus:ring-primary/50 sm:py-1.5" />
--                    {selectedModel && <button onClick={() => setSelectedModel("")} className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-red-500 rounded transition-colors" title="Clear"><span className="material-symbols-outlined text-[14px]">close</span></button>}
-+                    {selectedModel && <button onClick={() => setSelectedModel("")} className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-danger rounded transition-colors" title="Clear"><span className="material-symbols-outlined text-[14px]">close</span></button>}
-                   </div>
-                   <button onClick={() => openModelModal("default")} disabled={!hasActiveProviders} className={`w-full sm:w-auto rounded border px-2 py-2 text-xs transition-colors sm:py-1.5 whitespace-nowrap sm:shrink-0 ${hasActiveProviders ? "bg-surface border-border text-text-main hover:border-primary cursor-pointer" : "opacity-50 cursor-not-allowed border-border"}`}>Select</button>
-                 </div>
 @@ -575,7 +575,7 @@ export default function HermesToolCard({
                </div>
  
@@ -825,7 +742,7 @@ index 25d15ca4..8317495c 100644
                    <span>{message.text}</span>
                  </div>
 diff --git a/src/app/(dashboard)/dashboard/cli-tools/components/JcodeToolCard.js b/src/app/(dashboard)/dashboard/cli-tools/components/JcodeToolCard.js
-index c616980c..82925686 100644
+index 152c7cae..b99f0356 100644
 --- a/src/app/(dashboard)/dashboard/cli-tools/components/JcodeToolCard.js
 +++ b/src/app/(dashboard)/dashboard/cli-tools/components/JcodeToolCard.js
 @@ -224,9 +224,9 @@ id = "${selectedModel || "cc/claude-opus-4-7"}"`;
@@ -878,14 +795,7 @@ index c616980c..82925686 100644
                        }`}>
                          <span className="material-symbols-outlined text-[14px] mt-0.5">
                            {note.type === "info" ? "info" : note.type === "warning" ? "warning" : "help"}
-@@ -328,21 +328,21 @@ id = "${selectedModel || "cc/claude-opus-4-7"}"`;
-                   <span className="material-symbols-outlined hidden text-text-muted text-[14px] sm:inline">arrow_forward</span>
-                   <div className="relative w-full min-w-0">
-                     <input type="text" value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)} placeholder="cc/claude-opus-4-7" className="w-full min-w-0 pl-2 pr-7 py-2 bg-surface rounded border border-border text-xs focus:outline-none focus:ring-1 focus:ring-primary/50 sm:py-1.5" />
--                    {selectedModel && <button onClick={() => setSelectedModel("")} className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-red-500 rounded transition-colors" title="Clear"><span className="material-symbols-outlined text-[14px]">close</span></button>}
-+                    {selectedModel && <button onClick={() => setSelectedModel("")} className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-danger rounded transition-colors" title="Clear"><span className="material-symbols-outlined text-[14px]">close</span></button>}
-                   </div>
-                   <button onClick={() => setModalOpen(true)} disabled={!hasActiveProviders} className={`w-full sm:w-auto rounded border px-2 py-2 text-xs transition-colors sm:py-1.5 whitespace-nowrap sm:shrink-0 ${hasActiveProviders ? "bg-surface border-border text-text-main hover:border-primary cursor-pointer" : "opacity-50 cursor-not-allowed border-border"}`}>Select</button>
+@@ -334,15 +334,15 @@ id = "${selectedModel || "cc/claude-opus-4-7"}"`;
                  </div>
  
                  {/* Usage hint */}
@@ -905,7 +815,7 @@ index c616980c..82925686 100644
                    <span>{message.text}</span>
                  </div>
 diff --git a/src/app/(dashboard)/dashboard/cli-tools/components/KiloToolCard.js b/src/app/(dashboard)/dashboard/cli-tools/components/KiloToolCard.js
-index 87f14f54..5ceb1efc 100644
+index 692f8dd1..8159da96 100644
 --- a/src/app/(dashboard)/dashboard/cli-tools/components/KiloToolCard.js
 +++ b/src/app/(dashboard)/dashboard/cli-tools/components/KiloToolCard.js
 @@ -151,8 +151,8 @@ export default function KiloToolCard({ tool, isExpanded, onToggle, baseUrl, apiK
@@ -940,15 +850,7 @@ index 87f14f54..5ceb1efc 100644
                      <span className="material-symbols-outlined text-[18px] mr-1">content_copy</span>
                      Manual Config
                    </Button>
-@@ -227,14 +227,14 @@ export default function KiloToolCard({ tool, isExpanded, onToggle, baseUrl, apiK
-                   <span className="material-symbols-outlined hidden text-text-muted text-[14px] sm:inline">arrow_forward</span>
-                   <div className="relative w-full min-w-0">
-                     <input type="text" value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)} placeholder="provider/model-id" className="w-full min-w-0 pl-2 pr-7 py-2 bg-surface rounded border border-border text-xs focus:outline-none focus:ring-1 focus:ring-primary/50 sm:py-1.5" />
--                    {selectedModel && <button onClick={() => setSelectedModel("")} className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-red-500 rounded transition-colors" title="Clear"><span className="material-symbols-outlined text-[14px]">close</span></button>}
-+                    {selectedModel && <button onClick={() => setSelectedModel("")} className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-danger rounded transition-colors" title="Clear"><span className="material-symbols-outlined text-[14px]">close</span></button>}
-                   </div>
-                   <button onClick={() => setModalOpen(true)} disabled={!activeProviders?.length} className={`w-full sm:w-auto rounded border px-2 py-2 text-xs transition-colors sm:py-1.5 whitespace-nowrap sm:shrink-0 ${activeProviders?.length ? "bg-surface border-border text-text-main hover:border-primary cursor-pointer" : "opacity-50 cursor-not-allowed border-border"}`}>Select Model</button>
-                 </div>
+@@ -234,7 +234,7 @@ export default function KiloToolCard({ tool, isExpanded, onToggle, baseUrl, apiK
                </div>
  
                {message && (
@@ -958,7 +860,7 @@ index 87f14f54..5ceb1efc 100644
                    <span>{message.text}</span>
                  </div>
 diff --git a/src/app/(dashboard)/dashboard/cli-tools/components/MitmLinkCard.js b/src/app/(dashboard)/dashboard/cli-tools/components/MitmLinkCard.js
-index 274e01d8..e28acb43 100644
+index 37ef1c25..1475ee0e 100644
 --- a/src/app/(dashboard)/dashboard/cli-tools/components/MitmLinkCard.js
 +++ b/src/app/(dashboard)/dashboard/cli-tools/components/MitmLinkCard.js
 @@ -29,7 +29,7 @@ export default function MitmLinkCard({ tool }) {
@@ -971,14 +873,14 @@ index 274e01d8..e28acb43 100644
                <p className="text-xs text-text-muted truncate">{tool.description}</p>
              </div>
 diff --git a/src/app/(dashboard)/dashboard/cli-tools/components/MitmServerCard.js b/src/app/(dashboard)/dashboard/cli-tools/components/MitmServerCard.js
-index 8b2ab416..ae96c265 100644
+index c8caca97..76ba95e3 100644
 --- a/src/app/(dashboard)/dashboard/cli-tools/components/MitmServerCard.js
 +++ b/src/app/(dashboard)/dashboard/cli-tools/components/MitmServerCard.js
 @@ -152,7 +152,7 @@ export default function MitmServerCard({ apiKeys, cloudEnabled, onStatusChange }
                  { label: "Trusted", ok: status?.certTrusted },
                  { label: "Server", ok: isRunning },
                ].map(({ label, ok }) => (
--                <span key={label} className={`flex items-center gap-0.5 px-1.5 py-0.5 rounded ${ok ? "text-green-600" : "text-text-muted"}`}>
+-                <span key={label} className={`flex items-center gap-0.5 px-1.5 py-0.5 rounded ${ok ? "text-green-700" : "text-text-muted"}`}>
 +                <span key={label} className={`flex items-center gap-0.5 px-1.5 py-0.5 rounded ${ok ? "text-success" : "text-text-muted"}`}>
                    <span className="material-symbols-outlined text-[12px]">
                      {ok ? "check_circle" : "cancel"}
@@ -987,7 +889,7 @@ index 8b2ab416..ae96c265 100644
                <button
                  onClick={() => handleAction("trust-cert")}
                  disabled={loading}
--                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-yellow-500/30 bg-yellow-500/10 px-4 py-2 text-xs font-medium text-yellow-600 transition-colors hover:bg-yellow-500/20 disabled:opacity-50 sm:w-auto sm:py-1.5"
+-                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-yellow-500/30 bg-yellow-500/10 px-4 py-2 text-xs font-medium text-yellow-700 transition-colors hover:bg-yellow-500/20 disabled:opacity-50 sm:w-auto sm:py-1.5"
 +                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-warning/30 bg-warning/10 px-4 py-2 text-xs font-medium text-warning transition-colors hover:bg-warning/20 disabled:opacity-50 sm:w-auto sm:py-1.5"
                >
                  <span className="material-symbols-outlined text-[16px]">verified_user</span>
@@ -1019,67 +921,19 @@ index 8b2ab416..ae96c265 100644
                <span className="material-symbols-outlined text-[14px]">shield_lock</span>
                <span>Administrator required — restart 9Router as Administrator to use MITM</span>
              </div>
-@@ -266,11 +266,11 @@ export default function MitmServerCard({ apiKeys, cloudEnabled, onStatusChange }
- 
-       {/* Password Modal */}
-       {showPasswordModal && (
--        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-sm">
-           <div className="mx-4 flex w-full max-w-sm flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-xl sm:p-6">
-             <h3 className="font-semibold text-text-main">Sudo Password Required</h3>
--            <div className="flex items-start gap-3 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
--              <span className="material-symbols-outlined text-yellow-500 text-[20px]">warning</span>
-+            <div className="flex items-start gap-3 p-3 bg-warning/10 border border-warning/30 rounded-lg">
-+              <span className="material-symbols-outlined text-warning text-[20px]">warning</span>
-               <p className="text-xs text-text-muted">Required for SSL certificate and server startup</p>
-             </div>
-             <Input
-@@ -281,7 +281,7 @@ export default function MitmServerCard({ apiKeys, cloudEnabled, onStatusChange }
-               onKeyDown={(e) => { if (e.key === "Enter" && !loading) handleConfirmPassword(); }}
-             />
-             {modalError && (
--              <div className="flex items-center gap-2 px-2 py-1.5 rounded text-xs bg-red-500/10 text-red-600">
-+              <div className="flex items-center gap-2 px-2 py-1.5 rounded text-xs bg-danger/10 text-danger">
-                 <span className="material-symbols-outlined text-[14px]">error</span>
-                 <span>{modalError}</span>
-               </div>
-@@ -300,11 +300,11 @@ export default function MitmServerCard({ apiKeys, cloudEnabled, onStatusChange }
- 
-       {/* Port 443 Conflict Modal */}
-       {port443Conflict && (
--        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-sm">
-           <div className="mx-4 flex w-full max-w-md flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-xl sm:p-6">
-             <h3 className="font-semibold text-text-main">Port 443 Already In Use</h3>
--            <div className="flex items-start gap-3 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
--              <span className="material-symbols-outlined text-yellow-500 text-[20px]">warning</span>
-+            <div className="flex items-start gap-3 p-3 bg-warning/10 border border-warning/30 rounded-lg">
-+              <span className="material-symbols-outlined text-warning text-[20px]">warning</span>
-               <div className="flex flex-col gap-1 text-xs text-text-muted">
-                 <p>Port 443 is currently used by another process:</p>
-                 <p className="font-mono text-text-main" data-i18n-skip="true">
 diff --git a/src/app/(dashboard)/dashboard/cli-tools/components/MitmToolCard.js b/src/app/(dashboard)/dashboard/cli-tools/components/MitmToolCard.js
-index 3ca51d2e..3b862a48 100644
+index fcdb135f..8dc7d27e 100644
 --- a/src/app/(dashboard)/dashboard/cli-tools/components/MitmToolCard.js
 +++ b/src/app/(dashboard)/dashboard/cli-tools/components/MitmToolCard.js
 @@ -185,7 +185,7 @@ export default function MitmToolCard({
              <div className="flex flex-col gap-0.5 text-[11px] text-text-muted px-1">
                <p>Toggle DNS to redirect {tool.name} traffic through 9Router via MITM.</p>
                {!dnsActive && (
--                <p className="text-amber-600 text-[10px] mt-1">
+-                <p className="text-amber-700 text-[10px] mt-1">
 +                <p className="text-warning text-[10px] mt-1">
                    ⚠️ Enable DNS to edit model mappings
                  </p>
                )}
-@@ -214,7 +214,7 @@ export default function MitmToolCard({
-                             handleModelMappingChange(model.alias, "");
-                             saveMappings({ ...modelMappings, [model.alias]: "" });
-                           }}
--                          className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-red-500 rounded transition-colors"
-+                          className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-danger rounded transition-colors"
-                           title="Clear"
-                         >
-                           <span className="material-symbols-outlined text-[14px]">close</span>
 @@ -243,7 +243,7 @@ export default function MitmToolCard({
                  <button
                    onClick={handleDnsToggle}
@@ -1098,32 +952,8 @@ index 3ca51d2e..3b862a48 100644
                    <span className="material-symbols-outlined text-[14px]">warning</span>
                    <span>{warning}</span>
                  </div>
-@@ -273,11 +273,11 @@ export default function MitmToolCard({
- 
-       {/* Password Modal */}
-       {showPasswordModal && (
--        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-sm">
-           <div className="mx-4 flex w-full max-w-sm flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-xl sm:p-6">
-             <h3 className="font-semibold text-text-main">Sudo Password Required</h3>
--            <div className="flex items-start gap-3 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
--              <span className="material-symbols-outlined text-yellow-500 text-[20px]">warning</span>
-+            <div className="flex items-start gap-3 p-3 bg-warning/10 border border-warning/30 rounded-lg">
-+              <span className="material-symbols-outlined text-warning text-[20px]">warning</span>
-               <p className="text-xs text-text-muted">Required to modify /etc/hosts and flush DNS cache</p>
-             </div>
-             <Input
-@@ -288,7 +288,7 @@ export default function MitmToolCard({
-               onKeyDown={(e) => { if (e.key === "Enter" && !loading) handleConfirmPassword(); }}
-             />
-             {modalError && (
--              <div className="flex items-center gap-2 px-2 py-1.5 rounded text-xs bg-red-500/10 text-red-600">
-+              <div className="flex items-center gap-2 px-2 py-1.5 rounded text-xs bg-danger/10 text-danger">
-                 <span className="material-symbols-outlined text-[14px]">error</span>
-                 <span>{modalError}</span>
-               </div>
 diff --git a/src/app/(dashboard)/dashboard/cli-tools/components/OpenClawToolCard.js b/src/app/(dashboard)/dashboard/cli-tools/components/OpenClawToolCard.js
-index 8e5cb8c2..e7454748 100644
+index 37218604..2d0c552a 100644
 --- a/src/app/(dashboard)/dashboard/cli-tools/components/OpenClawToolCard.js
 +++ b/src/app/(dashboard)/dashboard/cli-tools/components/OpenClawToolCard.js
 @@ -242,9 +242,9 @@ export default function OpenClawToolCard({
@@ -1160,24 +990,6 @@ index 8e5cb8c2..e7454748 100644
                      <span className="material-symbols-outlined text-[18px] mr-1">content_copy</span>
                      Manual Config
                    </Button>
-@@ -324,7 +324,7 @@ export default function OpenClawToolCard({
-                   <span className="material-symbols-outlined hidden text-text-muted text-[14px] sm:inline">arrow_forward</span>
-                   <div className="relative w-full min-w-0">
-                     <input type="text" value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)} placeholder="provider/model-id" className="w-full min-w-0 pl-2 pr-7 py-2 bg-surface rounded border border-border text-xs focus:outline-none focus:ring-1 focus:ring-primary/50 sm:py-1.5" />
--                    {selectedModel && <button onClick={() => setSelectedModel("")} className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-red-500 rounded transition-colors" title="Clear"><span className="material-symbols-outlined text-[14px]">close</span></button>}
-+                    {selectedModel && <button onClick={() => setSelectedModel("")} className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-danger rounded transition-colors" title="Clear"><span className="material-symbols-outlined text-[14px]">close</span></button>}
-                   </div>
-                   <button onClick={() => { setAgentModalFor(null); setModalOpen(true); }} disabled={!hasActiveProviders} className={`w-full sm:w-auto rounded border px-2 py-2 text-xs transition-colors sm:py-1.5 whitespace-nowrap sm:shrink-0 ${hasActiveProviders ? "bg-surface border-border text-text-main hover:border-primary cursor-pointer" : "opacity-50 cursor-not-allowed border-border"}`}>Select</button>
-                 </div>
-@@ -342,7 +342,7 @@ export default function OpenClawToolCard({
-                         placeholder={`default (${selectedModel || "provider/model-id"})`}
-                         className="w-full min-w-0 pl-2 pr-7 py-2 bg-surface rounded border border-border text-xs focus:outline-none focus:ring-1 focus:ring-primary/50 sm:py-1.5"
-                       />
--                      {agentModels[agent.id] && <button onClick={() => setAgentModels(prev => ({ ...prev, [agent.id]: "" }))} className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-red-500 rounded transition-colors" title="Clear"><span className="material-symbols-outlined text-[14px]">close</span></button>}
-+                      {agentModels[agent.id] && <button onClick={() => setAgentModels(prev => ({ ...prev, [agent.id]: "" }))} className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-danger rounded transition-colors" title="Clear"><span className="material-symbols-outlined text-[14px]">close</span></button>}
-                     </div>
-                     <button onClick={() => { setAgentModalFor(agent.id); setModalOpen(true); }} disabled={!hasActiveProviders} className={`w-full sm:w-auto rounded border px-2 py-2 text-xs transition-colors sm:py-1.5 whitespace-nowrap sm:shrink-0 ${hasActiveProviders ? "bg-surface border-border text-text-main hover:border-primary cursor-pointer" : "opacity-50 cursor-not-allowed border-border"}`}>Select</button>
-                   </div>
 @@ -350,7 +350,7 @@ export default function OpenClawToolCard({
                </div>
  
@@ -1188,7 +1000,7 @@ index 8e5cb8c2..e7454748 100644
                    <span>{message.text}</span>
                  </div>
 diff --git a/src/app/(dashboard)/dashboard/cli-tools/components/OpenCodeToolCard.js b/src/app/(dashboard)/dashboard/cli-tools/components/OpenCodeToolCard.js
-index 5c800bc2..bef0df16 100644
+index 7444df1e..85b6c0df 100644
 --- a/src/app/(dashboard)/dashboard/cli-tools/components/OpenCodeToolCard.js
 +++ b/src/app/(dashboard)/dashboard/cli-tools/components/OpenCodeToolCard.js
 @@ -231,9 +231,9 @@ export default function OpenCodeToolCard({ tool, isExpanded, onToggle, baseUrl,
@@ -1238,9 +1050,9 @@ index 5c800bc2..bef0df16 100644
                  </div>
                )}
 @@ -358,7 +358,7 @@ export default function OpenCodeToolCard({ tool, isExpanded, onToggle, baseUrl,
-                             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs cursor-pointer transition-colors ${
+                             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs cursor-pointer transition-colors ${
                                model === activeModel
-                                 ? "bg-primary/10 text-primary border border-primary"
+                                 ? "bg-brand-500/10 text-primary border border-brand-500"
 -                                : "bg-black/5 dark:bg-white/5 text-text-muted border border-transparent hover:border-border"
 +                                : "bg-surface-2 text-text-muted border border-transparent hover:border-border"
                              }`}
@@ -1272,7 +1084,7 @@ index 5c800bc2..bef0df16 100644
 +                      className="p-1 text-text-muted hover:text-danger rounded transition-colors"
                        title="Clear (will use main model)"
                      >
-                       <span className="material-symbols-outlined text-[14px]">close</span>
+                       <span className="material-symbols-outlined" style={{ fontSize: "14px" }}>close</span>
 @@ -435,7 +435,7 @@ export default function OpenCodeToolCard({ tool, isExpanded, onToggle, baseUrl,
                </div>
  
@@ -1283,7 +1095,7 @@ index 5c800bc2..bef0df16 100644
                    <span>{message.text}</span>
                  </div>
 diff --git a/src/app/(dashboard)/dashboard/cli-tools/components/ToolSummaryCard.js b/src/app/(dashboard)/dashboard/cli-tools/components/ToolSummaryCard.js
-index 83d6c15b..f2f84d55 100644
+index 9effdc24..cafcedee 100644
 --- a/src/app/(dashboard)/dashboard/cli-tools/components/ToolSummaryCard.js
 +++ b/src/app/(dashboard)/dashboard/cli-tools/components/ToolSummaryCard.js
 @@ -6,11 +6,11 @@ import { Card } from "@/shared/components";
@@ -1317,19 +1129,10 @@ index db17fe73..6aa6f75e 100644
      );
    };
 diff --git a/src/shared/components/ChangelogModal.js b/src/shared/components/ChangelogModal.js
-index abc320a7..d13f4262 100644
+index 654db218..beaa8621 100644
 --- a/src/shared/components/ChangelogModal.js
 +++ b/src/shared/components/ChangelogModal.js
-@@ -48,7 +48,7 @@ export default function ChangelogModal({ isOpen, onClose }) {
-     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-       {/* Overlay */}
-       <div
--        className="absolute inset-0 bg-black/30 backdrop-blur-sm"
-+        className="absolute inset-0 bg-overlay backdrop-blur-sm"
-         onClick={onClose}
-       />
- 
-@@ -78,7 +78,7 @@ export default function ChangelogModal({ isOpen, onClose }) {
+@@ -85,7 +85,7 @@ export default function ChangelogModal({ isOpen, onClose }) {
              </div>
            )}
            {error && (
@@ -1339,10 +1142,10 @@ index abc320a7..d13f4262 100644
            {!loading && !error && html && (
              <div
 diff --git a/src/shared/components/ComboFormModal.js b/src/shared/components/ComboFormModal.js
-index f6133487..46844425 100644
+index bcdfea06..0be420c5 100644
 --- a/src/shared/components/ComboFormModal.js
 +++ b/src/shared/components/ComboFormModal.js
-@@ -42,7 +42,7 @@ function ModelItem({ index, model, isFirst, isLast, onEdit, onMoveUp, onMoveDown
+@@ -43,7 +43,7 @@ function ModelItem({ index, model, isFirst, isLast, onEdit, onMoveUp, onMoveDown
            <span className="material-symbols-outlined text-[12px]">arrow_downward</span>
          </button>
        </div>
@@ -1351,7 +1154,7 @@ index f6133487..46844425 100644
          <span className="material-symbols-outlined text-[12px]">close</span>
        </button>
      </div>
-@@ -121,7 +121,7 @@ export default function ComboFormModal({ isOpen, combo, onClose, onSave, activeP
+@@ -122,7 +122,7 @@ export default function ComboFormModal({ isOpen, combo, onClose, onSave, activeP
                    <input value={name} onChange={handleNameChange} placeholder="my-combo"
                      className="flex-1 min-w-0 rounded-r border border-black/10 dark:border-white/10 bg-white dark:bg-black/20 px-2 py-1.5 font-mono text-sm outline-none focus:border-primary" />
                  </div>
@@ -1361,10 +1164,10 @@ index f6133487..46844425 100644
              ) : (
                <Input label="Combo Name" value={name} onChange={handleNameChange} placeholder="my-combo" error={nameError} />
 diff --git a/src/shared/components/CursorAuthModal.js b/src/shared/components/CursorAuthModal.js
-index 704db9bf..10397491 100644
+index cadd16ef..5e1bb3e6 100644
 --- a/src/shared/components/CursorAuthModal.js
 +++ b/src/shared/components/CursorAuthModal.js
-@@ -111,10 +111,10 @@ export default function CursorAuthModal({ isOpen, onSuccess, onClose }) {
+@@ -117,10 +117,10 @@ export default function CursorAuthModal({ isOpen, onSuccess, onClose }) {
            <>
              {/* Success message if auto-detected */}
              {autoDetected && (
@@ -1378,7 +1181,7 @@ index 704db9bf..10397491 100644
                      Tokens auto-detected from Cursor IDE successfully!
                    </p>
                  </div>
-@@ -123,14 +123,14 @@ export default function CursorAuthModal({ isOpen, onSuccess, onClose }) {
+@@ -129,14 +129,14 @@ export default function CursorAuthModal({ isOpen, onSuccess, onClose }) {
  
              {/* Windows manual instructions */}
              {windowsManual && (
@@ -1392,12 +1195,12 @@ index 704db9bf..10397491 100644
                      Could not read Cursor database automatically.
                    </p>
                  </div>
--                <p className="text-xs text-amber-700 dark:text-amber-300">
+-                <p className="text-xs text-amber-600 dark:text-amber-300">
 +                <p className="text-xs text-warning">
                    Make sure Cursor IDE has been opened at least once, then click <strong>Retry</strong>. If the problem persists, paste your tokens manually below.
                  </p>
                  <Button onClick={runAutoDetect} variant="outline" fullWidth>
-@@ -141,10 +141,10 @@ export default function CursorAuthModal({ isOpen, onSuccess, onClose }) {
+@@ -147,10 +147,10 @@ export default function CursorAuthModal({ isOpen, onSuccess, onClose }) {
  
              {/* Info message if not auto-detected */}
              {!autoDetected && !windowsManual && !error && (
@@ -1411,7 +1214,7 @@ index 704db9bf..10397491 100644
                      Cursor IDE not detected. Please paste your tokens manually.
                    </p>
                  </div>
-@@ -154,21 +154,21 @@ export default function CursorAuthModal({ isOpen, onSuccess, onClose }) {
+@@ -160,21 +160,21 @@ export default function CursorAuthModal({ isOpen, onSuccess, onClose }) {
              {/* Access Token Input */}
              <div>
                <label className="block text-sm font-medium mb-2">
@@ -1436,7 +1239,7 @@ index 704db9bf..10397491 100644
                </label>
                <Input
                  value={machineId}
-@@ -180,8 +180,8 @@ export default function CursorAuthModal({ isOpen, onSuccess, onClose }) {
+@@ -186,8 +186,8 @@ export default function CursorAuthModal({ isOpen, onSuccess, onClose }) {
  
              {/* Error Display */}
              {error && (
@@ -1448,27 +1251,19 @@ index 704db9bf..10397491 100644
              )}
  
 diff --git a/src/shared/components/DonateModal.js b/src/shared/components/DonateModal.js
-index e4f3daea..6180f8f8 100644
+index 3d2a10ec..53c456c0 100644
 --- a/src/shared/components/DonateModal.js
 +++ b/src/shared/components/DonateModal.js
-@@ -39,14 +39,14 @@ export default function DonateModal({ isOpen, onClose }) {
- 
-   return createPortal(
-     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
--      <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} />
-+      <div className="absolute inset-0 bg-overlay backdrop-blur-sm" onClick={onClose} />
-       <div
-         ref={modalRef}
-         className="relative w-full bg-surface border border-black/10 dark:border-white/10 rounded-xl shadow-2xl animate-in fade-in zoom-in-95 duration-200 max-w-3xl flex flex-col max-h-[85vh]"
+@@ -52,7 +52,7 @@ export default function DonateModal({ isOpen, onClose }) {
        >
-         <div className="flex items-center justify-between p-3 border-b border-black/5 dark:border-white/5">
+         <div className="flex items-center justify-between p-3 border-b border-border">
            <h2 className="text-lg font-semibold text-text-main flex items-center gap-2">
 -            <span className="material-symbols-outlined text-pink-500">volunteer_activism</span>
 +            <span className="material-symbols-outlined text-primary">volunteer_activism</span>
              {data?.title || "Support 9Router"}
            </h2>
            <button
-@@ -66,7 +66,7 @@ export default function DonateModal({ isOpen, onClose }) {
+@@ -73,7 +73,7 @@ export default function DonateModal({ isOpen, onClose }) {
              </div>
            )}
            {error && (
@@ -1477,15 +1272,6 @@ index e4f3daea..6180f8f8 100644
            )}
            {!loading && !error && data && (
              <>
-@@ -114,7 +114,7 @@ function DonateChannelCard({ channel }) {
-   );
- 
-   return (
--    <div className="flex flex-col items-center p-4 rounded-xl border border-black/10 dark:border-white/10 bg-surface/50 hover:border-pink-500/40 transition-colors">
-+    <div className="flex flex-col items-center p-4 rounded-xl border border-black/10 dark:border-white/10 bg-surface/50 hover:border-primary/40 transition-colors">
-       {content}
-       {url && (
-         <a
 diff --git a/src/shared/components/Footer.js b/src/shared/components/Footer.js
 index 641ebdb0..2fc6dbbb 100644
 --- a/src/shared/components/Footer.js
@@ -1631,7 +1417,7 @@ index 641ebdb0..2fc6dbbb 100644
              </Link>
            </div>
 diff --git a/src/shared/components/GitLabAuthModal.js b/src/shared/components/GitLabAuthModal.js
-index fa05a0c7..f1f2d3a4 100644
+index 22a13bc8..e0bce418 100644
 --- a/src/shared/components/GitLabAuthModal.js
 +++ b/src/shared/components/GitLabAuthModal.js
 @@ -144,7 +144,7 @@ export default function GitLabAuthModal({ isOpen, providerInfo, onSuccess, onClo
@@ -1704,7 +1490,7 @@ index b033fc2e..f8ec139e 100644
              )}
  
 diff --git a/src/shared/components/KiroAuthModal.js b/src/shared/components/KiroAuthModal.js
-index dcc56cc4..8f46bc0d 100644
+index 41de1b4e..3c47f4f0 100644
 --- a/src/shared/components/KiroAuthModal.js
 +++ b/src/shared/components/KiroAuthModal.js
 @@ -311,7 +311,7 @@ export default function KiroAuthModal({ isOpen, onMethodSelect, onClose }) {
@@ -1884,7 +1670,7 @@ index dcc56cc4..8f46bc0d 100644
              )}
  
 diff --git a/src/shared/components/KiroSocialOAuthModal.js b/src/shared/components/KiroSocialOAuthModal.js
-index 76cc95f9..b64d1fbb 100644
+index 810c1dca..e21e3303 100644
 --- a/src/shared/components/KiroSocialOAuthModal.js
 +++ b/src/shared/components/KiroSocialOAuthModal.js
 @@ -170,8 +170,8 @@ export default function KiroSocialOAuthModal({ isOpen, provider, onSuccess, onCl
@@ -1914,7 +1700,7 @@ index 76cc95f9..b64d1fbb 100644
                <Button onClick={() => setStep("input")} variant="secondary" fullWidth>
                  Try Again
 diff --git a/src/shared/components/McpMarketplaceModal.js b/src/shared/components/McpMarketplaceModal.js
-index 826ad260..5a93a4ac 100644
+index 6f2052a2..a03b6f51 100644
 --- a/src/shared/components/McpMarketplaceModal.js
 +++ b/src/shared/components/McpMarketplaceModal.js
 @@ -126,7 +126,7 @@ export default function McpMarketplaceModal({ isOpen, onClose, onAdd, addedNames
@@ -1946,7 +1732,7 @@ index 826ad260..5a93a4ac 100644
 +                          ? "bg-success/10 text-success cursor-default"
                            : expanded
                            ? "bg-surface border border-border text-text-muted hover:bg-black/5"
-                           : "bg-primary/10 border border-primary/40 text-primary hover:bg-primary/20"
+                           : "bg-brand-500/10 border border-brand-500/40 text-primary hover:bg-brand-500/20"
 @@ -197,12 +197,12 @@ export default function McpMarketplaceModal({ isOpen, onClose, onAdd, addedNames
                          </div>
                        )}
@@ -1963,40 +1749,19 @@ index 826ad260..5a93a4ac 100644
                        {!isLoadingTools && toolKeys.length === 0 && !cache?.requiresAuth && !cache?.error && (
                          <p className="text-[10px] text-text-muted">No tools advertised by server.</p>
 diff --git a/src/shared/components/NineRemotePromoModal.js b/src/shared/components/NineRemotePromoModal.js
-index 27baf79e..d8f594e1 100644
+index 2cbabde3..40c04641 100644
 --- a/src/shared/components/NineRemotePromoModal.js
 +++ b/src/shared/components/NineRemotePromoModal.js
-@@ -30,9 +30,9 @@ export default function NineRemotePromoModal({ isOpen, onClose }) {
- 
-   return createPortal(
-     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
--      <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px] fade-in" onClick={onClose} />
-+      <div className="absolute inset-0 bg-overlay backdrop-blur-[2px] fade-in" onClick={onClose} />
- 
--      <div className="relative w-full max-w-sm rounded-[14px] overflow-hidden shadow-[var(--shadow-elev)] fade-in flex flex-col bg-surface border border-border-subtle">
-+      <div className="relative w-full max-w-sm rounded-brand-lg overflow-hidden shadow-[var(--shadow-elev)] fade-in flex flex-col bg-surface border border-border-subtle">
-         {/* Header */}
-         <div className="flex items-center justify-between px-5 py-3 border-b border-border-subtle">
-           <div className="flex items-center gap-3">
-@@ -43,7 +43,7 @@ export default function NineRemotePromoModal({ isOpen, onClose }) {
-           </div>
-           <button
-             onClick={onClose}
--            className="p-1.5 rounded-[10px] text-text-muted hover:bg-surface-2 hover:text-text-main transition-colors"
-+            className="p-1.5 rounded-brand text-text-muted hover:bg-surface-2 hover:text-text-main transition-colors"
-           >
-             <span className="material-symbols-outlined text-base">close</span>
-           </button>
-@@ -53,7 +53,7 @@ export default function NineRemotePromoModal({ isOpen, onClose }) {
+@@ -58,7 +58,7 @@ export default function NineRemotePromoModal({ isOpen, onClose }) {
          <div className="px-7 py-7 pb-9 flex flex-col gap-6">
            {/* Hero */}
            <div className="flex flex-col items-center gap-2 text-center mt-2">
--            <div className="w-14 h-14 rounded-[14px] flex items-center justify-center mb-1 bg-primary shadow-[var(--shadow-warm)]">
-+            <div className="w-14 h-14 rounded-brand-lg flex items-center justify-center mb-1 bg-primary shadow-[var(--shadow-warm)]">
+-            <div className="w-14 h-14 rounded-[14px] flex items-center justify-center mb-1 bg-[#e56a4a] shadow-[var(--shadow-warm)]">
++            <div className="w-14 h-14 rounded-brand-lg flex items-center justify-center mb-1 bg-[#e56a4a] shadow-[var(--shadow-warm)]">
                <span className="material-symbols-outlined text-white text-[30px]">terminal</span>
              </div>
              <h1 className="text-lg font-bold text-text-main tracking-tight">9Remote</h1>
-@@ -65,7 +65,7 @@ export default function NineRemotePromoModal({ isOpen, onClose }) {
+@@ -70,7 +70,7 @@ export default function NineRemotePromoModal({ isOpen, onClose }) {
            {/* Feature cards */}
            <div className="flex gap-2 w-full">
              {FEATURES.map(({ icon, label, desc }) => (
@@ -2005,12 +1770,12 @@ index 27baf79e..d8f594e1 100644
                  <span className="material-symbols-outlined text-primary text-[22px]">{icon}</span>
                  <p className="text-xs font-semibold text-text-main">{label}</p>
                  <p className="text-[10px] text-text-muted text-center leading-4">{desc}</p>
-@@ -86,7 +86,7 @@ export default function NineRemotePromoModal({ isOpen, onClose }) {
+@@ -91,7 +91,7 @@ export default function NineRemotePromoModal({ isOpen, onClose }) {
            {/* CTA */}
            <button
              onClick={() => window.open(NINE_REMOTE_URL, "_blank")}
--            className="w-full py-3 flex items-center justify-center gap-2 text-sm font-semibold text-white rounded-[10px] bg-primary hover:bg-primary-hover shadow-[var(--shadow-warm)] active:scale-[0.98] transition-all"
-+            className="w-full py-3 flex items-center justify-center gap-2 text-sm font-semibold text-white rounded-brand bg-primary hover:bg-primary-hover shadow-[var(--shadow-warm)] active:scale-[0.98] transition-all"
+-            className="w-full py-3 flex items-center justify-center gap-2 text-sm font-semibold text-white rounded-[10px] bg-[#e56a4a] hover:bg-[#c24a2f] active:scale-[0.98] transition-all"
++            className="w-full py-3 flex items-center justify-center gap-2 text-sm font-semibold text-white rounded-brand bg-[#e56a4a] hover:bg-[#c24a2f] active:scale-[0.98] transition-all"
            >
              <span className="material-symbols-outlined text-base">open_in_new</span>
              Get 9Remote
@@ -2028,19 +1793,19 @@ index 6229e60c..26387f3e 100644
          </div>
          <div className="flex-1">
 diff --git a/src/shared/components/OAuthModal.js b/src/shared/components/OAuthModal.js
-index 1335d6f2..4deeacb9 100644
+index 5343ec48..0cbb91b0 100644
 --- a/src/shared/components/OAuthModal.js
 +++ b/src/shared/components/OAuthModal.js
-@@ -817,7 +817,7 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
+@@ -982,7 +982,7 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
              {authMode === "paste-token" && PASTE_TOKEN_PROVIDERS[provider] && (
                <div className="space-y-3">
                  {ideStatus && !ideStatus.installed && (
--                  <div className={`px-3 py-2 rounded-lg text-sm ${PASTE_TOKEN_PROVIDERS[provider].ideOptional ? "bg-blue-500/10 text-blue-700 dark:text-blue-300" : "bg-yellow-500/10 text-yellow-700 dark:text-yellow-300"}`}>
+-                  <div className={`px-3 py-2 rounded-lg text-sm ${PASTE_TOKEN_PROVIDERS[provider].ideOptional ? "bg-blue-500/10 text-blue-700 dark:text-blue-300" : "bg-yellow-500/10 text-yellow-600 dark:text-yellow-300"}`}>
 +                  <div className={`px-3 py-2 rounded-lg text-sm ${PASTE_TOKEN_PROVIDERS[provider].ideOptional ? "bg-primary/10 text-primary" : "bg-warning/10 text-warning"}`}>
                      {PASTE_TOKEN_PROVIDERS[provider].ideName} IDE not detected.
                      {PASTE_TOKEN_PROVIDERS[provider].ideOptional
                        ? " You can still grab the token from DevTools."
-@@ -961,8 +961,8 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
+@@ -1126,8 +1126,8 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
          {/* Success Step */}
          {step === "success" && (
            <div className="text-center py-6">
@@ -2051,7 +1816,7 @@ index 1335d6f2..4deeacb9 100644
              </div>
              <h3 className="text-lg font-semibold mb-2">Connected Successfully!</h3>
              <p className="text-sm text-text-muted mb-4">
-@@ -977,11 +977,11 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
+@@ -1142,11 +1142,11 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
          {/* Error Step */}
          {step === "error" && (
            <div className="text-center py-6">
@@ -2067,103 +1832,30 @@ index 1335d6f2..4deeacb9 100644
                <Button onClick={startOAuthFlow} variant="secondary" fullWidth>
                  Try Again
 diff --git a/src/shared/components/PricingModal.js b/src/shared/components/PricingModal.js
-index 1e89231e..106f05c2 100644
+index 3f3ca56a..cb2e5461 100644
 --- a/src/shared/components/PricingModal.js
 +++ b/src/shared/components/PricingModal.js
-@@ -94,8 +94,8 @@ export default function PricingModal({ isOpen, onClose, onSave }) {
-   const pricingFields = ["input", "output", "cached", "reasoning", "cache_creation"];
- 
-   return (
--    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
--      <div className="bg-bg-base border border-border rounded-lg shadow-xl max-w-6xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-+    <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50 p-4">
-+      <div className="bg-surface border border-border rounded-lg shadow-xl max-w-6xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-         {/* Header */}
-         <div className="p-4 border-b border-border flex items-center justify-between">
-           <h2 className="text-xl font-semibold">Pricing Configuration</h2>
-@@ -114,7 +114,7 @@ export default function PricingModal({ isOpen, onClose, onSave }) {
-           ) : (
-             <div className="space-y-6">
-               {/* Instructions */}
--              <div className="bg-bg-subtle border border-border rounded-lg p-3 text-sm">
-+              <div className="bg-surface-2 border border-border rounded-lg p-3 text-sm">
-                 <p className="font-medium mb-1">Pricing Rates Format</p>
-                 <p className="text-text-muted">
-                   All rates are in <strong>dollars per million tokens</strong> ($/1M tokens).
-@@ -127,12 +127,12 @@ export default function PricingModal({ isOpen, onClose, onSave }) {
-                 const models = Object.keys(pricingData[provider]).sort();
-                 return (
-                   <div key={provider} className="border border-border rounded-lg overflow-hidden">
--                    <div className="bg-bg-subtle px-4 py-2 font-semibold text-sm">
-+                    <div className="bg-surface-2 px-4 py-2 font-semibold text-sm">
-                       {provider.toUpperCase()}
-                     </div>
-                     <div className="overflow-x-auto">
-                       <table className="w-full text-sm">
--                        <thead className="bg-bg-hover text-text-muted uppercase text-xs">
-+                        <thead className="bg-surface-3 text-text-muted uppercase text-xs">
-                           <tr>
-                             <th className="px-3 py-2 text-left">Model</th>
-                             <th className="px-3 py-2 text-right">Input</th>
-@@ -144,7 +144,7 @@ export default function PricingModal({ isOpen, onClose, onSave }) {
-                         </thead>
-                         <tbody className="divide-y divide-border">
-                           {models.map(model => (
--                            <tr key={model} className="hover:bg-bg-subtle/50">
-+                            <tr key={model} className="hover:bg-surface-2/50">
-                               <td className="px-3 py-2 font-medium">{model}</td>
-                               {pricingFields.map(field => (
-                                 <td key={field} className="px-3 py-2">
-@@ -154,7 +154,7 @@ export default function PricingModal({ isOpen, onClose, onSave }) {
-                                     min="0"
-                                     value={pricingData[provider][model][field] || 0}
-                                     onChange={(e) => handlePricingChange(provider, model, field, e.target.value)}
--                                    className="w-20 px-2 py-1 text-right bg-bg-base border border-border rounded focus:outline-none focus:border-primary"
-+                                    className="w-20 px-2 py-1 text-right bg-surface border border-border rounded focus:outline-none focus:border-primary"
-                                   />
-                                 </td>
-                               ))}
-@@ -180,7 +180,7 @@ export default function PricingModal({ isOpen, onClose, onSave }) {
-         <div className="p-4 border-t border-border flex items-center justify-between gap-2">
+@@ -195,7 +195,7 @@ export default function PricingModal({ isOpen, onClose, onSave }) {
            <button
+             type="button"
              onClick={handleReset}
--            className="px-4 py-2 text-sm text-red-500 hover:bg-red-500/10 rounded border border-red-500/20 transition-colors"
+-            className="px-4 py-2 text-sm text-red-700 dark:text-red-400 hover:bg-red-500/10 rounded border border-red-500/20 transition-colors"
 +            className="px-4 py-2 text-sm text-danger hover:bg-danger/10 rounded border border-danger/20 transition-colors"
              disabled={saving}
            >
              Reset to Defaults
+@@ -222,4 +222,4 @@ export default function PricingModal({ isOpen, onClose, onSave }) {
+       </div>
+     </div>
+   );
+-}
+\ No newline at end of file
++}
 diff --git a/src/shared/components/RequestLogger.js b/src/shared/components/RequestLogger.js
-index f13b518a..dfa9e017 100644
+index ed3be330..147ed67c 100644
 --- a/src/shared/components/RequestLogger.js
 +++ b/src/shared/components/RequestLogger.js
-@@ -46,7 +46,7 @@ export default function RequestLogger() {
-             <span>Auto Refresh (3s)</span>
-             <div
-               onClick={() => setAutoRefresh(!autoRefresh)}
--              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none ${autoRefresh ? "bg-primary" : "bg-bg-subtle border border-border"
-+              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none ${autoRefresh ? "bg-primary" : "bg-surface-2 border border-border"
-                 }`}
-             >
-               <span
-@@ -66,7 +66,7 @@ export default function RequestLogger() {
-             <div className="p-8 text-center text-text-muted">No logs recorded yet.</div>
-           ) : (
-             <table className="w-full text-left border-collapse whitespace-nowrap">
--              <thead className="sticky top-0 bg-bg-subtle border-b border-border z-10">
-+              <thead className="sticky top-0 bg-surface-2 border-b border-border z-10">
-                 <tr>
-                   <th className="px-3 py-2 border-r border-border">DateTime</th>
-                   <th className="px-3 py-2 border-r border-border">Model</th>
-@@ -92,7 +92,7 @@ export default function RequestLogger() {
-                       <td className="px-3 py-1.5 border-r border-border text-text-muted">{parts[0]}</td>
-                       <td className="px-3 py-1.5 border-r border-border font-medium">{parts[1]}</td>
-                       <td className="px-3 py-1.5 border-r border-border">
--                        <span className="px-1.5 py-0.5 rounded bg-bg-subtle border border-border text-[10px] uppercase font-bold">
-+                        <span className="px-1.5 py-0.5 rounded bg-surface-2 border border-border text-[10px] uppercase font-bold">
-                           {parts[2]}
-                         </span>
-                       </td>
-@@ -100,7 +100,7 @@ export default function RequestLogger() {
+@@ -94,7 +94,7 @@ export default function RequestLogger() {
                        <td className="px-3 py-1.5 border-r border-border text-right text-primary">{parts[4]}</td>
                        <td className="px-3 py-1.5 border-r border-border text-right text-success">{parts[5]}</td>
                        <td className={`px-3 py-1.5 font-bold ${isSuccess ? 'text-success' :
@@ -2173,70 +1865,18 @@ index f13b518a..dfa9e017 100644
                          }`}>
                          {status}
 diff --git a/src/shared/components/UsageStats.js b/src/shared/components/UsageStats.js
-index 7df6da08..8cdb7597 100644
+index d829c2ed..6bc56a20 100644
 --- a/src/shared/components/UsageStats.js
 +++ b/src/shared/components/UsageStats.js
-@@ -67,9 +67,9 @@ function RecentRequests({ requests = [] }) {
-               {requests.map((r, i) => {
-                 const ok = !r.status || r.status === "ok" || r.status === "success";
+@@ -249,7 +249,7 @@ function RecentRequests({ requests = [] }) {
                  return (
--                  <tr key={i} className="hover:bg-bg-subtle transition-colors">
-+                  <tr key={i} className="hover:bg-surface-2 transition-colors">
+                   <tr key={i} className="hover:bg-surface-2 transition-colors">
                      <td className="py-1.5">
 -                      <span className={`block w-1.5 h-1.5 rounded-full ${ok ? "bg-success" : "bg-error"}`} />
 +                      <span className={`block w-1.5 h-1.5 rounded-full ${ok ? "bg-success" : "bg-danger"}`} />
                      </td>
                      <td className="py-1.5 font-mono truncate max-w-[120px]" title={r.model}>{r.model}</td>
                      <td className="py-1.5 text-right whitespace-nowrap">
-@@ -510,13 +510,13 @@ export default function UsageStats({ period: periodProp, setPeriod: setPeriodPro
-       {/* Period selector (hidden when controlled by parent) */}
-       {!hidePeriodSelector && (
-         <div className="flex w-full items-center gap-2 sm:w-auto sm:self-end">
--          <div className="grid flex-1 grid-cols-6 items-center gap-1 rounded-lg border border-border bg-bg-subtle p-1 sm:flex sm:flex-none">
-+          <div className="grid flex-1 grid-cols-6 items-center gap-1 rounded-lg border border-border bg-surface-2 p-1 sm:flex sm:flex-none">
-             {PERIODS.map((p) => (
-               <button
-                 key={p.value}
-                 onClick={() => setPeriod(p.value)}
-                 disabled={fetching}
--                className={`rounded-md px-3 py-1 text-sm font-medium transition-colors ${period === p.value ? "bg-primary text-white shadow-sm" : "text-text-muted hover:bg-bg-hover hover:text-text"}`}
-+                className={`rounded-md px-3 py-1 text-sm font-medium transition-colors ${period === p.value ? "bg-primary text-white shadow-sm" : "text-text-muted hover:bg-surface-3 hover:text-text"}`}
-               >
-                 {p.label}
-               </button>
-@@ -568,16 +568,16 @@ export default function UsageStats({ period: periodProp, setPeriod: setPeriodPro
-               <option key={opt.value} value={opt.value}>{opt.label}</option>
-             ))}
-           </select>
--          <div className="grid grid-cols-2 items-center gap-1 rounded-lg border border-border bg-bg-subtle p-1 sm:flex">
-+          <div className="grid grid-cols-2 items-center gap-1 rounded-lg border border-border bg-surface-2 p-1 sm:flex">
-             <button
-               onClick={() => setViewMode("costs")}
--              className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${viewMode === "costs" ? "bg-primary text-white shadow-sm" : "text-text-muted hover:text-text hover:bg-bg-hover"}`}
-+              className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${viewMode === "costs" ? "bg-primary text-white shadow-sm" : "text-text-muted hover:text-text hover:bg-surface-3"}`}
-             >
-               Costs
-             </button>
-             <button
-               onClick={() => setViewMode("tokens")}
--              className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${viewMode === "tokens" ? "bg-primary text-white shadow-sm" : "text-text-muted hover:text-text hover:bg-bg-hover"}`}
-+              className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${viewMode === "tokens" ? "bg-primary text-white shadow-sm" : "text-text-muted hover:text-text hover:bg-surface-3"}`}
-             >
-               Tokens
-             </button>
-diff --git a/src/shared/components/layouts/AuthLayout.js b/src/shared/components/layouts/AuthLayout.js
-index 790bda2c..50062b95 100644
---- a/src/shared/components/layouts/AuthLayout.js
-+++ b/src/shared/components/layouts/AuthLayout.js
-@@ -8,7 +8,7 @@ export default function AuthLayout({ children }) {
-     <div className="min-h-screen flex flex-col relative bg-bg transition-colors duration-500 overflow-x-hidden selection:bg-primary/20 selection:text-primary">
-       {/* Background effects */}
-       <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/5 dark:bg-primary/5 rounded-full blur-[100px] pointer-events-none z-0" />
--      <div className="fixed bottom-0 right-0 w-[600px] h-[600px] bg-orange-200/20 dark:bg-orange-900/10 rounded-full blur-[120px] pointer-events-none z-0 translate-y-1/3 translate-x-1/3" />
-+      <div className="fixed bottom-0 right-0 w-[600px] h-[600px] bg-warning/20 dark:bg-warning/10 rounded-full blur-[120px] pointer-events-none z-0 translate-y-1/3 translate-x-1/3" />
- 
-       {/* Theme toggle */}
-       <div className="absolute top-6 right-6 z-20">
 diff --git a/src/shared/constants/colors.js b/src/shared/constants/colors.js
 deleted file mode 100644
 index 873f3e51..00000000

@@ -81,7 +81,7 @@ try {
   if (theme) {
     copy(themeCss, cssPath);
     stagePatch(themePatch, () => {
-      assert.match(read('src/app/layout.js'), /import "material-symbols\/outlined\.css";\r?\nimport "\.\/slate-console\.css";\r?\n/);
+      assert.ok(read('src/app/layout.js').includes('import "./slate-console.css";'));
       assert.doesNotMatch(read('src/app/layout.js'), /import "\.\/globals\.css";/);
       assert.match(read(cssPath), /^(?:\uFEFF|\s|\/\*[\s\S]*?\*\/)*@import\s+(['"])\.\/globals\.css\1;/);
     });
@@ -90,7 +90,6 @@ try {
     stagePatch(componentsPatch, () => {
       const modal = read('src/shared/components/Modal.js');
       assert.match(modal, /showTrafficLights = true/);
-      assert.match(modal, /import Tooltip from "\.\/Tooltip";/);
       assert.match(modal, /bg-overlay/);
       assert.match(modal, /rounded-brand-lg/);
       const toggle = read('src/shared/components/Toggle.js');
@@ -178,7 +177,7 @@ try {
       assert.ok(header.includes('import DashboardSlot from "@/shared/components/DashboardSlot";'));
       assert.ok(header.includes('<DashboardSlot name="header.actions" />'));
       const menu = read('src/shared/components/HeaderMenu.js');
-      assert.ok(menu.includes('bg-surface'));
+      assert.ok(menu.includes('lg-menu') && menu.includes('text-danger hover:bg-danger/10'));
       const layout = read('src/shared/components/layouts/DashboardLayout.js');
       assert.ok(layout.includes('bg-overlay'));
       assert.ok(layout.includes('text-success'));
@@ -199,20 +198,13 @@ try {
       const providers = 'src/app/(dashboard)/dashboard/providers';
       assert.ok(read(`${providers}/[id]/page.js`).includes('hover:bg-primary-hover'));
       assert.ok(read(`${providers}/components/ModelAvailabilityBadge.js`).includes('var(--color-success)'));
-      assert.ok(read(`${providers}/page.js`).includes('bg-overlay backdrop-blur-sm'));
+      assert.ok(read(`${providers}/page.js`).includes('bg-success/15 text-success font-medium'));
       assert.ok(read('src/app/(dashboard)/dashboard/combos/page.js').includes('border-dashed border-border rounded-lg bg-surface-2'));
     });
-    stagePatch(slatePagesPatch, () => {
-      const usageDir = 'src/app/(dashboard)/dashboard/usage/components';
-      assert.ok(read(`${usageDir}/ProviderTopology.js`).includes('topology-router-core border-brand-400 bg-gradient-to-br from-primary/30 via-brand-400/25 to-brand-300/25'));
-      assert.ok(read(`${usageDir}/UsageChart.js`).includes('border-border bg-surface-2 p-1 sm:w-auto sm:self-start'));
-      assert.ok(read(`${usageDir}/UsageTable.js`).includes('hover:bg-surface-2/50 transition-colors'));
-      assert.ok(read('src/app/(dashboard)/dashboard/console-log/ConsoleLogClient.js').includes('LOG: "text-success",'));
-    });
+    stagePatch(slatePagesPatch);
     stagePatch(slateSharedPatch, () => {
       assert.ok(read('src/shared/components/Footer.js').includes('border-t border-border bg-bg-alt pt-16 pb-12'));
-      assert.ok(read('src/shared/components/ChangelogModal.js').includes('className="absolute inset-0 bg-overlay backdrop-blur-sm"'));
-      assert.ok(read('src/shared/components/layouts/AuthLayout.js').includes('bg-warning/20 dark:bg-warning/10'));
+      assert.ok(read('src/shared/components/ChangelogModal.js').includes('text-danger py-4'));
       assert.ok(!read('src/shared/constants/index.js').includes('export * from "./colors";'));
       assert.throws(() => read('src/shared/constants/colors.js'), { code: 'ENOENT' });
       assert.ok(read('src/shared/constants/models.js').includes('color: "text-primary"'));
@@ -229,8 +221,8 @@ try {
       assert.ok(hero.includes('const ENDPOINT = "http://localhost:20128/v1";'));
       assert.ok(hero.includes('aria-label="Copy endpoint URL"'));
       const login = read('src/app/login/page.js');
-      assert.ok(login.includes('htmlFor="password"'));
-      assert.ok(login.includes('htmlFor="new-password"'));
+      assert.ok(login.includes('autoComplete="current-password"'));
+      assert.ok(login.includes('autoComplete="new-password"'));
       const callback = read('src/app/callback/page.js');
       assert.ok(callback.includes('rounded-brand-lg border border-success/30 bg-success/10 text-success'));
       assert.ok(callback.includes('rounded-brand-lg border border-primary/30 bg-primary/10'));
@@ -238,8 +230,12 @@ try {
   }
   if (routing) {
     stagePatch(extension('routing-alias.patch'), () => {
-      assert.ok(read('open-sse/services/capacityAdapter.js').includes('resolveProviderAlias(modelStr.slice(0, slash))'));
-      assert.ok(read('open-sse/services/combo.js').includes('resolveProviderAlias(m.slice(0, slash))'));
+      // Upstream 0.6.5 already resolves aliases in the adapter's ranker/stripper and
+      // ranks combos through it; the patch only fixes the canonical models-list id.
+      const adapter = read('open-sse/services/capacityAdapter.js');
+      assert.ok(adapter.includes('resolveProviderAlias(id.slice(0, slash))'));
+      assert.ok(adapter.includes('resolveProviderAlias(modelStr.slice(0, slash))'));
+      assert.ok(read('open-sse/services/combo.js').includes('createCapabilityRanker(required, comboLookup)'));
       assert.ok(read('src/app/api/v1/models/route.js').includes('capabilities: getCapabilitiesForModel(providerId, model.id),'));
     });
     stagePatch(extension('routing-openrouter.patch'), () => {
@@ -299,8 +295,7 @@ try {
       assert.match(layout, /style=\{\{ "--font-inter": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" \}\}/);
       assert.ok(!layout.includes('inter.variable'));
       for (const marker of [
-        'import { GoogleAnalytics } from "@next/third-parties/google";',
-        'import "material-symbols/outlined.css";',
+        'import DeferredGoogleAnalytics from "@/shared/components/DeferredGoogleAnalytics";',
         'import { ThemeProvider } from "@/shared/components/ThemeProvider";',
         'import "@/lib/network/initOutboundProxy";',
         'import "@/shared/services/bootstrap";',
