@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
 const [commit, ...flags] = process.argv.slice(2);
-const known = ['--test', '--theme', '--components', '--usage', '--quotas', '--slots', '--shell', '--pages', '--routing', '--oauth', '--embeddings'];
-const usage = 'Usage: stage.mjs <commit> [--test] [--theme] [--components] [--usage] [--quotas] [--slots] [--shell] [--pages] [--routing] [--oauth] [--embeddings]';
+const known = ['--test', '--theme', '--components', '--usage', '--quotas', '--slots', '--shell', '--pages', '--routing', '--oauth', '--embeddings', '--production'];
+const usage = 'Usage: stage.mjs <commit> [--test] [--theme] [--components] [--usage] [--quotas] [--slots] [--shell] [--pages] [--routing] [--oauth] [--embeddings] [--production]';
 assert.match(commit ?? '', /^[a-f0-9]{40}$/, usage);
 assert.ok(flags.every(flag => known.includes(flag)) && new Set(flags).size === flags.length, usage);
 const test = flags.includes('--test');
@@ -21,6 +21,7 @@ const pages = flags.includes('--pages');
 const routing = flags.includes('--routing');
 const oauth = flags.includes('--oauth');
 const embeddings = flags.includes('--embeddings');
+const production = flags.includes('--production');
 assert.ok(!components || theme, '--components requires --theme');
 assert.ok(!usageFlag || (theme && components), '--usage requires --theme and --components');
 assert.ok(!quotas || (theme && components), '--quotas requires --theme and --components');
@@ -289,6 +290,58 @@ try {
       assert.match(env, /^# NINEROUTER_LLM_EMBEDDING_MODEL=/m);
     });
   }
+  if (production) {
+    stagePatch(extension('production.patch'), () => {
+      const layout = read('src/app/layout.js');
+      assert.doesNotMatch(layout, /next\/font\/google/);
+      assert.doesNotMatch(layout, /\bInter\b/);
+      assert.ok(layout.includes('className="font-sans antialiased"'));
+      assert.match(layout, /style=\{\{ "--font-inter": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" \}\}/);
+      assert.ok(!layout.includes('inter.variable'));
+      for (const marker of [
+        'import { GoogleAnalytics } from "@next/third-parties/google";',
+        'import "material-symbols/outlined.css";',
+        'import { ThemeProvider } from "@/shared/components/ThemeProvider";',
+        'import "@/lib/network/initOutboundProxy";',
+        'import "@/shared/services/bootstrap";',
+        'initConsoleLogCapture();',
+        'export const metadata = {',
+        'export const viewport = {',
+        'dangerouslySetInnerHTML',
+      ]) assert.ok(layout.includes(marker), `Layout is missing ${marker}`);
+      assert.match(layout, /import "\.\/(?:globals|slate-console)\.css";/);
+
+      const nextConfig = read('next.config.mjs');
+      assert.ok(nextConfig.includes('distDir: process.env.NEXT_DIST_DIR || (process.env.NODE_ENV === "development" ? ".next-dev" : ".next"),'));
+      assert.ok(nextConfig.includes('output: "standalone",'));
+      assert.ok(nextConfig.includes('outputFileTracingRoot: tracingRoot,'));
+
+      const server = read('custom-server.js');
+      assert.doesNotMatch(server, /backgroundRefreshStarted|startBackgroundTokenRefreshFromCustomServer|pathToFileURL|startBackgroundTokenRefresh/);
+      for (const marker of [
+        'const PEER_TOKEN = crypto.randomBytes(24).toString("hex");',
+        'process.env.NINEROUTER_PEER_TOKEN = PEER_TOKEN;',
+        'const isLoopbackProxy = socketIp === "127.0.0.1" || socketIp === "::1" || socketIp === "::ffff:127.0.0.1";',
+        'const ip = isLoopbackProxy && proxyIp ? proxyIp : socketIp;',
+        'req.headers["x-9r-real-ip"] = ip;',
+        'req.headers["x-9r-peer-token"] = PEER_TOKEN;',
+        'delete req.headers["x-forwarded-for"];',
+        'delete req.headers["x-9r-real-ip"];',
+        'if (require.main === module) {',
+      ]) assert.ok(server.includes(marker), `custom-server is missing ${marker}`);
+      assert.equal(server.match(/http\.createServer = /g)?.length, 1);
+      assert.doesNotMatch(server, /\.once\("listening"/);
+
+      const pkg = JSON.parse(read('package.json'));
+      assert.equal(pkg.scripts.build, 'next build --webpack');
+      assert.equal(pkg.scripts.postbuild, 'node scripts/copy-standalone-assets.mjs');
+      assert.equal(pkg.scripts.start, 'node custom-server.js --port 20127');
+      assert.ok(!Object.values(pkg.scripts).some(command => /\b(?:deploy|live)\b/i.test(command)));
+      assert.throws(() => read('scripts/build-production.mjs'), { code: 'ENOENT' });
+      assert.throws(() => read('scripts/start-standalone.mjs'), { code: 'ENOENT' });
+      assert.doesNotMatch(read('.gitignore'), /\.next-build|\.next-dev/);
+    });
+  }
   if (test) {
     const before = git('-C', dir, 'write-tree');
     for (const file of applied) {
@@ -322,6 +375,7 @@ try {
   if (routing) console.log('Routing translation verified');
   if (oauth) console.log('OAuth callback verified');
   if (embeddings) console.log('LLM embeddings verified');
+  if (production) console.log('Production build glue verified');
 } finally {
   if (test) git('worktree', 'remove', '--force', dir);
 }
