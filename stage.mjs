@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
 const [commit, ...flags] = process.argv.slice(2);
-const known = ['--test', '--theme', '--components', '--usage', '--quotas', '--slots', '--shell', '--routing'];
-const usage = 'Usage: stage.mjs <commit> [--test] [--theme] [--components] [--usage] [--quotas] [--slots] [--shell] [--routing]';
+const known = ['--test', '--theme', '--components', '--usage', '--quotas', '--slots', '--shell', '--routing', '--oauth', '--embeddings'];
+const usage = 'Usage: stage.mjs <commit> [--test] [--theme] [--components] [--usage] [--quotas] [--slots] [--shell] [--routing] [--oauth] [--embeddings]';
 assert.match(commit ?? '', /^[a-f0-9]{40}$/, usage);
 assert.ok(flags.every(flag => known.includes(flag)) && new Set(flags).size === flags.length, usage);
 const test = flags.includes('--test');
@@ -18,6 +18,8 @@ const quotas = flags.includes('--quotas');
 const slots = flags.includes('--slots');
 const shell = flags.includes('--shell');
 const routing = flags.includes('--routing');
+const oauth = flags.includes('--oauth');
+const embeddings = flags.includes('--embeddings');
 assert.ok(!components || theme, '--components requires --theme');
 assert.ok(!usageFlag || (theme && components), '--usage requires --theme and --components');
 assert.ok(!quotas || (theme && components), '--quotas requires --theme and --components');
@@ -211,6 +213,34 @@ try {
       assert.ok(read('open-sse/translator/index.js').includes('fixMissingToolResponses(result);'));
     });
   }
+  if (oauth) {
+    stagePatch(extension('oauth.patch'), () => {
+      const service = read('src/lib/oauth/services/oauth.js');
+      assert.ok(service.includes('const redirectUri = `http://127.0.0.1:${port}/callback`;'));
+      assert.doesNotMatch(service, /http:\/\/localhost:\$\{port\}\/callback/);
+      assert.match(service, /finally \{[\s\S]*?clearInterval\(checkInterval\);[\s\S]*?clearTimeout\(timeout\);[\s\S]*?spinner\.stop\(\);[\s\S]*?close\(\);/);
+      assert.ok(service.includes('if (callbackParams.state !== state)'));
+      const server = read('src/lib/oauth/utils/server.js');
+      assert.equal(server.match(/@media\s*\(prefers-color-scheme:\s*dark\)/g)?.length, 2);
+      assert.ok(server.includes('--bg: #0b0f14'));
+      assert.ok(server.includes('if (!isLoopbackOrigin(req.headers.origin))'));
+      assert.ok(server.includes('const safeMessage = escapeHtml(message);'));
+    });
+  }
+  if (embeddings) {
+    stagePatch(extension('embeddings.patch'), () => {
+      assert.ok(read('open-sse/config/llmEmbeddings.js').includes('export const LLM_EMBEDDING_MODEL_ID = "9router/embedding";'));
+      assert.ok(read('open-sse/handlers/llmEmbeddings.js').includes('export async function handleLLMEmbeddings({ request, body, apiKey, log })'));
+      const route = read('src/sse/handlers/embeddings.js');
+      assert.ok(route.includes('const llmResult = await handleLLMEmbeddings({ request, body, apiKey, log });'));
+      assert.ok(route.includes('if (llmResult) return llmResult.response;'));
+      assert.ok(read('src/app/api/v1/models/route.js').includes('const virtualEmbedding = llmEmbeddingModelEntry();'));
+      assert.ok(read('src/app/api/v1/models/info/route.js').includes('if (fullId === LLM_EMBEDDING_MODEL_ID)'));
+      const env = read('.env.example');
+      assert.doesNotMatch(env, /^NINEROUTER_LLM_EMBEDDING_MODEL=/m);
+      assert.match(env, /^# NINEROUTER_LLM_EMBEDDING_MODEL=/m);
+    });
+  }
   if (test) {
     const before = git('-C', dir, 'write-tree');
     for (const file of applied) {
@@ -238,6 +268,8 @@ try {
   if (routing) console.log('OpenRouter provider pinning verified');
   if (routing) console.log('OpenRouter model picker verified');
   if (routing) console.log('Routing translation verified');
+  if (oauth) console.log('OAuth callback verified');
+  if (embeddings) console.log('LLM embeddings verified');
 } finally {
   if (test) git('worktree', 'remove', '--force', dir);
 }
