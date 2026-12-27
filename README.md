@@ -1,6 +1,6 @@
 # 9Router extensions
 
-Feature integrations for [9Router](https://github.com/decolua/9router). Related integrations live together under `plugins/<id>/` with a manifest and README. Staging includes every bundle automatically.
+Feature integrations for [9Router](https://github.com/decolua/9router). Related integrations live together under `plugins/<id>/` with a manifest and README. A bundle can group patches that ship together, rather than represent a separate user-facing feature. Staging discovers every bundle, validates its manifest and dependencies, and includes the complete set automatically. There are no per-feature flags.
 
 Requires Git and Node.js 22 or newer. Clone this repository into `extensions/` under a trusted 9Router checkout.
 
@@ -18,11 +18,11 @@ The command creates a detached worktree with the complete plugin set. Build and 
 node extensions/stage.mjs <upstream-commit> --test
 ```
 
-Plugins currently integrate at build time. Rebuild and restart 9Router after staging; they do not hot-load into a running process.
+Plugins currently integrate at build time: Next.js compiles their patches and source into the application. They do not hot-load into a running process, so rebuild and restart 9Router after staging.
 
 ## Plugin docs
 
-Start with [the plugin workflow](plugins/README.md), then open each `plugins/<id>/README.md` for the bundle’s contents and dependencies.
+Each `plugins/<id>/` folder has a `plugin.json` manifest listing its files and dependencies and a `README.md` describing the bundle. Add new work to the appropriate related bundle when it ships together; create a new folder and manifest for a distinct integration, then wire it into staging and verification.
 
 ## Review upstream drift
 
