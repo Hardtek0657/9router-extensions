@@ -1,1 +1,1 @@
-{"id":"shell","name":"Slate shell","kind":"host-patch","files":["slate-shell.patch","slate-endpoint.patch"],"requires":["theme","components","slots"]}
+{"id":"shell","name":"Slate shell","kind":"host-patch","files":["slate-shell.patch","slate-endpoint.patch"],"requires":["theme","components"]}

@@ -27,7 +27,6 @@ const components = has('components');
 const usageFlag = has('usage');
 const quotas = has('quotas');
 const accountModels = has('account-routing');
-const slots = has('slots');
 const shell = has('shell');
 const pages = has('pages');
 const routing = has('routing');
@@ -35,7 +34,7 @@ const oauth = has('oauth');
 const embeddings = has('embeddings');
 const production = has('production');
 assert.ok(has('update-guard'), 'update-guard plugin is required');
-for (const dependency of [['components','theme'],['usage','components'],['quotas','components'],['shell','slots'],['pages','shell'],['pages','usage'],['pages','quotas'],['account-routing','slots']]) {
+for (const dependency of [['components','theme'],['usage','components'],['quotas','components'],['shell','theme'],['pages','shell'],['pages','usage'],['pages','quotas'],['account-routing','theme']]) {
   if (has(dependency[0])) assert.ok(has(dependency[1]), `${dependency[0]} requires ${dependency[1]}`);
 }
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
@@ -52,14 +51,14 @@ const usageUiPatch = extension('plugins/usage/usage-ui.patch');
 const quotaUtilsPatch = extension('plugins/quotas/quota-utils.patch');
 const quotaPoolPatch = extension('plugins/quotas/quota-pool.patch');
 const quotaTablePatch = extension('plugins/quotas/quota-table.patch');
-const slotsPatch = extension('plugins/slots/dashboard-slots.patch');
+const slotsPatch = extension('plugins/theme/dashboard-slots.patch');
 const shellPatch = extension('plugins/shell/slate-shell.patch');
 const endpointPatch = extension('plugins/shell/slate-endpoint.patch');
 const slateProvidersPatch = extension('plugins/pages/slate-providers.patch');
 const slatePagesPatch = extension('plugins/pages/slate-pages.patch');
 const slateSharedPatch = extension('plugins/pages/slate-shared.patch');
 const slateBrandPatch = extension('plugins/pages/slate-brand.patch');
-const slotSource = extension('plugins/slots/DashboardSlot.js');
+const slotSource = extension('plugins/theme/DashboardSlot.js');
 const cssPath = 'src/app/slate-console.css';
 const slotPath = 'src/shared/components/DashboardSlot.js';
 console.log('Staging:', dir);
@@ -169,7 +168,7 @@ try {
       assert.ok(read(`${dir}/ProviderLimitCard.js`).includes('bg-danger/10 border border-danger/20'));
     });
   }
-  if (slots) {
+  if (theme) {
     copy(slotSource, slotPath);
     stagePatch(slotsPatch, () => {
       const sidebar = read('src/shared/components/Sidebar.js');
@@ -381,7 +380,7 @@ try {
   if (quotas) console.log('Quota utilities verified');
   if (quotas) console.log('Quota pool verified');
   if (quotas) console.log('Quota table verified');
-  if (slots) console.log('Dashboard slots verified');
+  if (theme) console.log('Dashboard UI slots verified');
   if (shell) console.log('Slate shell verified');
   if (shell) console.log('Slate endpoint verified');
   if (pages) console.log('Slate providers verified');

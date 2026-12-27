@@ -7,5 +7,5 @@ For six Codex accounts, select two and assign `*astra*`, then select the other f
 This controls model routing, not provider diagnostics, credential refresh, web searches, or video status polling. Removing the plugin stops enforcement; it does not delete saved rules.
 
 **Files:** `page.js` (dashboard UI), `route.js` (API), `matches.js` (rule matching), `account-models.patch` (host integration).
-**Depends on:** `slots` for its sidebar entry.
+**Depends on:** `theme` for the dashboard sidebar mount point.
 **Install:** included automatically when staging the complete plugin set. Build and restart 9Router after staging.

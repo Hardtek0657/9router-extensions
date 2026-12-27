@@ -1,1 +1,1 @@
-{"id":"account-routing","name":"Account Routing","kind":"host-patch","files":["account-models.patch","page.js","route.js","matches.js"],"requires":["slots"]}
+{"id":"account-routing","name":"Account Routing","kind":"host-patch","files":["account-models.patch","page.js","route.js","matches.js"],"requires":["theme"]}

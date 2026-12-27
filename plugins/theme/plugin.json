@@ -1,1 +1,1 @@
-{"id":"theme","name":"Slate theme","kind":"host-patch","files":["slate-console.css","slate-console.patch"]}
+{"id":"theme","name":"Slate dashboard UI","kind":"host-patch","files":["slate-console.css","slate-console.patch","DashboardSlot.js","dashboard-slots.patch"]}
