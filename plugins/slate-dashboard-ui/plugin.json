@@ -1,0 +1,1 @@
+{"id":"slate-dashboard-ui","name":"Slate Dashboard UI","kind":"host-patch","files":["slate-console.css","slate-console.patch","slate-components.patch","DashboardSlot.js","dashboard-slots.patch","slate-shell.patch","slate-endpoint.patch","slate-providers.patch","slate-pages.patch","slate-shared.patch","slate-brand.patch"]}

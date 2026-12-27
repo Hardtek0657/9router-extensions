@@ -1,1 +1,0 @@
-{"id":"pages","name":"Slate pages","kind":"host-patch","files":["slate-providers.patch","slate-pages.patch","slate-shared.patch","slate-brand.patch"],"requires":["shell","usage","quotas"]}

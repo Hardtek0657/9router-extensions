@@ -1,6 +1,6 @@
 # 9Router feature plugins
 
-Each feature is kept in its own folder with a `plugin.json` manifest and its implementation assets. The manifest records the stable id, files, and dependencies. `stage.mjs` discovers every folder under `plugins/`, validates the manifests, and includes the whole set automatically; do not pass per-feature flags.
+Each integration bundle is kept in its own folder with a `plugin.json` manifest and its implementation assets. A folder can group related patches that ship together, rather than representing a distinct user-facing feature. The manifest records the stable id, files, and dependencies. `stage.mjs` discovers every folder under `plugins/`, validates the manifests, and includes the whole set automatically; do not pass per-feature flags.
 
 From the 9Router checkout root, stage a fresh install from a pinned upstream commit:
 

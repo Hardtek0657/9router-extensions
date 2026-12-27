@@ -1,1 +1,0 @@
-{"id":"quotas","name":"Quota dashboard","kind":"host-patch","files":["quota-utils.patch","quota-pool.patch","quota-table.patch"],"requires":["theme","components"]}

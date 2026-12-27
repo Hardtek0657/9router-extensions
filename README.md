@@ -1,6 +1,6 @@
 # 9Router extensions
 
-Feature integrations for [9Router](https://github.com/decolua/9router). Each feature lives in `plugins/<id>/` with its own manifest and README. Staging includes every plugin automatically.
+Feature integrations for [9Router](https://github.com/decolua/9router). Related integrations live together under `plugins/<id>/` with a manifest and README. Staging includes every bundle automatically.
 
 Requires Git and Node.js 22 or newer. Clone this repository into `extensions/` under a trusted 9Router checkout.
 
@@ -22,7 +22,7 @@ Plugins currently integrate at build time. Rebuild and restart 9Router after sta
 
 ## Plugin docs
 
-Start with [the plugin workflow](plugins/README.md), then open the README inside each `plugins/<id>/` folder for that feature’s behavior and dependencies.
+Start with [the plugin workflow](plugins/README.md), then open each `plugins/<id>/README.md` for the bundle’s contents and dependencies.
 
 ## Review upstream drift
 

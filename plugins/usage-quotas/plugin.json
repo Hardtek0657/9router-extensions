@@ -1,0 +1,1 @@
+{"id":"usage-quotas","name":"Usage & Quotas","kind":"host-patch","files":["usage-data.patch","usage-details.patch","usage-ui.patch","quota-utils.patch","quota-pool.patch","quota-table.patch"],"requires":["slate-dashboard-ui"]}
