@@ -73,30 +73,12 @@ diff --git a/src/dashboardGuard.js b/src/dashboardGuard.js
 +  "/api/providers/account-models",
    "/api/oauth/cursor/auto-import",
    "/api/oauth/kiro/auto-import",
-diff --git a/src/shared/components/DashboardSlot.js b/src/shared/components/DashboardSlot.js
---- a/src/shared/components/DashboardSlot.js
-+++ b/src/shared/components/DashboardSlot.js
-@@ -29,4 +29,5 @@
- export default function DashboardSlot({ name, ...props }) {
--  const components = slots[name];
-+  const components = name === "sidebar.navigation"
-+    ? [...slots[name], AccountRoutingLink] : slots[name];
-   if (!components?.length) return null;
-   return components.map((Component, index) => <Component key={index} {...props} />);
-@@ -35,3 +36,16 @@
- DashboardSlot.propTypes = {
-   name: PropTypes.oneOf(["sidebar.navigation", "header.actions", "endpoint.tools"]).isRequired,
- };
-+
-+import Link from "next/link";
-+import { usePathname } from "next/navigation";
-+
-+function AccountRoutingLink({ onClose }) {
-+  const href = "/dashboard/account-models";
-+  const active = usePathname() === href;
-+  return <Link href={href} onClick={onClose} aria-current={active ? "page" : undefined}
-+    className={`flex items-center gap-2.5 h-8 px-3 rounded-md text-[13px] hover:bg-surface-2 ${active ? "text-primary bg-primary/10" : "text-text-muted"}`}>
-+    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">rule</span>
-+    Account routing
-+  </Link>;
-+}
+diff --git a/src/shared/components/Sidebar.js b/src/shared/components/Sidebar.js
+--- a/src/shared/components/Sidebar.js
++++ b/src/shared/components/Sidebar.js
+@@ -22,4 +22,5 @@
+   { href: "/dashboard/endpoint", label: "Endpoint & Key", icon: "api" },
+   { href: "/dashboard/providers", label: "Providers", icon: "dns" },
++  { href: "/dashboard/account-models", label: "Account Routing", icon: "tune" },
+   // { href: "/dashboard/basic-chat", label: "Basic Chat", icon: "chat" }, // Hidden
+   { href: "/dashboard/combos", label: "Combo & Vision Adapter", icon: "layers" },

@@ -260,7 +260,7 @@ export default function AccountRoutingPage() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-5 pb-36 sm:pb-28">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 items-start gap-3"><span aria-hidden="true" className="inline-flex size-9 shrink-0 items-center justify-center rounded-brand border border-primary/20 bg-primary/10 text-primary sm:size-10 dark:text-brand-300"><span className="material-symbols-outlined text-[21px]">alt_route</span></span><div className="min-w-0"><h1 className="text-xl font-semibold tracking-tight text-text-main sm:text-2xl">Account routing</h1><p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-text-muted">Choose which models each account may serve. Rules are stored on this router and only take effect after you review and save.</p></div></div>
+        <div className="flex min-w-0 items-start gap-3"><span aria-hidden="true" className="inline-flex size-9 shrink-0 items-center justify-center rounded-brand border border-primary/20 bg-primary/10 text-primary sm:size-10 dark:text-brand-300"><span className="material-symbols-outlined text-[21px]">tune</span></span><div className="min-w-0"><h1 className="text-xl font-semibold tracking-tight text-text-main sm:text-2xl">Account routing</h1><p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-text-muted">Choose which models each account may serve. Rules are stored on this router and only take effect after you review and save.</p></div></div>
         <Button type="button" variant="outline" size="sm" icon="refresh" loading={refreshing} disabled={loading || saving} onClick={() => load(Boolean(data))} title="Reload accounts, catalogs, and saved rules from the router" data-testid="refresh-button">Refresh</Button>
       </header>
 
@@ -340,7 +340,7 @@ export default function AccountRoutingPage() {
       {data && pending.length > 0 && <div data-testid="pending-bar" className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface shadow-[var(--shadow-elev)]">
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p role="status" data-testid="pending-count" className="text-xs leading-relaxed text-text-main"><strong className="font-semibold">{pending.length} unsaved account change{pending.length === 1 ? "" : "s"} on {currentName}</strong><span className="mt-0.5 block text-[11px] text-text-muted">Nothing is sent until you review and confirm. Other accounts stay unchanged.</span></p>
-          <div className="flex shrink-0 items-center gap-2"><Button type="button" variant="ghost" size="sm" onClick={discardDrafts} disabled={saving} data-testid="discard-drafts">Discard</Button><Button type="button" variant="primary" size="sm" icon="fact_check" onClick={() => { setSaveError(""); setReview(true); }} disabled={saving} data-testid="review-save">Review &amp; save</Button></div>
+          <div className="flex shrink-0 items-center gap-2"><Button type="button" variant="ghost" size="sm" onClick={discardDrafts} disabled={saving} data-testid="discard-drafts">Discard</Button><Button type="button" variant="primary" size="sm" icon="save" onClick={() => { setSaveError(""); setReview(true); }} disabled={saving} data-testid="review-save">Review &amp; save</Button></div>
         </div>
       </div>}
     </div>
