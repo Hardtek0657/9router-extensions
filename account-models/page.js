@@ -137,6 +137,7 @@ export default function AccountRoutingPage() {
   const [saveError, setSaveError] = useState("");
   const seq = useRef(0);
   const selectAllRef = useRef(null);
+  const reviewRef = useRef(null);
 
   const load = useCallback(async (refresh = false) => {
     const id = ++seq.current;
@@ -200,6 +201,10 @@ export default function AccountRoutingPage() {
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [pending.length]);
+
+  useEffect(() => {
+    if (review) reviewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [review]);
 
   const resetTransient = () => { setSelected(new Set()); setDrafts(new Map()); setEditing(null); setBulk(BLANK); setReview(false); setSaveError(""); };
   const setDraft = (id, next) => {
@@ -295,7 +300,7 @@ export default function AccountRoutingPage() {
           <div className="mt-4"><RuleEditor key={`bulk-${chosen.map((account) => account.id).join(",")}`} id="bulk" value={bulk} onChange={setBulk} catalog={catalogOf(staticModels, chosen)} providerName={currentName} onReset={() => setBulk(BLANK)} resetLabel="Reset" onDone={applyBulk} doneLabel={`Apply to ${chosen.length} account${chosen.length === 1 ? "" : "s"}`} doneVariant="primary" /></div>
         </section>}
 
-        {review && pending.length > 0 && <section role="region" aria-label="Review and save changes" data-testid="save-review" className="rounded-brand-lg border border-border-subtle bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-5">
+        {review && pending.length > 0 && <section ref={reviewRef} role="region" aria-label="Review and save changes" data-testid="save-review" className="rounded-brand-lg border border-border-subtle bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-5">
           <div className="flex items-start justify-between gap-3"><div><h2 className="text-sm font-semibold text-text-main">Review and save changes</h2><p className="mt-0.5 text-xs leading-relaxed text-text-muted">Only these {pending.length} changed account{pending.length === 1 ? "" : "s"} on {currentName} will be sent. Every other account and provider stays unchanged.</p></div><Button type="button" variant="ghost" size="sm" onClick={() => setReview(false)} disabled={saving} data-testid="review-close">Close</Button></div>
           {saveError && <p role="alert" data-testid="save-error" className="mt-3 rounded-brand border border-danger/25 bg-danger/10 px-3 py-2 text-xs leading-relaxed text-text-main"><strong className="font-semibold">Save failed.</strong> {saveError} Your draft is still here and nothing was applied for the failed request.</p>}
           <ul className="mt-3 space-y-2.5" aria-label="Pending account changes">{pending.map((account) => <li key={account.id} data-testid={`review-change-${account.id}`} className="rounded-brand border border-border-subtle bg-bg p-3"><p className="break-words text-xs font-semibold text-text-main">{account.name || account.id}</p><p className="mt-0.5 break-all font-mono text-[10px] text-text-muted">{account.id}</p><p className={`${MICRO} mt-2.5`}>Current</p><div className="mt-1"><RuleSummary value={savedOf(account)} /></div><p className={`${MICRO} mt-2`}>After save</p><div className="mt-1"><RuleSummary value={wireOf(account)} /></div></li>)}</ul>
