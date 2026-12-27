@@ -1,0 +1,102 @@
+diff --git a/src/sse/handlers/search.js b/src/sse/handlers/search.js
+--- a/src/sse/handlers/search.js
++++ b/src/sse/handlers/search.js
+@@ -172,8 +172,8 @@
+     let credentialProviderId = providerId;
+-    let credentials = await getProviderCredentials(providerId, excludeConnectionIds, searchLockKey);
++    let credentials = await getProviderCredentials(providerId, excludeConnectionIds, searchLockKey, { nonModel: true });
+ 
+     // Fall back to the related chat provider's credentials when this search
+     // provider has none of its own (one key, chat + search).
+     if (!credentials && fallbackProviderId) {
+-      credentials = await getProviderCredentials(fallbackProviderId, excludeConnectionIds, searchLockKey);
++      credentials = await getProviderCredentials(fallbackProviderId, excludeConnectionIds, searchLockKey, { nonModel: true });
+       if (credentials) {
+diff --git a/src/sse/handlers/fetch.js b/src/sse/handlers/fetch.js
+--- a/src/sse/handlers/fetch.js
++++ b/src/sse/handlers/fetch.js
+@@ -173,3 +173,3 @@
+   while (true) {
+-    const credentials = await getProviderCredentials(providerId, excludeConnectionIds, fetchLockKey);
++    const credentials = await getProviderCredentials(providerId, excludeConnectionIds, fetchLockKey, { nonModel: true });
+ 
+diff --git a/src/sse/handlers/videoGeneration.js b/src/sse/handlers/videoGeneration.js
+--- a/src/sse/handlers/videoGeneration.js
++++ b/src/sse/handlers/videoGeneration.js
+@@ -233,3 +233,3 @@
+ 
+-  const credentials = await getProviderCredentials(provider, null, null, { preferredConnectionId });
++  const credentials = await getProviderCredentials(provider, null, null, { preferredConnectionId, nonModel: true });
+   if (!credentials || credentials.allRateLimited) {
+diff --git a/src/app/api/translator/send/route.js b/src/app/api/translator/send/route.js
+--- a/src/app/api/translator/send/route.js
++++ b/src/app/api/translator/send/route.js
+@@ -1,2 +1,4 @@
++import { makeKv } from "@/lib/db/helpers/kvStore.js";
++import { allowsModel } from "@/lib/account-models/matches.js";
+ import { getProviderConnections, updateProviderConnection } from "@/lib/localDb.js";
+ import { getExecutor } from "open-sse/index.js";
+@@ -43,3 +45,6 @@
+     const connections = await getProviderConnections({ provider });
+-    const connection = connections.find(c => c.isActive !== false);
++    const rules = await makeKv("account-models").getAll();
++    const connection = connections.find(c => c.isActive !== false &&
++      allowsModel(rules[c.id], model) &&
++      (!body.model || allowsModel(rules[c.id], body.model)));
+     if (!connection) {
+diff --git a/src/sse/services/auth.js b/src/sse/services/auth.js
+--- a/src/sse/services/auth.js
++++ b/src/sse/services/auth.js
+@@ -9,4 +9,7 @@
+ import { recoverClaudeRateLimitLocks, isClaudeUsageAvailable } from "./claudeQuotaRecovery.js";
+ import * as log from "../utils/logger.js";
++import { makeKv } from "@/lib/db/helpers/kvStore.js";
++import { allowsModel } from "@/lib/account-models/matches.js";
++const accountModels = makeKv("account-models");
+ 
+ // Providers whose usage endpoint can prove an upstream rate limit was reset early.
+@@ -107,4 +110,7 @@
+-    const activeConnections = await getProviderConnections({ provider: providerId, isActive: true });
++    const rules = options?.nonModel ? {} : await accountModels.getAll();
++    const target = providerId === "codex" && model && /\[1m\]$/i.test(requestedModel) && !/\[1m\]$/i.test(model) ? `${model}[1m]` : model;
++    const activeConnections = (await getProviderConnections({ provider: providerId, isActive: true }))
++      .filter(c => allowsModel(rules[c.id], target));
+     const connections = requiredAuthType
+       ? activeConnections.filter((connection) => connection.authType === requiredAuthType)
+       : activeConnections;
+diff --git a/src/dashboardGuard.js b/src/dashboardGuard.js
+--- a/src/dashboardGuard.js
++++ b/src/dashboardGuard.js
+@@ -83,4 +83,5 @@
+   "/api/tunnel/enable",
+   "/api/tunnel/disable",
++  "/api/providers/account-models",
+   "/api/oauth/cursor/auto-import",
+   "/api/oauth/kiro/auto-import",
+diff --git a/src/shared/components/DashboardSlot.js b/src/shared/components/DashboardSlot.js
+--- a/src/shared/components/DashboardSlot.js
++++ b/src/shared/components/DashboardSlot.js
+@@ -29,4 +29,5 @@
+ export default function DashboardSlot({ name, ...props }) {
+-  const components = slots[name];
++  const components = name === "sidebar.navigation"
++    ? [...slots[name], AccountRoutingLink] : slots[name];
+   if (!components?.length) return null;
+   return components.map((Component, index) => <Component key={index} {...props} />);
+@@ -35,3 +36,16 @@
+ DashboardSlot.propTypes = {
+   name: PropTypes.oneOf(["sidebar.navigation", "header.actions", "endpoint.tools"]).isRequired,
+ };
++
++import Link from "next/link";
++import { usePathname } from "next/navigation";
++
++function AccountRoutingLink({ onClose }) {
++  const href = "/dashboard/account-models";
++  const active = usePathname() === href;
++  return <Link href={href} onClick={onClose} aria-current={active ? "page" : undefined}
++    className={`flex items-center gap-2.5 h-8 px-3 rounded-md text-[13px] hover:bg-surface-2 ${active ? "text-primary bg-primary/10" : "text-text-muted"}`}>
++    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">rule</span>
++    Account routing
++  </Link>;
++}

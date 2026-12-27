@@ -1,13 +1,13 @@
 import { execFileSync } from 'node:child_process';
-import { constants, copyFileSync, mkdtempSync, readFileSync } from 'node:fs';
+import { constants, copyFileSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
 const [commit, ...flags] = process.argv.slice(2);
-const known = ['--test', '--theme', '--components', '--usage', '--quotas', '--slots', '--shell', '--pages', '--routing', '--oauth', '--embeddings', '--production'];
-const usage = 'Usage: stage.mjs <commit> [--test] [--theme] [--components] [--usage] [--quotas] [--slots] [--shell] [--pages] [--routing] [--oauth] [--embeddings] [--production]';
+const known = ['--test', '--theme', '--components', '--usage', '--quotas', '--slots', '--shell', '--pages', '--routing', '--oauth', '--embeddings', '--production', '--account-models'];
+const usage = `Usage: stage.mjs <commit> ${known.map(flag => `[${flag}]`).join(' ')}`;
 assert.match(commit ?? '', /^[a-f0-9]{40}$/, usage);
 assert.ok(flags.every(flag => known.includes(flag)) && new Set(flags).size === flags.length, usage);
 const test = flags.includes('--test');
@@ -15,7 +15,8 @@ const theme = flags.includes('--theme');
 const components = flags.includes('--components');
 const usageFlag = flags.includes('--usage');
 const quotas = flags.includes('--quotas');
-const slots = flags.includes('--slots');
+const accountModels = flags.includes('--account-models');
+const slots = flags.includes('--slots') || accountModels;
 const shell = flags.includes('--shell');
 const pages = flags.includes('--pages');
 const routing = flags.includes('--routing');
@@ -63,7 +64,9 @@ try {
     verify();
     applied.push(file);
   };
+  const copies = [];
   const copy = (source, path) => {
+    copies.push(path);
     copyFileSync(source, join(dir, path), constants.COPYFILE_EXCL);
     git('-C', dir, 'add', '--', path);
     assert.ok(readFileSync(join(dir, path)).equals(readFileSync(source)));
@@ -337,6 +340,18 @@ try {
       assert.doesNotMatch(read('.gitignore'), /\.next-build|\.next-dev/);
     });
   }
+  if (accountModels) {
+    for (const [file, target] of Object.entries({
+      'page.js': 'src/app/(dashboard)/dashboard/account-models',
+      'route.js': 'src/app/api/providers/account-models',
+      'matches.js': 'src/lib/account-models',
+    })) {
+      mkdirSync(join(dir, target), { recursive: true });
+      copy(extension(`account-models/${file}`), `${target}/${file}`);
+    }
+    stagePatch(extension('account-models.patch'));
+    console.log('Account routing staged');
+  }
   if (test) {
     const before = git('-C', dir, 'write-tree');
     for (const file of applied) {
@@ -344,9 +359,8 @@ try {
     }
     assert.equal(git('-C', dir, 'write-tree'), before);
     for (const file of [...applied].reverse()) apply(file, '--reverse');
-    const copies = [theme && cssPath, slots && slotPath].filter(Boolean).sort();
     const remaining = git('-C', dir, 'diff', '--cached', '--name-only').split('\n').filter(Boolean).sort();
-    assert.deepEqual(remaining, copies);
+    assert.deepEqual(remaining, copies.sort());
   }
   console.log('Update guard verified');
   if (theme) console.log('Slate-console theme verified');
