@@ -1,0 +1,1 @@
+{"id":"oauth","name":"OAuth callback fixes","kind":"host-patch","files":["oauth.patch"]}

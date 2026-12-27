@@ -1,55 +1,65 @@
 import { execFileSync } from 'node:child_process';
-import { constants, copyFileSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
+import { constants, copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
 const [commit, ...flags] = process.argv.slice(2);
-const known = ['--test', '--theme', '--components', '--usage', '--quotas', '--slots', '--shell', '--pages', '--routing', '--oauth', '--embeddings', '--production', '--account-models'];
+const known = ['--test'];
 const usage = `Usage: stage.mjs <commit> ${known.map(flag => `[${flag}]`).join(' ')}`;
 assert.match(commit ?? '', /^[a-f0-9]{40}$/, usage);
 assert.ok(flags.every(flag => known.includes(flag)) && new Set(flags).size === flags.length, usage);
 const test = flags.includes('--test');
-const theme = flags.includes('--theme');
-const components = flags.includes('--components');
-const usageFlag = flags.includes('--usage');
-const quotas = flags.includes('--quotas');
-const accountModels = flags.includes('--account-models');
-const slots = flags.includes('--slots') || accountModels;
-const shell = flags.includes('--shell');
-const pages = flags.includes('--pages');
-const routing = flags.includes('--routing');
-const oauth = flags.includes('--oauth');
-const embeddings = flags.includes('--embeddings');
-const production = flags.includes('--production');
-assert.ok(!components || theme, '--components requires --theme');
-assert.ok(!usageFlag || (theme && components), '--usage requires --theme and --components');
-assert.ok(!quotas || (theme && components), '--quotas requires --theme and --components');
-assert.ok(!shell || (components && slots), '--shell requires --components and --slots');
-assert.ok(!pages || (shell && usageFlag && quotas), '--pages requires --shell, --usage, and --quotas');
+const pluginRoot = fileURLToPath(new URL('./plugins/', import.meta.url));
+const plugins = new Map(readdirSync(pluginRoot, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => {
+  const manifest = JSON.parse(readFileSync(join(pluginRoot, entry.name, 'plugin.json'), 'utf8'));
+  assert.equal(manifest.id, entry.name, `Plugin folder/manifest mismatch: ${entry.name}`);
+  assert.ok(Array.isArray(manifest.files), `${entry.name}: files must be an array`);
+  for (const file of manifest.files) assert.ok(statSync(join(pluginRoot, entry.name, file)).isFile(), `${entry.name}: missing ${file}`);
+  return [manifest.id, manifest];
+}));
+assert.equal(plugins.size, readdirSync(pluginRoot, { withFileTypes: true }).filter(entry => entry.isDirectory()).length);
+for (const [id, manifest] of plugins) for (const dependency of manifest.requires ?? []) assert.ok(plugins.has(dependency), `${id} requires missing plugin ${dependency}`);
+const has = id => plugins.has(id);
+const theme = has('theme');
+const components = has('components');
+const usageFlag = has('usage');
+const quotas = has('quotas');
+const accountModels = has('account-routing');
+const slots = has('slots');
+const shell = has('shell');
+const pages = has('pages');
+const routing = has('routing');
+const oauth = has('oauth');
+const embeddings = has('embeddings');
+const production = has('production');
+assert.ok(has('update-guard'), 'update-guard plugin is required');
+for (const dependency of [['components','theme'],['usage','components'],['quotas','components'],['shell','slots'],['pages','shell'],['pages','usage'],['pages','quotas'],['account-routing','slots']]) {
+  if (has(dependency[0])) assert.ok(has(dependency[1]), `${dependency[0]} requires ${dependency[1]}`);
+}
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 assert.equal(git('rev-parse', '--verify', `${commit}^{commit}`), commit);
 const dir = mkdtempSync(join(tmpdir(), '9router-stage-'));
 const extension = name => fileURLToPath(new URL(`./${name}`, import.meta.url));
-const patch = extension('update-guard.patch');
-const themePatch = extension('slate-console.patch');
-const themeCss = extension('slate-console.css');
-const componentsPatch = extension('slate-components.patch');
-const usageDataPatch = extension('usage-data.patch');
-const usageDetailsPatch = extension('usage-details.patch');
-const usageUiPatch = extension('usage-ui.patch');
-const quotaUtilsPatch = extension('quota-utils.patch');
-const quotaPoolPatch = extension('quota-pool.patch');
-const quotaTablePatch = extension('quota-table.patch');
-const slotsPatch = extension('dashboard-slots.patch');
-const shellPatch = extension('slate-shell.patch');
-const endpointPatch = extension('slate-endpoint.patch');
-const slateProvidersPatch = extension('slate-providers.patch');
-const slatePagesPatch = extension('slate-pages.patch');
-const slateSharedPatch = extension('slate-shared.patch');
-const slateBrandPatch = extension('slate-brand.patch');
-const slotSource = extension('DashboardSlot.js');
+const patch = extension('plugins/update-guard/update-guard.patch');
+const themePatch = extension('plugins/theme/slate-console.patch');
+const themeCss = extension('plugins/theme/slate-console.css');
+const componentsPatch = extension('plugins/components/slate-components.patch');
+const usageDataPatch = extension('plugins/usage/usage-data.patch');
+const usageDetailsPatch = extension('plugins/usage/usage-details.patch');
+const usageUiPatch = extension('plugins/usage/usage-ui.patch');
+const quotaUtilsPatch = extension('plugins/quotas/quota-utils.patch');
+const quotaPoolPatch = extension('plugins/quotas/quota-pool.patch');
+const quotaTablePatch = extension('plugins/quotas/quota-table.patch');
+const slotsPatch = extension('plugins/slots/dashboard-slots.patch');
+const shellPatch = extension('plugins/shell/slate-shell.patch');
+const endpointPatch = extension('plugins/shell/slate-endpoint.patch');
+const slateProvidersPatch = extension('plugins/pages/slate-providers.patch');
+const slatePagesPatch = extension('plugins/pages/slate-pages.patch');
+const slateSharedPatch = extension('plugins/pages/slate-shared.patch');
+const slateBrandPatch = extension('plugins/pages/slate-brand.patch');
+const slotSource = extension('plugins/slots/DashboardSlot.js');
 const cssPath = 'src/app/slate-console.css';
 const slotPath = 'src/shared/components/DashboardSlot.js';
 console.log('Staging:', dir);
@@ -232,7 +242,7 @@ try {
     });
   }
   if (routing) {
-    stagePatch(extension('routing-alias.patch'), () => {
+    stagePatch(extension('plugins/routing/routing-alias.patch'), () => {
       // Upstream 0.6.5 already resolves aliases in the adapter's ranker/stripper and
       // ranks combos through it; the patch only fixes the canonical models-list id.
       const adapter = read('open-sse/services/capacityAdapter.js');
@@ -241,7 +251,7 @@ try {
       assert.ok(read('open-sse/services/combo.js').includes('createCapabilityRanker(required, comboLookup)'));
       assert.ok(read('src/app/api/v1/models/route.js').includes('capabilities: getCapabilitiesForModel(providerId, model.id),'));
     });
-    stagePatch(extension('routing-openrouter.patch'), () => {
+    stagePatch(extension('plugins/routing/routing-openrouter.patch'), () => {
       const chatCore = read('open-sse/handlers/chatCore.js');
       assert.ok(read('open-sse/services/provider.js').includes('export function applyOpenRouterProviderSelection(body, selectedProvider)'));
       assert.ok(chatCore.includes('applyOpenRouterProviderSelection(translatedBody, openrouterProvider)'));
@@ -249,20 +259,20 @@ try {
       assert.ok(read('src/app/api/settings/route.js').includes('body.openrouterModelProviders = Object.fromEntries'));
       assert.ok(read('src/lib/db/repos/settingsRepo.js').includes('openrouterModelProviders: {},'));
     });
-    stagePatch(extension('routing-picker.patch'), () => {
+    stagePatch(extension('plugins/routing/routing-picker.patch'), () => {
       const page = read('src/app/(dashboard)/dashboard/providers/[id]/page.js');
       assert.ok(page.includes('const saveOpenrouterModelProvider ='));
       assert.ok(page.includes('if (providerId !== "openrouter") return null;'));
       assert.equal(page.split('{renderOpenrouterProviderControl(model.id)}').length - 1, 2);
     });
-    stagePatch(extension('routing-translation.patch'), () => {
+    stagePatch(extension('plugins/routing/routing-translation.patch'), () => {
       assert.ok(read('open-sse/rtk/systemInject.js').includes('body.instructions = curr ?'));
       assert.ok(read('open-sse/translator/concerns/toolCall.js').includes('!nextMsg || !hasToolResults(nextMsg, toolCallIds)'));
       assert.ok(read('open-sse/translator/index.js').includes('fixMissingToolResponses(result);'));
     });
   }
   if (oauth) {
-    stagePatch(extension('oauth.patch'), () => {
+    stagePatch(extension('plugins/oauth/oauth.patch'), () => {
       const service = read('src/lib/oauth/services/oauth.js');
       assert.ok(service.includes('const redirectUri = `http://127.0.0.1:${port}/callback`;'));
       assert.doesNotMatch(service, /http:\/\/localhost:\$\{port\}\/callback/);
@@ -276,7 +286,7 @@ try {
     });
   }
   if (embeddings) {
-    stagePatch(extension('embeddings.patch'), () => {
+    stagePatch(extension('plugins/embeddings/embeddings.patch'), () => {
       assert.ok(read('open-sse/config/llmEmbeddings.js').includes('export const LLM_EMBEDDING_MODEL_ID = "9router/embedding";'));
       assert.ok(read('open-sse/handlers/llmEmbeddings.js').includes('export async function handleLLMEmbeddings({ request, body, apiKey, log })'));
       const route = read('src/sse/handlers/embeddings.js');
@@ -290,7 +300,7 @@ try {
     });
   }
   if (production) {
-    stagePatch(extension('production.patch'), () => {
+    stagePatch(extension('plugins/production/production.patch'), () => {
       const layout = read('src/app/layout.js');
       assert.doesNotMatch(layout, /next\/font\/google/);
       assert.doesNotMatch(layout, /\bInter\b/);
@@ -347,9 +357,9 @@ try {
       'matches.js': 'src/lib/account-models',
     })) {
       mkdirSync(join(dir, target), { recursive: true });
-      copy(extension(`account-models/${file}`), `${target}/${file}`);
+      copy(extension(`plugins/account-routing/${file}`), `${target}/${file}`);
     }
-    stagePatch(extension('account-models.patch'));
+    stagePatch(extension('plugins/account-routing/account-models.patch'));
     console.log('Account routing staged');
   }
   if (test) {

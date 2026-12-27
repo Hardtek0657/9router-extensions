@@ -1,0 +1,1 @@
+{"id":"embeddings","name":"LLM embeddings","kind":"host-patch","files":["embeddings.patch"]}
